@@ -28,7 +28,10 @@
   },
   "keep": [
     "启动-*.bat",
-    ".venv"
+    ".venv",
+    "*.sqlite",
+    "*.sqlite3",
+    "*.db"
   ],
   "sources": [
     {
@@ -36,8 +39,9 @@
       "repo": "predictivelabsai/FastAccounts",
       "ref": "main",
       "local_dir": "examples/FastAccounts",
-      "pinned_sha": "a0b98d29427e",
-      "license": "MIT"
+      "pinned_sha": "a0b98d29427eeb2b3d76e2f8905d39b5adaff6f9",
+      "license": "MIT",
+      "snapshot_sha256": "5ed55ee79d8e1bee2bc62a515688a1ad64703e45a400b45619af5f9229f7a0f7"
     },
     {
       "id": "FastBI",
@@ -45,32 +49,36 @@
       "ref": "main",
       "local_dir": "examples/FastBI",
       "pinned_sha": "e663188c90026118a769788c4e7ca5098c915721",
-      "license": "MIT"
+      "license": "MIT",
+      "snapshot_sha256": "c60ac218a5c2c2b7a473c5516aafe8114159d623279dda1e51e4032ffa2170de"
     },
     {
       "id": "FastBot",
       "repo": "predictivelabsai/FastBot",
       "ref": "main",
       "local_dir": "examples/FastBot",
-      "pinned_sha": "7b54ccca70e9",
-      "license": "MIT"
+      "pinned_sha": "7b54ccca70e9d9f28bd92288eb693e8c09be6bd4",
+      "license": "MIT",
+      "snapshot_sha256": "f0081593e9b076b5fab9c4c99b1c37ad44586113b650f0a48c373499c14384e4"
     },
     {
       "id": "FastCal",
       "repo": "predictivelabsai/FastCal",
       "ref": "main",
       "local_dir": "examples/FastCal",
-      "pinned_sha": "e190917bb39b",
+      "pinned_sha": "e190917bb39bd9340251c207bcc2537d124e49eb",
       "license": "MIT",
-      "db_required": true
+      "db_required": true,
+      "snapshot_sha256": "b52b9178561365cd4c7935485d83716a0ce29288e97ed62602dd6b0026457d11"
     },
     {
       "id": "FastCLM",
       "repo": "predictivelabsai/FastCLM",
       "ref": "main",
       "local_dir": "examples/FastCLM",
-      "pinned_sha": "ae07e77a6db6",
-      "license": "MIT"
+      "pinned_sha": "ae07e77a6db6a54e65cc7a41e1c3bb0d878f77da",
+      "license": "MIT",
+      "snapshot_sha256": "559572b5a9bb349c9e4322dcaad9e6938c679607f962618cf15faaff9266cb59"
     },
     {
       "id": "FastCRM",
@@ -78,104 +86,117 @@
       "ref": "main",
       "local_dir": "examples/FastCRM",
       "pinned_sha": "b2f9a42dbcd922ff5bce03c93e4a5814647b14f5",
-      "license": "MIT"
+      "license": "MIT",
+      "snapshot_sha256": "bfeb4644a42fbd1fd402a5b991f8ef1e506010e52fed382ee3caa90991311873"
     },
     {
       "id": "FastDataGov",
       "repo": "predictivelabsai/FastDataGov",
       "ref": "main",
       "local_dir": "examples/FastDataGov",
-      "pinned_sha": "c465e7861d0b",
-      "license": "MIT"
+      "pinned_sha": "c465e7861d0b79c5b4e11d92c66591db11e5f43d",
+      "license": "MIT",
+      "snapshot_sha256": "073bb897cd40f6d5a0c9b903482ae7957448d3f0671bfcc593367aa9224d5725"
     },
     {
       "id": "FastDPS",
       "repo": "predictivelabsai/FastDPS",
       "ref": "main",
       "local_dir": "examples/FastDPS",
-      "pinned_sha": "e4e1c9d5d36a",
-      "license": "MIT"
+      "pinned_sha": "e4e1c9d5d36af83d5761ae196d14c5e51154024a",
+      "license": "MIT",
+      "snapshot_sha256": "fda27f58f75cf16df3747ec667e72a0414ff7d05c2fa4dc0436c0b2a5337cd88"
     },
     {
       "id": "FastDocs",
       "repo": "predictivelabsai/FastDocs",
       "ref": "main",
       "local_dir": "examples/FastDocs",
-      "pinned_sha": "96b627b9e902",
-      "license": "MIT"
+      "pinned_sha": "96b627b9e9025f4865fc6549597a3381731d19a5",
+      "license": "MIT",
+      "snapshot_sha256": "2d69e21ff1273252131f450de13ddd087a9958a20914a86be0725e29448390b7"
     },
     {
       "id": "FastDrive",
       "repo": "predictivelabsai/FastDrive",
       "ref": "main",
       "local_dir": "examples/FastDrive",
-      "pinned_sha": "5ca5446671c4",
-      "license": "MIT"
+      "pinned_sha": "5ca5446671c4d108949115183cbe41f0081bbf31",
+      "license": "MIT",
+      "snapshot_sha256": "93533f6e331189d012b9f32ceb0f199068553c058fa2e8baf0df2712b2379b83"
     },
     {
       "id": "FastERP",
       "repo": "predictivelabsai/FastERP",
       "ref": "main",
       "local_dir": "examples/FastERP",
-      "pinned_sha": "4310b46d7154",
-      "license": "MIT"
+      "pinned_sha": "4310b46d71548d2bdb47d37d3d14f19f1d682798",
+      "license": "MIT",
+      "snapshot_sha256": "9a51eaceaea05372268c8bcddf5d9d6f3ce94a3d9057f0771b627235c16bb611"
     },
     {
       "id": "FastFPA",
       "repo": "predictivelabsai/FastFPA",
       "ref": "main",
       "local_dir": "examples/FastFPA",
-      "pinned_sha": "dfed6dd4f5a6",
-      "license": "MIT"
+      "pinned_sha": "dfed6dd4f5a61ba89afc630cc56a87e3f48c4005",
+      "license": "MIT",
+      "snapshot_sha256": "5537247da6a1cf48c3c773f1f7058e74ac5a0401b9f47bd7fed8138b952be9d4"
     },
     {
       "id": "FastHRM",
       "repo": "predictivelabsai/FastHRM",
       "ref": "main",
       "local_dir": "examples/FastHRM",
-      "pinned_sha": "7e23b9835bce",
-      "license": "MIT"
+      "pinned_sha": "7e23b9835bce042d35be7873df87cb6929d8d15a",
+      "license": "MIT",
+      "snapshot_sha256": "000352f323e9e3f7531393f52556c98d226872f82531070ccf31d13197f0836e"
     },
     {
       "id": "FastLegal",
       "repo": "predictivelabsai/FastLegal",
       "ref": "main",
       "local_dir": "examples/FastLegal",
-      "pinned_sha": "4166e88f72ea",
+      "pinned_sha": "4166e88f72ea1f914dac193378f919cc1dac1412",
       "license": "AGPL-3.0",
-      "db_required": true
+      "db_required": true,
+      "snapshot_sha256": "3ce5f8ddf776256ecfce38e550f130d96b920e786e595848a6822787401710d9"
     },
     {
       "id": "FastMail",
       "repo": "predictivelabsai/FastMail",
       "ref": "main",
       "local_dir": "examples/FastMail",
-      "pinned_sha": "85bd586ab1d9",
-      "license": "MIT"
+      "pinned_sha": "85bd586ab1d938ceafcc1401803e92103193f494",
+      "license": "MIT",
+      "snapshot_sha256": "bb5cd3e8e75564c6da7e7f7848ec2e417eb2fc7bb690bd521e0afd3cc95b828e"
     },
     {
       "id": "FastMeet",
       "repo": "predictivelabsai/FastMeet",
       "ref": "main",
       "local_dir": "examples/FastMeet",
-      "pinned_sha": "74d24d5bc9fa",
-      "license": "MIT"
+      "pinned_sha": "1833a252eceb24221fc0a71e8619eaec57418b37",
+      "license": "MIT",
+      "snapshot_sha256": "6dc384c8bdeb3b4f406bfbe6acc4f5275573acde7e91ba19020c8bfdcd6a2da9"
     },
     {
       "id": "FastOffice",
       "repo": "predictivelabsai/FastOffice",
       "ref": "main",
       "local_dir": "examples/FastOffice",
-      "pinned_sha": "636552318d68",
-      "license": "MIT"
+      "pinned_sha": "636552318d687be8e0598080ed830f77e163ceba",
+      "license": "MIT",
+      "snapshot_sha256": "74fae565ff6d1c7b3087df4c340d0da90fa063ecf8e758d086dc0b3a0530d2ef"
     },
     {
       "id": "FastSheets",
       "repo": "predictivelabsai/FastSheets",
       "ref": "main",
       "local_dir": "examples/FastSheets",
-      "pinned_sha": "c61a9c8cf625",
-      "license": "MIT"
+      "pinned_sha": "c61a9c8cf62575aece4e95e449e8592f20b25159",
+      "license": "MIT",
+      "snapshot_sha256": "7272250624086dd982fb66b627007f257fc9ad3d4ac3d14cf5876b3c8af5faf2"
     },
     {
       "id": "FastShop",
@@ -191,32 +212,36 @@
       "repo": "predictivelabsai/FastSlides",
       "ref": "main",
       "local_dir": "examples/FastSlides",
-      "pinned_sha": "93d5ec0ac8ef",
-      "license": "MIT"
+      "pinned_sha": "93d5ec0ac8ef5f5bde4f3d5ecb86ef8489ac1111",
+      "license": "MIT",
+      "snapshot_sha256": "6803de0f81ef59b182245b31ee9cc2723addd8e23e00babac1f8dc21d7887c2f"
     },
     {
       "id": "FastSurvey",
       "repo": "predictivelabsai/FastSurvey",
       "ref": "main",
       "local_dir": "examples/FastSurvey",
-      "pinned_sha": "c668e6807402",
-      "license": "MIT"
+      "pinned_sha": "c668e6807402a339d163debd1e15dc1c413708c9",
+      "license": "MIT",
+      "snapshot_sha256": "7a2874fb1b9b231f94994e53ac448b7006540ca76ac437fc60b80695ab00398b"
     },
     {
       "id": "FastVC",
       "repo": "predictivelabsai/FastVC",
       "ref": "main",
       "local_dir": "examples/FastVC",
-      "pinned_sha": "1cd8f8a60d8b",
-      "license": "Apache-2.0"
+      "pinned_sha": "1cd8f8a60d8b62af0dabd8cb541bfb8eddd1248e",
+      "license": "Apache-2.0",
+      "snapshot_sha256": "d9edaa3b11d75e9508a3d01590521c87a742c1aa4b07a3abb8870514be942261"
     },
     {
       "id": "FastWiki",
       "repo": "predictivelabsai/FastWiki",
       "ref": "main",
       "local_dir": "examples/FastWiki",
-      "pinned_sha": "5fee8b9344d7",
-      "license": "UNLICENSED"
+      "pinned_sha": "5fee8b9344d74ac88b242c687517bf63bc94df3e",
+      "license": "UNLICENSED",
+      "snapshot_sha256": "f48c6bac97b5553011b9aca8adf8e21b4e4c6272d8126c61a2de5f4edb19afa3"
     },
     {
       "id": "FastFactoring",
@@ -224,7 +249,8 @@
       "ref": "main",
       "local_dir": "examples/FastFactoring",
       "pinned_sha": "41ed19a1b5e35cb607892d70d7bab74be3f5d212",
-      "license": "MIT"
+      "license": "MIT",
+      "snapshot_sha256": "a5c5bee00aaf8f7a40be809da2114e98475a5495eb8c33629a699f62fef8a950"
     },
     {
       "id": "FastCMS",
@@ -232,7 +258,8 @@
       "ref": "main",
       "local_dir": "examples/FastCMS",
       "pinned_sha": "935088d0449fcd3f6b248ea09742ef026fee132d",
-      "license": "MIT"
+      "license": "MIT",
+      "snapshot_sha256": "4da9a094fd85f804318ff58a77154988b2ea0f82b0f5c23e2345fcaa577aced8"
     }
   ],
   "web_files": [

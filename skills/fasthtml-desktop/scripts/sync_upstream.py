@@ -1112,10 +1112,12 @@ def ensure_venv(sources):
 
 
 def _project_content_dir(ex: Path, name: str | None = None) -> tuple[Path, str]:
-    child = ex / (name or ex.name)
+    name = name or ex.name
+    child = ex / name
     code_markers = ("web_app.py", "api_app.py", "main.py", "app.py", "server.py")
     markers = code_markers + ("README.md",)
-    if (child != ex and child.is_dir() and not child.is_symlink()
+    exact_name = child.is_dir() and not child.is_symlink() and child.resolve().name == name
+    if (child != ex and exact_name
             and not any((ex / marker).exists() for marker in code_markers)
             and any((child / marker).exists() for marker in markers)):
         return child, child.name
@@ -1185,6 +1187,7 @@ def gen_bats(sources):
             'setlocal',
             'cd /d "%~dp0"',
             'chcp 65001 >nul',
+            'set "PYTHONUTF8=1"',
             'set "VENV=%~dp0..\\.venv"',
             'set "PY=%VENV%\\Scripts\\python.exe"',
             'if not exist "%PY%" (',
@@ -1235,6 +1238,7 @@ def migrate_bats(sources):
             # 在 "echo =" 行之前插入 preflight 块
             ex_id = s["id"]
             preflight = (
+                f'set "PYTHONUTF8=1"\r\n'
                 f'REM 依赖自检：缺失则自动安装（Aliyun 镜像）\r\n'
                 f'"%PY%" "%~dp0..\\check_deps.py" {ex_id}\r\n'
                 f'if errorlevel 1 (\r\n'

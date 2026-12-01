@@ -70,6 +70,46 @@ def manifest_config(sources):
             "venv": {"dir": "examples/.venv", "python": "python"}}
 
 
+class ProjectContentDirTests(unittest.TestCase):
+    def test_case_only_package_name_is_not_treated_as_nested_root(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ex = Path(tmp) / "FastBot"
+            (ex / "fastbot").mkdir(parents=True)
+            (ex / "fastbot" / "__init__.py").write_text("", encoding="utf-8")
+            (ex / "fastbot" / "main.py").write_text("", encoding="utf-8")
+            (ex / "README.md").write_text("# FastBot\n", encoding="utf-8")
+            content, nested = sync._project_content_dir(ex, name="FastBot")
+            self.assertEqual(content, ex)
+            self.assertEqual(nested, "")
+
+    def test_exact_child_directory_is_still_detected_as_nested_root(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ex = Path(tmp) / "Demo"
+            (ex / "Demo").mkdir(parents=True)
+            (ex / "Demo" / "main.py").write_text("", encoding="utf-8")
+            content, nested = sync._project_content_dir(ex, name="Demo")
+            self.assertEqual(content, ex / "Demo")
+            self.assertEqual(nested, "Demo")
+
+
+class LauncherGenerationTests(unittest.TestCase):
+    def test_generated_launcher_enables_utf8_mode(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            ex = root / "examples" / "Demo"
+            ex.mkdir(parents=True)
+            (ex / "app.py").write_text("app = object()\n", encoding="utf-8")
+            old_root = sync.SKILL_ROOT
+            sync.SKILL_ROOT = root
+            try:
+                sync.gen_bats([{"id": "Demo", "local_dir": "examples/Demo"}])
+            finally:
+                sync.SKILL_ROOT = old_root
+            bat = (ex / "启动-Demo.bat").read_text(encoding="gbk")
+            self.assertIn('set "PYTHONUTF8=1"', bat)
+            self.assertNotIn('cd /d "%~dp0Demo"', bat)
+
+
 class HttpBoundaryTests(unittest.TestCase):
     def test_content_length_over_limit_is_rejected_before_read(self):
         response = mock.MagicMock()
@@ -454,8 +494,18 @@ class SnapshotBaselineTests(unittest.TestCase):
 
             self.assertFalse(sync._snapshot_matches(content, tree))
             (content / "app.py").write_bytes(b"old\n")
-            (content / "runtime.db").write_bytes(b"runtime")
+            (content / "runtime.tmp").write_bytes(b"runtime")
             self.assertFalse(sync._snapshot_matches(content, tree))
+
+    def test_local_database_files_are_ignored(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            content = Path(tmp)
+            (content / "app.py").write_bytes(b"app\n")
+            (content / "runtime.db").write_bytes(b"runtime")
+            (content / "data").mkdir()
+            (content / "data" / "app.sqlite3").write_bytes(b"runtime")
+            tree = {"app.py": {"sha": blob_sha(b"app\n"), "size": 4}}
+            self.assertTrue(sync._snapshot_matches(content, tree))
 
     def test_exact_core_files_match_while_excluded_files_are_ignored(self):
         with tempfile.TemporaryDirectory() as tmp:
