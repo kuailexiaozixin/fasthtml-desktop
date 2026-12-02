@@ -62,6 +62,6 @@ def slow():
 
 ## 同步与工作流
 
-- 官方 README：`web_files` 条目 `fh-pyinstrument-readme`，随 `python scripts/sync_upstream.py --check/--ensure` 更新；
-- 完整 API 仍以官方文档页面为准：https://AnswerDotAI.github.io/fh-pyinstrument/；
+- 官方 API 文档页：`web_files` 条目 `fh-pyinstrument-docs-core`，源为 `https://AnswerDotAI.github.io/fh-pyinstrument/core.md`，随 `python scripts/sync_upstream.py --check/--ensure` 更新；
+- 文档站入口：https://AnswerDotAI.github.io/fh-pyinstrument/；
 - 工作流入口：`references/07-quality-gate/Debug/01-debug-discipline.md` 的“性能瓶颈”一节。
