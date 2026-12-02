@@ -20,6 +20,14 @@
 
 ---
 
+## fh-pyinstrument 官方文档
+
+`references/05-coding/fh-pyinstrument/fh-pyinstrument-index.md` 与 `fh-pyinstrument-core.md` 分别镜像自 [fh-pyinstrument 官方文档站](https://AnswerDotAI.github.io/fh-pyinstrument/) 的首页与 API 页；上游许可证为 **Apache-2.0**。manifest 记录源 URL 与内容 SHA。
+
+## FastHTML LLM 文档索引
+
+`references/05-coding/fasthtml/fasthtml-llms.txt` 派生自 FastHTML 官方 `llms.txt`，仅作文档索引；上游许可证为 **Apache-2.0**。本地副本按技能策略过滤不采用的行，manifest 记录源 URL 与内容 SHA。
+
 ## 使用注意
 
 - **MIT 系列**：可自由使用、修改、再分发，需保留版权声明。

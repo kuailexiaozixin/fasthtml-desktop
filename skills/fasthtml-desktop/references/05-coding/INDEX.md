@@ -23,7 +23,6 @@
 | `fasthtml-fastapi.md` | FastAPI 集成 |
 | `answerui/answerui-reference.md` | AnswerUI 可选接入、兼容门槛、打包与 pyskills 实时阅读 |
 | `fastlite/fastlite-llms.txt` | 数据库操作时 |
-| `genui/genui-hypermedia-reference.md` | GenUI 超媒体 |
 
 ## 测试驱动
 

@@ -1,5 +1,11 @@
 # 变更记录
 
+## 2.0.14 (2026-12-02)
+
+### 文档
+- **GenUI 参考移除**：删除 `references/05-coding/genui/` 及 SKILL、INDEX 中的引用；示例应用 GenUI Weather 启动器保留（本地定制，非上游文档）。
+- **同步本地较新副本**：`THIRD_PARTY_NOTICES.md`（fh-pyinstrument、FastHTML LLM 索引条目）与双布局 `index.js` 采用本地较新版本。
+
 ## 2.0.13 (2026-12-02)
 
 ### 文档

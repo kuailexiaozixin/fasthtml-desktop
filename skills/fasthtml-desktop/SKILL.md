@@ -171,7 +171,6 @@ metadata:
   * `references/05-coding/fastlite/fastlite-llms.txt`（数据库操作时）
   * `references/05-coding/fh-pyinstrument/fh-pyinstrument-reference.md`（可选：慢请求/性能瓶颈时的 pyinstrument 诊断）
   * `references/05-coding/pywebview-shell.md`（pywebview 桌面壳：后端矩阵 / 窗口控制 / JS 桥接 / 对话框 / 菜单 / DOM / 拖拽 / 系统托盘）
-  * `references/05-coding/genui/genui-hypermedia-reference.md`（GenUI 超媒体）
   * `references/05-coding/fasthtml-fastapi.md`（FastAPI 集成）
 
 * **铁律（编码）**：
