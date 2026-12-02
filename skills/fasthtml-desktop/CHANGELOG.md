@@ -1,5 +1,11 @@
 # 变更记录
 
+## 2.0.7 (2026-12-02)
+
+### 文档
+- **AnswerUI 参考**：补充 npm/frontend 与 FastHTML 两种入口、浏览器 JavaScript 模块、组件分类表、registry 定制 API 与打包边界。
+- **文档源说明**：补充 `home-fasthtml/docs`、`llms.txt` 与 `fasthtml.skill` 的层级关系，并明确 pyskill 只按已安装包实时读取。
+
 ## 2.0.6 (2026-12-02)
 
 ### 变更
