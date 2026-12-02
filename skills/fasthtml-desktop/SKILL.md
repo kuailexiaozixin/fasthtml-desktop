@@ -44,11 +44,14 @@ metadata:
 
 ## HARD-GATE：写 FastHTML 代码前先读官方文档
 
-**写任何 FastHTML 代码前，必须先读 `references/05-coding/fasthtml-refs/fasthtml-llms.txt`。** 它是 FastHTML 官方 LLM 索引，由 `scripts/sync_upstream.py --ensure` 自动同步；相对链接按文件头 `Base URL` 解析。
+**核心地址（必须先拿到）：**
 
-- 需要具体 API、组件签名或教程细节时，**按索引链接抓取对应的 `.md` 页面**，不要只凭索引推断。
-- 在支持 pyskills 的 Python 内核中，另先执行 `import fasthtml.skill; doc(fasthtml.skill)`，读取当前安装版本的 compact guide 与文档链接。
-- 详细来源与刷新策略见 `references/05-coding/fasthtml-refs/fasthtml-doc-sources.md`。
+- 本地索引：`references/05-coding/fasthtml-refs/fasthtml-llms.txt`
+- pyskills live guide：`import fasthtml.skill; doc(fasthtml.skill)`
+
+**有限地位：`llms.txt` 只是索引，`doc(fasthtml.skill)` 只是 compact guide；两者都不是完整 API 正文。** 写任何 FastHTML 代码前，先读索引；需要具体 API、组件签名或教程细节时，**必须按索引中的链接抓取对应 `.md` 页面**。只读索引/compact guide 就开始编码 = 违规。
+
+相对链接以索引文件头的 `Base URL` 解析；pyskills 的 `doc()` 读取当前安装版本，可能领先或落后本地索引。详细来源与刷新策略见 `references/05-coding/fasthtml-refs/fasthtml-doc-sources.md`。
 
 阅读后聚焦本任务相关的关键结论、API 签名/组件、以及与 FastAPI 的语法差异；否则 API 使用错误、组件属性遗漏、路径映射失败。
 
@@ -166,6 +169,7 @@ metadata:
   * `references/05-coding/project-structure.md`（分层模块化标准结构：web/ + 业务域包 + db.py）
   * `references/05-coding/fasthtml-refs/answerui-reference.md`（可选：AnswerUI 接入、兼容门槛、打包与 pyskills 实时阅读）
   * `references/05-coding/fasthtml-refs/fastlite-llms.txt`（数据库操作时）
+  * `references/05-coding/fasthtml-refs/fh-pyinstrument-reference.md`（可选：慢请求/性能瓶颈时的 pyinstrument 诊断）
   * `references/05-coding/pywebview-shell.md`（pywebview 桌面壳：后端矩阵 / 窗口控制 / JS 桥接 / 对话框 / 菜单 / DOM / 拖拽 / 系统托盘）
   * `references/05-coding/fasthtml-refs/genui-hypermedia-reference.md`（GenUI 超媒体）
   * `references/05-coding/fasthtml-fastapi.md`（FastAPI 集成）

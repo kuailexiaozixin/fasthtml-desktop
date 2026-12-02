@@ -13,6 +13,8 @@ FastHTML 官方当前采用渐进披露：先给 LLM 一个索引和 compact gui
 
 `AnswerDotAI/home-fasthtml` 是 FastHTML 官网/文档站仓库；其 `docs/` 保存页面内容、`docs/llms.txt` 是索引，内容和 `https://www.fastht.ml/docs/llms.txt` 一致。`AnswerDotAI/fasthtml` 是库仓库，包内 `fasthtml/skill.py` 是 pyskill；`doc(fasthtml.skill)` 读取的是已安装包，不读取 home-fasthtml 的 docs。
 
+> **有限地位（强制）**：`fasthtml-llms.txt` 只是索引，`doc(fasthtml.skill)` 只是 compact guide；两者都不包含完整 API 正文。写代码前必须按索引链接抓取具体 `.md` 页面；只读索引/指南就开始编码属违规。
+
 ## 使用顺序
 
 1. 写 FastHTML 代码前先读本地 `fasthtml-llms.txt`；

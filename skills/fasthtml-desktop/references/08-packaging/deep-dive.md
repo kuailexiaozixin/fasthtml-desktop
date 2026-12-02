@@ -350,6 +350,31 @@ if __name__ == '__main__':
 
 ---
 
+## CDN 资源与离线桌面
+
+PyInstaller 只收集**本地** Python 模块、静态文件和二进制；HTML 里的 `https://cdn...` 不会被打进 EXE，而是在运行时由 WebView2 联网加载。因此：
+
+- **在线桌面**可以直接用 CDN；但必须固定版本并考虑 CDN 可用性、代理/证书和版本漂移。
+- **离线/内网/交付型桌面**必须本地化所有外部资源：HTMX、FastHTML 的默认脚本、扩展脚本、字体、CSS 框架、图标等。
+
+FastHTML 的默认 headers 包含 CDN 资源（例如 HTMX 4、fasthtml.js、surreal、css-scope-inline，以及默认 CSS 样式头）。需要完全离线时，可关闭默认 headers 并改为本地资产：
+
+```python
+app, rt = fast_app(
+    default_hdrs=False,
+    pico=False,
+    htmx=False,
+    surreal=False,
+    hdrs=(
+        Meta(name="htmx-config", content='{"...": "..."}'),
+        Script(src="/static/vendor/htmx.min.js"),
+        # 需要时再加本地 fasthtml.js / 扩展脚本 / 样式
+    ),
+)
+```
+
+把 `static/vendor/` 用 PyInstaller 的 `--add-data` 收进产物；运行时通过 `sys.frozen` 或 `sys._MEIPASS` 定位静态目录。HTMX 扩展也需要同样本地化，不能只替换主 `htmx` 脚本。
+
 ## `--exclude-module` 的有效性边界
 
 > PyInstaller 的 `--exclude-module` 常被误用为"减小体积的万能工具"。实际上，它的效果受模块依赖图约束：

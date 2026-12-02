@@ -273,6 +273,13 @@
         "Basic components for generating"
       ],
       "note": "FastHTML 官方 LLM 索引；本地派生副本过滤本地不采用的 UI 框架行；相对链接按 Base URL 解析。"
+    },
+    {
+      "id": "fh-pyinstrument-readme",
+      "url": "https://raw.githubusercontent.com/AnswerDotAI/fh-pyinstrument/main/README.md",
+      "local_path": "references/05-coding/fasthtml-refs/fh-pyinstrument-readme.md",
+      "pinned_sha": "0874577dd041",
+      "note": "fh-pyinstrument 官方 README；API 文档见 https://AnswerDotAI.github.io/fh-pyinstrument/"
     }
   ]
 }

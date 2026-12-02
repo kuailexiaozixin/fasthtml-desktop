@@ -16,6 +16,12 @@
 4. **回归**：重跑 Check（静态）+ Test（pytest/E2E/冒烟）全绿，确认无回归。
 5. **沉淀**：将现象/本质/解法写入 `../../../docs/troubleshooting.md`，避免重复踩坑。
 
+## 性能瓶颈（可选）
+
+当复现与普通日志确认是函数级性能瓶颈时，可在项目 venv 临时安装 `fh-pyinstrument`，使用 `ProfileMiddleware` 或 `@instrument` 获取函数级热点；`?profile=1` 查看 HTML 报告，`save_dir` 保存会话。详见 `../../05-coding/fasthtml-refs/fh-pyinstrument-reference.md`。
+
+它只用于本地排障：不得在生产/公开环境默认启用，`profiles/` 必须加入 `.gitignore`，排障完成后移除 middleware 并重跑回归门禁。
+
 ---
 ## 8. Prove-It 模式（Bug 修复）
 

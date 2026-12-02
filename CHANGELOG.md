@@ -1,5 +1,12 @@
 # 变更记录
 
+## 2.0.8 (2026-12-02)
+
+### 文档与工具
+- **fh-pyinstrument**：新增可选性能诊断参考与官方 README 自动同步条目，并接入 Debug 工作流；仅用于慢请求排障，不作为运行时依赖。
+- **FastHTML 文档源**：强化 `llms.txt` 索引与 `doc(fasthtml.skill)` 的有限地位——必须按索引链接抓取具体页面，不能只读索引/指南推断 API。
+- **CDN 与离线桌面**：补充 PyInstaller 只收集本地资产、HTMX 等 FastHTML 默认 headers 的 CDN 依赖，以及本地化/本地 vendoring 的打包要求。
+
 ## 2.0.7 (2026-12-02)
 
 ### 文档
