@@ -264,11 +264,15 @@
   ],
   "web_files": [
     {
-      "id": "fasthtml-llms-ctx-full",
-      "url": "https://fastht.ml/docs/llms-ctx-full.txt",
-      "local_path": "references/05-coding/fasthtml-refs/fasthtml-llms-ctx-full.txt",
-      "pinned_sha": "e0c5197cb3b3",
-      "note": "FastHTML 官方 LLM 上下文文档；sync_upstream --check 时 curl 获取并比对 SHA"
+      "id": "fasthtml-llms-index",
+      "url": "https://www.fastht.ml/docs/llms.txt",
+      "local_path": "references/05-coding/fasthtml-refs/fasthtml-llms.txt",
+      "pinned_sha": "1f8d7c0c78b9",
+      "strip_lines_containing": [
+        "css-scope-inline",
+        "Basic components for generating"
+      ],
+      "note": "FastHTML 官方 LLM 索引；本地派生副本过滤本地不采用的 UI 框架行；相对链接按 Base URL 解析。"
     }
   ]
 }

@@ -61,7 +61,7 @@
 铁律很严，但**创建过程可以很轻**——不必每次手写数百行启动器：
 
 1. **绝大多数示例（03~07、09~20 这类单进程 fasthtml+uvicorn）**：直接采用配置驱动引擎即可——在 `scripts/gen_launchers.py` 的 `CONFIGS` 里加一行（示例名 + `app_name` + `entry`），跑一次 `python scripts/gen_launchers.py`，`launcher.py` + `launcher.json` + `启动.bat` 自动落位（`launcher.py` 引擎副本逐字节一致，`启动.bat` 为 GBK+CRLF）。**无需写任何启动逻辑**。
-2. **版本互斥 / 重型可选依赖 / 多进程外部服务（01、02、08 这类例外）**：同样采用引擎，只是在 `launcher.json` 里多声明几项——`isolated_venv`（版本互斥，如 01 的 picolink、08 的 fasthtml==0.5.1）、`bundled_venv`（重型可选依赖收纳，如 02 的 pydantic-ai/logfire）、`side_processes`（多进程外部服务，如 01 的 `langgraph dev`）。引擎已内置这些能力，示例侧零额外代码。
+2. **版本互斥 / 重型可选依赖 / 多进程外部服务（01、02、08 这类例外）**：同样采用引擎，只是在 `launcher.json` 里多声明几项——`isolated_venv`（版本互斥，如 01 的独立依赖、08 的 fasthtml==0.5.1）、`bundled_venv`（重型可选依赖收纳，如 02 的 pydantic-ai/logfire）、`side_processes`（多进程外部服务，如 01 的 `langgraph dev`）。引擎已内置这些能力，示例侧零额外代码。
 3. **若某示例需求特殊到共享引擎也难覆盖**：按本文件铁律**自写**一个 `launcher.py`（或任何名字的 Python 决策层）+ 薄 `启动.bat` + `launcher.json`，只要满足「bat 只派发 / 逐条预检 / 禁止降级 / 禁止全量重定向 / GBK+CRLF / 切解释器用 subprocess」即可，形态不限。
 
 > 核心思想：**铁律是硬的，模板是软的**。把「必须守的边界」和「可以灵活的形态」分开，复杂多样的示例就不会被一个僵硬模板卡死。

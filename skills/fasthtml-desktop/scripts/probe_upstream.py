@@ -4,8 +4,8 @@
 probe_upstream.py — examples 引入期的「上游 fasthtml API 漂移」探针。
 
 为什么需要它：
-    某些上游项目会写 `from fasthtml.common import (... picolink ...)`，但 `picolink`
-    在 fasthtml 0.14.0 已被移除，全局基线是 0.14.9 → 运行时才崩 ImportError。
+    某些上游项目会 import 已被新版本 fasthtml 移除的符号，但依赖声明仍宣称兼容旧版本，
+    全局基线升级后运行时才崩 ImportError。
     这类「上游自称 >=0.12.1 却只兼容 <0.14.0」的漂移，等运行时才发现太晚。
     本脚本在克隆期就能扫出「上游 import 了但当前 fasthtml 已不存在的符号」，
     提前标红并建议走 ISOLATED_VENV。

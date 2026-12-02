@@ -402,6 +402,9 @@ def _validate_web_entry(wf, check_target: bool = False) -> Path:
         raise OSError(f"manifest Web URL 仅允许 http/https 且须包含主机: {url!r}")
     if check_target and candidate.is_symlink():
         raise OSError(f"Web 目标不得为 symlink，拒绝修复 referent: {candidate}")
+    strip = wf.get("strip_lines_containing", [])
+    if not isinstance(strip, list) or any(not isinstance(item, str) or not item for item in strip):
+        raise OSError(f"manifest Web strip_lines_containing 必须是字符串列表: {strip!r}")
     return candidate
 
 
@@ -465,6 +468,10 @@ def _validate_config(config) -> None:
         for web_path in web_paths:
             if _paths_overlap(first, web_path):
                 raise OSError(f"manifest Web 目标与源路径重叠: {web_path} 与 {first}")
+    for index, first in enumerate(web_paths):
+        for second in web_paths[index + 1:]:
+            if _paths_overlap(first, second):
+                raise OSError(f"manifest Web 目标重叠: {first} 与 {second}")
     _validate_venv_usage(config, config["sources"])
 
 
@@ -1277,6 +1284,17 @@ def _atomic_write_bytes(path: Path, data: bytes) -> None:
             temporary.unlink()
 
 
+def _render_web_file(data: bytes, wf: dict) -> bytes:
+    data = data.replace(b"\r\n", b"\n")
+    needles = wf.get("strip_lines_containing")
+    if not needles:
+        return data
+    text = data.decode("utf-8")
+    kept = [line for line in text.splitlines()
+            if not any(needle in line for needle in needles)]
+    return ("\n".join(kept) + "\n").encode("utf-8")
+
+
 def sync_web_files(check: bool = False, persist=None) -> bool | None:
     """同步 manifest.web_files；None 表示至少一个源失败。"""
     web_files = CFG.get("web_files", [])
@@ -1298,16 +1316,17 @@ def sync_web_files(check: bool = False, persist=None) -> bool | None:
             print(f"  [web] {wf['id']}: 下载失败")
             failed = True
             continue
-        data_lf = data.replace(b"\r\n", b"\n")
-        remote_sha = hashlib.sha256(data_lf).hexdigest()[:12]
+        remote_data = _render_web_file(data, wf)
+        remote_sha = hashlib.sha256(remote_data).hexdigest()[:12]
         try:
             old_data = local_path.read_bytes() if local_path.is_file() else None
         except OSError as error:
             print(f"  [web] {wf['id']}: 本地读取失败 ({error})")
             failed = True
             continue
-        local_sha = (hashlib.sha256(old_data.replace(b"\r\n", b"\n")).hexdigest()[:12]
-                     if old_data is not None else None)
+        local_data = _render_web_file(old_data, wf) if old_data is not None else None
+        local_sha = (hashlib.sha256(local_data).hexdigest()[:12]
+                     if local_data is not None else None)
         local_ok = local_sha == remote_sha
         pin_changed = remote_sha != pinned
         if check:
@@ -1324,7 +1343,7 @@ def sync_web_files(check: bool = False, persist=None) -> bool | None:
             written = False
             try:
                 if not local_ok:
-                    _atomic_write_bytes(local_path, data_lf)
+                    _atomic_write_bytes(local_path, remote_data)
                     written = True
                 if pin_changed:
                     wf["pinned_sha"] = remote_sha
@@ -1437,7 +1456,7 @@ def sync_example(src: dict, head: str, force: bool = False, persist=None) -> str
 USAGE = """用法: python scripts/sync_upstream.py [选项]
 
   --ensure        使用技能前补齐缺失 / 不完整 + 追新 + 建 venv + 生成启动器
-  --check         只检测（不写入）：缺失 / 上游新提交；Web 源下载校验，旧快照核对 tree
+  --check         只检测（不写入）：缺失 / 上游新提交；Web 文档索引校验；旧快照核对 tree
   --force <id>... 强制重拉指定 example（可多个 id，如 FastCRM FastVC）
   (无参数)        等同 --ensure 的完整同步
 """

@@ -218,7 +218,7 @@ def process_file(filepath: Path, output_dir: Path) -> dict[str, int]:
 
 | 约束 | 原因 | 例外情况 |
 |------|------|---------|
-| CSS/JS 本地打包 | 打包后 static_path 映射不可靠 | 开发阶段可用 pico=True；打包前必须替换为本地版本 |
+| CSS/JS 本地打包 | 打包后 static_path 映射不可靠 | 开发阶段可用 FastHTML 默认样式头；打包前必须替换为本地版本 |
 | 不用 `serve()` 用 `uvicorn.run(reload=False)` | 冻结后 reload=True 找不到模块 | 开发阶段可用 `reload=True` 加速调试 |
 | 路径必须 `sys.frozen` 检测 | 打包后 `__file__` 指向临时目录 | 无例外 |
 | 一律 `console=True` | 用户看到启动日志和地址 | 发布版可 `console=False` 隐藏 |

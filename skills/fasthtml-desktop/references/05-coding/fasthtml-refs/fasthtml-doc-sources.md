@@ -1,0 +1,44 @@
+# FastHTML 文档源与刷新策略
+
+FastHTML 官方当前采用渐进披露：先给 LLM 一个索引和 compact guide，再按需读取具体文档页。本技能跟随这一方式，不保存全量文档镜像。
+
+## 文档源
+
+| 来源 | 本地文件 | 用途 | 更新方式 |
+| --- | --- | --- | --- |
+| 官方 LLM 索引 | `fasthtml-llms.txt` | 文档路由：Tutorials / Explanations / Reference / API / Examples / External 链接 | `sync_upstream.py --check/--ensure` 自动同步 |
+| pyskill | `fasthtml.skill` | 当前安装版本的 compact guide 与文档链接 | 在 pyskills 内核中 `doc(fasthtml.skill)`，每次实时读取 |
+
+## 使用顺序
+
+1. 写 FastHTML 代码前先读本地 `fasthtml-llms.txt`；
+2. 需要具体 API、组件签名、教程或示例时，**按索引中的相对链接抓取对应的 `.md` 页面**；相对链接以文件头 `Base URL` 为基准；
+3. 在支持 pyskills 的内核中执行：
+
+```python
+from pyskills import *
+import fasthtml.skill
+
+doc(fasthtml.skill)
+```
+
+这样拿到的是**当前已安装 FastHTML 版本**的 compact guide，而不是静态副本。
+
+## 为什么不保留本地全量快照
+
+FastHTML 官方已经不再发布原全量上下文文件，当前只维护：
+
+- `llms.txt` 索引；
+- 按页 `.md` 文档；
+- `fasthtml.skill` pyskill。
+
+官方 README 的 “Getting help from AI” 也只推荐索引与 pyskills 两条路径。保留旧全量快照会带来两个问题：它容易与当前文档/API 漂移，而且会让 Agent 误以为无需抓取链接页面。因此本技能不再保存全量文档镜像；开发环境按要求保持联网，按需抓取官方页面。
+
+## 命令
+
+```bash
+python scripts/sync_upstream.py --check    # 检查索引是否变化
+python scripts/sync_upstream.py --ensure   # 更新本地索引
+```
+
+本地 `fasthtml-llms.txt` 是派生索引：manifest 记录上游源与固定 SHA，并按技能策略过滤不采用的行；相对链接以文件头 `Base URL` 为基准解析。

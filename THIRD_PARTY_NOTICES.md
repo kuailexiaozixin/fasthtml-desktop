@@ -20,6 +20,10 @@
 
 ---
 
+## FastHTML LLM 文档索引
+
+`references/05-coding/fasthtml-refs/fasthtml-llms.txt` 派生自 FastHTML 官方 `llms.txt`，仅作文档索引；上游许可证为 **Apache-2.0**。本地副本按技能策略过滤不采用的行，manifest 记录源 URL 与内容 SHA。
+
 ## 使用注意
 
 - **MIT 系列**：可自由使用、修改、再分发，需保留版权声明。

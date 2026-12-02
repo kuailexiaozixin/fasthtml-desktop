@@ -92,6 +92,16 @@ class ProjectContentDirTests(unittest.TestCase):
             self.assertEqual(nested, "Demo")
 
 
+class WebFileTransformTests(unittest.TestCase):
+    def test_strip_lines_containing_filters_derived_index(self):
+        source = b"# Index\n- drop-me\n- keep this\n"
+        rendered = sync._render_web_file(source, {"strip_lines_containing": ["drop-me"]})
+        self.assertNotIn(b"drop-me", rendered)
+        self.assertIn(b"# Index", rendered)
+        self.assertIn(b"- keep this", rendered)
+        self.assertTrue(rendered.endswith(b"\n"))
+
+
 class LauncherGenerationTests(unittest.TestCase):
     def test_generated_launcher_enables_utf8_mode(self):
         with tempfile.TemporaryDirectory() as tmp:

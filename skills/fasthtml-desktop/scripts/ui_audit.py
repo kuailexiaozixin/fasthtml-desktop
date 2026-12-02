@@ -235,7 +235,7 @@ def audit_page(url: str, html: str | None = None, ignore: set | None = None) -> 
         ("8. 禁止信息层级扁平化",
          "h1" in text_lower or "h2" in text_lower),
         ("9. 禁止触控目标过小",
-         True),  # 由 PicoCSS 保证
+         True),  # 由基础表单样式保证
         ("10. 禁止表单缺少即时验证反馈",
          "hx-post" in text_lower or "hx-get" in text_lower or "onsubmit" in html),
         ("11. 禁止使用默认 outline",
