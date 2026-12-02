@@ -49,7 +49,7 @@ metadata:
 - 本地索引：`references/05-coding/fasthtml-refs/fasthtml-llms.txt`
 - pyskills live guide：`import fasthtml.skill; doc(fasthtml.skill)`
 
-**有限地位：`llms.txt` 只是索引，`doc(fasthtml.skill)` 只是 compact guide；两者都不是完整 API 正文。** 写任何 FastHTML 代码前，先读索引；需要具体 API、组件签名或教程细节时，**必须按索引中的链接抓取对应 `.md` 页面**。只读索引/compact guide 就开始编码 = 违规。
+**优先地位：`llms.txt` 与 `doc(fasthtml.skill)` 是第一入口，写代码前优先读取；但前者只是索引、后者只是 compact guide，两者都不是完整 API 正文。** 需要具体 API、组件签名或教程细节时，**必须按索引中的链接抓取对应 `.md` 页面**。只读索引/compact guide 就开始编码 = 违规。
 
 相对链接以索引文件头的 `Base URL` 解析；pyskills 的 `doc()` 读取当前安装版本，可能领先或落后本地索引。详细来源与刷新策略见 `references/05-coding/fasthtml-refs/fasthtml-doc-sources.md`。
 
