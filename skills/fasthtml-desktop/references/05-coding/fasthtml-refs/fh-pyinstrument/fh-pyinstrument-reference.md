@@ -4,9 +4,11 @@
 >
 > 上游：[AnswerDotAI/fh-pyinstrument](https://github.com/AnswerDotAI/fh-pyinstrument)；官方文档：https://AnswerDotAI.github.io/fh-pyinstrument/；许可证 Apache-2.0。
 >
-> 官方 API 文档页 `core.md` 镜像见同目录 `fh-pyinstrument-core.md`（由 `scripts/sync_upstream.py --ensure` 自动同步）；文档站入口：https://AnswerDotAI.github.io/fh-pyinstrument/
->
-> 注意：`core.md` 是官方 API 页，不是整个文档站；安装/配置/用法仍在文档站首页（index），本技能只同步 API 页，不把 README/index 当作来源。
+> 完整官方文档 = 文档站入口 + `index.md`（安装/配置/用法）+ `core.md`（API）。本技能同步 `index.md` 与 `core.md`：
+> - 文档站入口：https://AnswerDotAI.github.io/fh-pyinstrument/
+> - 本地首页镜像：`fh-pyinstrument-index.md`
+> - 本地 API 页镜像：`fh-pyinstrument-core.md`
+> 两者均由 `scripts/sync_upstream.py --ensure` 自动同步。
 
 ## 适用场景
 
@@ -64,6 +66,7 @@ def slow():
 
 ## 同步与工作流
 
-- 官方 API 文档页：`web_files` 条目 `fh-pyinstrument-docs-core`，源为 `https://AnswerDotAI.github.io/fh-pyinstrument/core.md`，随 `python scripts/sync_upstream.py --check/--ensure` 更新；
-- 文档站入口：https://AnswerDotAI.github.io/fh-pyinstrument/；
+- 官方文档首页：`web_files` 条目 `fh-pyinstrument-docs-index`，源为 `https://AnswerDotAI.github.io/fh-pyinstrument/index.md`；
+- 官方 API 页：`web_files` 条目 `fh-pyinstrument-docs-core`，源为 `https://AnswerDotAI.github.io/fh-pyinstrument/core.md`；
+- 两者随 `python scripts/sync_upstream.py --check/--ensure` 更新；文档站入口：https://AnswerDotAI.github.io/fh-pyinstrument/；
 - 工作流入口：`references/07-quality-gate/Debug/01-debug-discipline.md` 的“性能瓶颈”一节。

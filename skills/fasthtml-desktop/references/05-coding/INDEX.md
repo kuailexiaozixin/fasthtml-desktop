@@ -6,9 +6,9 @@
 
 | 文件 | 内容 |
 |------|------|
-| `fasthtml-refs/fasthtml-llms.txt` | FastHTML 官方 LLM 索引（自动同步；教程/API/示例链接；**必须按链接抓取正文**） |
-| `fasthtml-refs/fasthtml-doc-sources.md` | 文档源、pyskill 实时读取与刷新策略（索引/指南≠全文） |
-| `fasthtml-refs/fh-pyinstrument-reference.md` | 可选：慢请求/性能瓶颈的 pyinstrument 诊断与安全边界 |
+| `fasthtml-refs/fasthtml/fasthtml-llms.txt` | FastHTML 官方 LLM 索引（自动同步；教程/API/示例链接；**必须按链接抓取正文**） |
+| `fasthtml-refs/fasthtml/fasthtml-doc-sources.md` | 文档源、pyskill 实时读取与刷新策略（索引/指南≠全文） |
+| `fasthtml-refs/fh-pyinstrument/fh-pyinstrument-reference.md` | 可选：慢请求/性能瓶颈的 pyinstrument 诊断与安全边界 |
 | `execution-and-env.md` | 编码与执行规范：PowerShell 5.1 红线 / 源码编码铁律 / 命令执行与超时 / 修改后验证纪律 |
 | `ft-handlers-typing.md` | FastHTML 参数绑定规则 |
 | `integration-patterns.md` | fasthtml + pywebview + PyInstaller 协同模式 |
@@ -21,9 +21,9 @@
 | `ui-design.md` | 界面实现：布局模板、CSS 框架选型、交互位置标注、图标处理（②设计活动/⑤实现/⑥完善） |
 | `pywebview-shell.md` | pywebview 桌面壳：后端矩阵 / 窗口控制 / JS 桥接 / 对话框 / 菜单 / DOM / 拖拽 / 系统托盘 |
 | `fasthtml-fastapi.md` | FastAPI 集成 |
-| `fasthtml-refs/answerui-reference.md` | AnswerUI 可选接入、兼容门槛、打包与 pyskills 实时阅读 |
-| `fasthtml-refs/fastlite-llms.txt` | 数据库操作时 |
-| `fasthtml-refs/genui-hypermedia-reference.md` | GenUI 超媒体 |
+| `fasthtml-refs/answerui/answerui-reference.md` | AnswerUI 可选接入、兼容门槛、打包与 pyskills 实时阅读 |
+| `fasthtml-refs/fastlite/fastlite-llms.txt` | 数据库操作时 |
+| `fasthtml-refs/genui/genui-hypermedia-reference.md` | GenUI 超媒体 |
 
 ## 测试驱动
 

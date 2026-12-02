@@ -1,5 +1,11 @@
 # 变更记录
 
+## 2.0.12 (2026-12-02)
+
+### 文档
+- **参考目录按库重组**：`references/05-coding/fasthtml-refs/` 拆分为 `answerui/`、`fasthtml/`、`fastlite/`、`fh-pyinstrument/`、`genui/`，同步更新 SKILL、README、INDEX、manifest 与工作流引用。
+- **fh-pyinstrument 完整文档**：docs 站入口 + `index.md` + `core.md` 均纳入定位；`index` 与 `core` 分别自动同步。
+
 ## 2.0.11 (2026-12-02)
 
 ### 文档

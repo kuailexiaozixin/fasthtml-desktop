@@ -159,7 +159,7 @@ def index():
 | 方案 | 风格 | 何时使用 | 位置 |
 | --- | --- | --- | --- |
 | **内联 CSS / `layout.py` 设计系统** | 完全可控，默认路线 | 大多数桌面应用与业务后台 | 本文档与项目 `layout.py` |
-| **AnswerUI** | 语义标记 + CSS 变量 + cascade layers；可选原生 JS 行为 | 希望语义 HTML、少 JS、强定制，且项目已使用 FastHTML >=0.15.1 / HTMX 4 | `./fasthtml-refs/answerui-reference.md`（实时 `doc(answerui.skill)`） |
+| **AnswerUI** | 语义标记 + CSS 变量 + cascade layers；可选原生 JS 行为 | 希望语义 HTML、少 JS、强定制，且项目已使用 FastHTML >=0.15.1 / HTMX 4 | `./fasthtml-refs/answerui/answerui-reference.md`（实时 `doc(answerui.skill)`） |
 
 > AnswerUI 仅作为可选评估路线。当前技能共享环境与示例基线仍是 FastHTML 0.14.x，不能直接套用；接入前必须在隔离 venv 验证 FastHTML 0.15.1、HTMX 4 与 PyInstaller 资产收集。
 
