@@ -1,5 +1,11 @@
 # 变更记录
 
+## 2.0.13 (2026-12-02)
+
+### 文档
+- **参考目录上移**：`answerui/`、`fasthtml/`、`fastlite/`、`fh-pyinstrument/` 从 `fasthtml-refs/` 移到 `05-coding/`；`genui/` 同步上移，`fasthtml-refs/` 删除；全部文档、manifest 与工作流引用同步更新。
+- **AnswerUI 参考**：移除 examples 与 examples UI 栈段落，不再引用示例内容。
+
 ## 2.0.12 (2026-12-02)
 
 ### 文档

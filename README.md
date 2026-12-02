@@ -14,7 +14,7 @@
 本技能为 AI Agent 提供一套**标准化、可复现**的 FastHTML 桌面应用开发流程，用 Web 技术栈做出带原生窗口的桌面程序：
 
 - **Web 技术栈做桌面**：FastHTML + HTMX 构建界面，pywebview 提供原生窗口（WebView2 渲染）
-- **权威文档 HARD-GATE**：官方 `references/05-coding/fasthtml-refs/fasthtml/fasthtml-llms.txt` 与 pyskills `doc(fasthtml.skill)` 是优先入口，但索引/指南不是全文，必须按链接抓取正文
+- **权威文档 HARD-GATE**：官方 `references/05-coding/fasthtml/fasthtml-llms.txt` 与 pyskills `doc(fasthtml.skill)` 是优先入口，但索引/指南不是全文，必须按链接抓取正文
 - **参考实现**：`examples/` 为 FastOffice 套件（ERP、财务、HRM、BI、文档、表格、法务、CRM、数据治理等真实业务场景）
 - **完整质量门禁**：路由联动检查、引用检查、无头 UI 验证、release gate
 - **跨平台构建**：Windows / macOS / Linux 构建脚本齐全
@@ -154,7 +154,7 @@ fasthtml-desktop/                # 仓库根
 │       ├── README.md            # 本文件
 │       ├── references/          # 深度参考（按工作流①→⑨编号）
 │       │   ├── 02-architecture/ # ② 架构设计（指南 + 模块设计）
-│       │   ├── 05-coding/       # ⑤ 编码（含 fasthtml-refs/ 官方上下文）
+│       │   ├── 05-coding/       # ⑤ 编码（含按库分目录的官方参考）
 │       │   ├── 07-quality-gate/ # ⑦ 质量门禁（Check/Test/Debug 三层）
 │       │   ├── 08-packaging/    # ⑧ 打包（深度指南 + 跨平台专题）
 │       │   └── ...
@@ -183,7 +183,7 @@ fasthtml-desktop/                # 仓库根
 ## 快速开始（给 Agent）
 
 1. **读取入口**：`SKILL.md` 定义完整工作流与铁律。
-2. **写 FastHTML 代码前**：先读 `references/05-coding/fasthtml-refs/fasthtml/fasthtml-llms.txt`（官方索引，HARD-GATE），再按链接抓取具体 API/教程页面；pyskills 环境先用 `doc(fasthtml.skill)`。
+2. **写 FastHTML 代码前**：先读 `references/05-coding/fasthtml/fasthtml-llms.txt`（官方索引，HARD-GATE），再按链接抓取具体 API/教程页面；pyskills 环境先用 `doc(fasthtml.skill)`。
 3. **生成项目**：用 `templates/` 脚手架（`bootstrap_project.sh` / `ensure_uv_env`）初始化。
 4. **开发迭代**：FastHTML 路由 + HTMX 交互，参考 `examples/` 中与业务最接近的项目。
 5. **质量门禁**：路由联动检查 + 引用检查 + 无头 UI 验证 + `release_gate.py`。

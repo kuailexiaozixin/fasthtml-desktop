@@ -14,7 +14,7 @@ AnswerUI 用语义标记属性（如 `card`、`btn`、`stack`）加 CSS 变量�
 - 希望 CSS 通过变量和 `@layer` 定制，而不是堆 Tailwind 类名；
 - 只需要少量原生 JS 行为（popover、tabs、copy 等）。
 
-它不适合当前技能共享环境 `examples/.venv` 的 FastHTML 0.14.x 直接混用。若要在桌面产物中使用，需单独验证 FastHTML 0.15.1、HTMX 4 与 PyInstaller 资产收集。
+它不适合当前技能共享环境的 FastHTML 0.14.x 直接混用。若要在桌面产物中使用，需单独验证 FastHTML 0.15.1、HTMX 4 与 PyInstaller 资产收集。
 
 ## 两种入口
 
@@ -126,15 +126,5 @@ AnswerUI 默认把应用规则放在 `app` cascade layer，`utilities` 层最后
 
 - **fastlucide**：AnswerUI 的图标层，是 Lucide 图标库的 FastHTML 包装。通常用 `SvgSprites`/`fastlucide.icons.spritesheet` 输出 SVG sprite，再通过 `<use>` 引用；`reg.ftrs()` 会返回包含已导入图标的 sprite sheet。图标是内嵌 SVG，不依赖外部 CDN。
 
-## examples 当前 UI 栈
 
-`examples/` 不是统一 UI 框架，不能用一个组件的取舍代表全部：
-
-- 21 个示例显式关闭 FastHTML 默认样式头，使用自有 `LAYOUT_CSS`/局部 CSS/组件函数；
-- FastBot、FastOffice、FastWiki 保留 FastHTML 默认样式头，并叠加自有 CSS；
-- FastLegal 使用 MonsterUI（Tailwind/FrankenUI/DaisyUI 路线）；
-- FastCMS 的少数帮助/文档页面额外引入 Tailwind CDN，主应用仍是自有 CSS；
-- 当前没有示例使用 AnswerUI。
-
-因此 AnswerUI 的接入应是新项目或迁移项目的可选路线，不应假设它能直接替换 examples 的共同设计系统。
 

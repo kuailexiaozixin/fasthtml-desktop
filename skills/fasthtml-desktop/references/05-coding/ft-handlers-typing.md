@@ -2,7 +2,7 @@
 
 > 在 `fasthtml-desktop` 工作流的 ⑥ 编码步骤中使用。本文档系统化 FastHTML 的参数绑定规则，防止 AI 写出签名错误导致静默失效的处理函数。
 
-**权威源**：FastHTML 官方文档索引 `fasthtml-refs/fasthtml/fasthtml-llms.txt` 及其链接的按页 `.md` 文档（本文所有规则均以官方文档为准，不含外部技能私货）。
+**权威源**：FastHTML 官方文档索引 `fasthtml/fasthtml-llms.txt` 及其链接的按页 `.md` 文档（本文所有规则均以官方文档为准，不含外部技能私货）。
 
 ---
 
