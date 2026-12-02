@@ -20,9 +20,9 @@
 
 ---
 
-## fh-pyinstrument README
+## fh-pyinstrument 官方文档
 
-`references/05-coding/fasthtml-refs/fh-pyinstrument-readme.md` 镜像自 [AnswerDotAI/fh-pyinstrument](https://github.com/AnswerDotAI/fh-pyinstrument) 的官方 README，仅作离线排障参考；上游许可证为 **Apache-2.0**。manifest 记录源 URL 与内容 SHA。
+`references/05-coding/fasthtml-refs/fh-pyinstrument-core.md` 镜像自 [fh-pyinstrument 官方文档站](https://AnswerDotAI.github.io/fh-pyinstrument/core.md) 的 API 页，仅作排障参考；上游许可证为 **Apache-2.0**。manifest 记录源 URL 与内容 SHA。
 
 ## FastHTML LLM 文档索引
 

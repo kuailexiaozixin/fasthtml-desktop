@@ -350,14 +350,11 @@ if __name__ == '__main__':
 
 ---
 
-## CDN 资源与离线桌面
+## CDN 资源与打包
 
-PyInstaller 只收集**本地** Python 模块、静态文件和二进制；HTML 里的 `https://cdn...` 不会被打进 EXE，而是在运行时由 WebView2 联网加载。因此：
+PyInstaller 只收集本地 Python 模块、静态文件和二进制；HTML 里的 `https://cdn...` 不会被打进 EXE，但 WebView2 会在运行时正常加载。**联网环境下 CDN 可以直接使用，不是必须 vendoring；本技能默认优先使用 CDN。**
 
-- **在线桌面**可以直接用 CDN；但必须固定版本并考虑 CDN 可用性、代理/证书和版本漂移。
-- **离线/内网/交付型桌面**必须本地化所有外部资源：HTMX、FastHTML 的默认脚本、扩展脚本、字体、CSS 框架、图标等。
-
-FastHTML 的默认 headers 包含 CDN 资源（例如 HTMX 4、fasthtml.js、surreal、css-scope-inline，以及默认 CSS 样式头）。需要完全离线时，可关闭默认 headers 并改为本地资产：
+FastHTML 的默认 headers 本身就通过 CDN 加载 HTMX、fasthtml.js、surreal、css-scope-inline 和默认样式，这属于正常用法。只有项目明确要求离线运行时，才需要关闭默认 headers 并把资源改为本地文件：
 
 ```python
 app, rt = fast_app(
@@ -373,7 +370,7 @@ app, rt = fast_app(
 )
 ```
 
-把 `static/vendor/` 用 PyInstaller 的 `--add-data` 收进产物；运行时通过 `sys.frozen` 或 `sys._MEIPASS` 定位静态目录。HTMX 扩展也需要同样本地化，不能只替换主 `htmx` 脚本。
+若采用离线本地化，将 `static/vendor/` 用 PyInstaller `--add-data` 收进产物，并保持 HTMX 扩展与主脚本一致。
 
 ## `--exclude-module` 的有效性边界
 

@@ -4,7 +4,7 @@
 >
 > 上游：[AnswerDotAI/fh-pyinstrument](https://github.com/AnswerDotAI/fh-pyinstrument)；官方文档：https://AnswerDotAI.github.io/fh-pyinstrument/；许可证 Apache-2.0。
 >
-> 官方 README 镜像见同目录 `fh-pyinstrument-readme.md`（由 `scripts/sync_upstream.py --ensure` 自动同步）。
+> 官方 API 文档页 `core.md` 镜像见同目录 `fh-pyinstrument-core.md`（由 `scripts/sync_upstream.py --ensure` 自动同步）；文档站入口：https://AnswerDotAI.github.io/fh-pyinstrument/
 
 ## 适用场景
 

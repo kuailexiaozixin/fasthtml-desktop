@@ -275,11 +275,11 @@
       "note": "FastHTML 官方 LLM 索引；本地派生副本过滤本地不采用的 UI 框架行；相对链接按 Base URL 解析。"
     },
     {
-      "id": "fh-pyinstrument-readme",
-      "url": "https://raw.githubusercontent.com/AnswerDotAI/fh-pyinstrument/main/README.md",
-      "local_path": "references/05-coding/fasthtml-refs/fh-pyinstrument-readme.md",
-      "pinned_sha": "0874577dd041",
-      "note": "fh-pyinstrument 官方 README；API 文档见 https://AnswerDotAI.github.io/fh-pyinstrument/"
+      "id": "fh-pyinstrument-docs-core",
+      "url": "https://AnswerDotAI.github.io/fh-pyinstrument/core.md",
+      "local_path": "references/05-coding/fasthtml-refs/fh-pyinstrument-core.md",
+      "pinned_sha": "e1c4381a3d09",
+      "note": "fh-pyinstrument 官方 API 文档页 core.md；文档站入口 https://AnswerDotAI.github.io/fh-pyinstrument/"
     }
   ]
 }
