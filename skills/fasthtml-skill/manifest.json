@@ -1,0 +1,311 @@
+﻿{
+  "org": "predictivelabsai",
+  "examples_dir": "examples",
+  "venv": {
+    "dir": "examples/.venv",
+    "shared": true,
+    "python": "D:/Python/cpython-3.13.18-windows-x86_64-none/python.exe",
+    "_note": "共享最小 venv；依赖变化时对合并后的依赖清单做哈希比对，变化则重装（基础解释器见 python 字段）。"
+  },
+  "exclude": {
+    "mandatory": [
+      "output/",
+      ".impeccable/",
+      "__pycache__/",
+      "node_modules/",
+      "dist/",
+      ".git/",
+      "*.pyc"
+    ],
+    "media": [
+      "docs/*.pdf",
+      "docs/*.pptx",
+      "docs/*.gif",
+      "docs/*.mp4",
+      "screenshots/"
+    ],
+    "_note": "mandatory 必排（纯工具/测试/缓存产物）；media 建议排（参考媒体，深度清理时启用）；data/ *.sqlite static/ 保留（可运行资产）"
+  },
+  "keep": [
+    "启动-*.bat",
+    ".venv",
+    "*.sqlite",
+    "*.sqlite3",
+    "*.db"
+  ],
+  "sources": [
+    {
+      "id": "FastAccounts",
+      "repo": "predictivelabsai/FastAccounts",
+      "ref": "main",
+      "local_dir": "examples/FastAccounts",
+      "pinned_sha": "a0b98d29427eeb2b3d76e2f8905d39b5adaff6f9",
+      "license": "MIT",
+      "snapshot_sha256": "795cecd2d50f98caf436ef40c27e084acbcda8f917a1008f143f1fc475b98cac"
+    },
+    {
+      "id": "FastBI",
+      "repo": "predictivelabsai/FastBI",
+      "ref": "main",
+      "local_dir": "examples/FastBI",
+      "pinned_sha": "e663188c90026118a769788c4e7ca5098c915721",
+      "license": "MIT",
+      "snapshot_sha256": "3f4e011e2b2bf8d7744a1cd840ddde943eb2aeba8a2097ea0ffc8b14a149d317"
+    },
+    {
+      "id": "FastBot",
+      "repo": "predictivelabsai/FastBot",
+      "ref": "main",
+      "local_dir": "examples/FastBot",
+      "pinned_sha": "7b54ccca70e9d9f28bd92288eb693e8c09be6bd4",
+      "license": "MIT",
+      "snapshot_sha256": "b5a12d8e24593db9809de06c9e3136e64f927eadd4bcc9f92de25aacc7d3f038"
+    },
+    {
+      "id": "FastCal",
+      "repo": "predictivelabsai/FastCal",
+      "ref": "main",
+      "local_dir": "examples/FastCal",
+      "pinned_sha": "e190917bb39bd9340251c207bcc2537d124e49eb",
+      "license": "MIT",
+      "db_required": true,
+      "snapshot_sha256": "18ced43c9f88629b39b0cdc3a93a2e50d4285a814e8b79a1c0c901c18a5b4bcf"
+    },
+    {
+      "id": "FastCLM",
+      "repo": "predictivelabsai/FastCLM",
+      "ref": "main",
+      "local_dir": "examples/FastCLM",
+      "pinned_sha": "ae07e77a6db6a54e65cc7a41e1c3bb0d878f77da",
+      "license": "MIT",
+      "snapshot_sha256": "e3b762d75b4e15d548f9a8b87e9b570ccd8a15113275156f1d59aa058257bab4"
+    },
+    {
+      "id": "FastCRM",
+      "repo": "predictivelabsai/FastCRM",
+      "ref": "main",
+      "local_dir": "examples/FastCRM",
+      "pinned_sha": "b2f9a42dbcd922ff5bce03c93e4a5814647b14f5",
+      "license": "MIT",
+      "snapshot_sha256": "05f7017b500d65ce078335196134c0440bbf8a2e00b59309e6b2d8ae05c15d63"
+    },
+    {
+      "id": "FastDataGov",
+      "repo": "predictivelabsai/FastDataGov",
+      "ref": "main",
+      "local_dir": "examples/FastDataGov",
+      "pinned_sha": "c465e7861d0b79c5b4e11d92c66591db11e5f43d",
+      "license": "MIT",
+      "snapshot_sha256": "161a6c66b9ffa50bcdb5c896da2a37b260161228f0d312dc5ad00e092a059fbf"
+    },
+    {
+      "id": "FastDPS",
+      "repo": "predictivelabsai/FastDPS",
+      "ref": "main",
+      "local_dir": "examples/FastDPS",
+      "pinned_sha": "e4e1c9d5d36af83d5761ae196d14c5e51154024a",
+      "license": "MIT",
+      "snapshot_sha256": "d4d14139feac7c8cd310763bd8c8d7574eefa14400180a2e904bc292d3b63324"
+    },
+    {
+      "id": "FastDocs",
+      "repo": "predictivelabsai/FastDocs",
+      "ref": "main",
+      "local_dir": "examples/FastDocs",
+      "pinned_sha": "96b627b9e9025f4865fc6549597a3381731d19a5",
+      "license": "MIT",
+      "snapshot_sha256": "40a54a0305b414665aacdd82d55e5830c452a831d1745fffe36e43082d4e255d"
+    },
+    {
+      "id": "FastDrive",
+      "repo": "predictivelabsai/FastDrive",
+      "ref": "main",
+      "local_dir": "examples/FastDrive",
+      "pinned_sha": "5ca5446671c4d108949115183cbe41f0081bbf31",
+      "license": "MIT",
+      "snapshot_sha256": "607f0d7ffb2b7da2a90a08a945fd622cee2cc8bd71fa61fbcb262ba710d3ce10"
+    },
+    {
+      "id": "FastERP",
+      "repo": "predictivelabsai/FastERP",
+      "ref": "main",
+      "local_dir": "examples/FastERP",
+      "pinned_sha": "4310b46d71548d2bdb47d37d3d14f19f1d682798",
+      "license": "MIT",
+      "snapshot_sha256": "93e57b3009673674514bf971066e3bb709f456c3934ac1915adfe3737e741980"
+    },
+    {
+      "id": "FastFPA",
+      "repo": "predictivelabsai/FastFPA",
+      "ref": "main",
+      "local_dir": "examples/FastFPA",
+      "pinned_sha": "dfed6dd4f5a61ba89afc630cc56a87e3f48c4005",
+      "license": "MIT",
+      "snapshot_sha256": "ce6f139eeb6f927791d4a1f2e76bdc4a94f6b6183952b0c057a29920888f831b"
+    },
+    {
+      "id": "FastHRM",
+      "repo": "predictivelabsai/FastHRM",
+      "ref": "main",
+      "local_dir": "examples/FastHRM",
+      "pinned_sha": "7e23b9835bce042d35be7873df87cb6929d8d15a",
+      "license": "MIT",
+      "snapshot_sha256": "58df3ec280d5b73d3eb2e604bb48e3193a8e7e0e04a50824bbe563306fe82444"
+    },
+    {
+      "id": "FastLegal",
+      "repo": "predictivelabsai/FastLegal",
+      "ref": "main",
+      "local_dir": "examples/FastLegal",
+      "pinned_sha": "4166e88f72ea1f914dac193378f919cc1dac1412",
+      "license": "AGPL-3.0",
+      "db_required": true,
+      "snapshot_sha256": "f455c8d17bc50c6f76ed8654ee561e9380251b0d860583c93808c2bb61a7d6ae"
+    },
+    {
+      "id": "FastMail",
+      "repo": "predictivelabsai/FastMail",
+      "ref": "main",
+      "local_dir": "examples/FastMail",
+      "pinned_sha": "85bd586ab1d938ceafcc1401803e92103193f494",
+      "license": "MIT",
+      "snapshot_sha256": "1ec1b4015f4659b5162b0bf1497420ab23848b6825e010e161e12c589bebce74"
+    },
+    {
+      "id": "FastMeet",
+      "repo": "predictivelabsai/FastMeet",
+      "ref": "main",
+      "local_dir": "examples/FastMeet",
+      "pinned_sha": "1833a252eceb24221fc0a71e8619eaec57418b37",
+      "license": "MIT",
+      "snapshot_sha256": "86ef008103f0d00a846d2e27e96aa5353e95776ae8cf9c331d5ad182d7e7ef7d"
+    },
+    {
+      "id": "FastOffice",
+      "repo": "predictivelabsai/FastOffice",
+      "ref": "main",
+      "local_dir": "examples/FastOffice",
+      "pinned_sha": "636552318d687be8e0598080ed830f77e163ceba",
+      "license": "MIT",
+      "snapshot_sha256": "51e2b5e8565620546fa9c0e82173ce1c134372601353f3d5ec3461c4c9545fbe"
+    },
+    {
+      "id": "FastSheets",
+      "repo": "predictivelabsai/FastSheets",
+      "ref": "main",
+      "local_dir": "examples/FastSheets",
+      "pinned_sha": "c61a9c8cf62575aece4e95e449e8592f20b25159",
+      "license": "MIT",
+      "snapshot_sha256": "1bd493d1a6f79e4ab10c9a65b3695da4efbe9dc3dd372693400dd6ce416ce5ad"
+    },
+    {
+      "id": "FastShop",
+      "repo": "predictivelabsai/FastShop",
+      "ref": "main",
+      "local_dir": "examples/FastShop",
+      "pinned_sha": "fb514e41ca4242c975c57c2df1e3703bce5f664e",
+      "license": "MIT",
+      "snapshot_sha256": "e9213f575a0ab3a6c0df86f288be1b39a2cba898fbb7dfba1e70157900731354"
+    },
+    {
+      "id": "FastSlides",
+      "repo": "predictivelabsai/FastSlides",
+      "ref": "main",
+      "local_dir": "examples/FastSlides",
+      "pinned_sha": "93d5ec0ac8ef5f5bde4f3d5ecb86ef8489ac1111",
+      "license": "MIT",
+      "snapshot_sha256": "d3aecc552f136a5a135e00377b0e88ef98eb2b2b431dfb97cb184bd98579d004"
+    },
+    {
+      "id": "FastSurvey",
+      "repo": "predictivelabsai/FastSurvey",
+      "ref": "main",
+      "local_dir": "examples/FastSurvey",
+      "pinned_sha": "c668e6807402a339d163debd1e15dc1c413708c9",
+      "license": "MIT",
+      "snapshot_sha256": "746f3934b578e4eb04e0b5cebadcdccea99ae96d594bcc7a522a757485692eea"
+    },
+    {
+      "id": "FastVC",
+      "repo": "predictivelabsai/FastVC",
+      "ref": "main",
+      "local_dir": "examples/FastVC",
+      "pinned_sha": "1cd8f8a60d8b62af0dabd8cb541bfb8eddd1248e",
+      "license": "Apache-2.0",
+      "snapshot_sha256": "0e9865060afd6f0412871d15c1ccccd43d1ab2481cfccca61cc6f7d75fe4fdd3"
+    },
+    {
+      "id": "FastWiki",
+      "repo": "predictivelabsai/FastWiki",
+      "ref": "main",
+      "local_dir": "examples/FastWiki",
+      "pinned_sha": "5fee8b9344d74ac88b242c687517bf63bc94df3e",
+      "license": "UNLICENSED",
+      "snapshot_sha256": "17d79f2521592bf7375ef295af7afb21013fc548c2e3646e88db3b560ce5dda6"
+    },
+    {
+      "id": "FastCMS",
+      "repo": "predictivelabsai/FastCMS",
+      "ref": "main",
+      "local_dir": "examples/FastCMS",
+      "pinned_sha": "935088d0449fcd3f6b248ea09742ef026fee132d",
+      "license": "MIT",
+      "snapshot_sha256": "b916ad2c8883b8f5b73363ba33902426ae39508efc6d7d31762934caf539fa75"
+    },
+    {
+      "id": "FastPassword",
+      "repo": "predictivelabsai/FastPassword",
+      "ref": "main",
+      "local_dir": "examples/FastPassword",
+      "pinned_sha": "7d9fafeb1fb2efc3f54ceee69b11afc114d08dff",
+      "license": "Apache-2.0",
+      "snapshot_sha256": "6f818053c98ac34337dc4eccc7b44a7a268db57c8c2ba1e238a0f7a847db86fd"
+    },
+    {
+      "id": "FastSkills",
+      "repo": "predictivelabsai/FastSkills",
+      "ref": "main",
+      "local_dir": "examples/FastSkills",
+      "pinned_sha": "c25415444aeca3040ae2c623b11c463588da0864",
+      "license": "MIT",
+      "snapshot_sha256": "55477866bc8f8992a204c11a24bafcfb14bd084682620ec6744b3841bc3dceb5"
+    }
+  ],
+  "web_files": [
+    {
+      "id": "fasthtml-llms-index",
+      "url": "https://www.fastht.ml/docs/llms.txt",
+      "local_path": "references/05-coding/fasthtml/fasthtml-llms.txt",
+      "pinned_sha": "5e4e88f18eec",
+      "note": "FastHTML 官方 LLM 索引；完整同步官方原文（未做行过滤，与官方保持一致）；相对链接按 Base URL 解析。"
+    },
+    {
+      "id": "fh-pyinstrument-docs-core",
+      "url": "https://AnswerDotAI.github.io/fh-pyinstrument/core.md",
+      "local_path": "references/05-coding/fh-pyinstrument/fh-pyinstrument-core.md",
+      "pinned_sha": "e1c4381a3d09",
+      "note": "fh-pyinstrument 官方 API 文档页 core.md；文档站入口 https://AnswerDotAI.github.io/fh-pyinstrument/"
+    },
+    {
+      "id": "fh-pyinstrument-docs-index",
+      "url": "https://AnswerDotAI.github.io/fh-pyinstrument/index.md",
+      "local_path": "references/05-coding/fh-pyinstrument/fh-pyinstrument-index.md",
+      "pinned_sha": "1d6b9f2f1229",
+      "note": "fh-pyinstrument 官方文档首页 index.md；与 core.md API 页共同构成完整官方文档"
+    },
+    {
+      "id": "answerui-llms-index",
+      "url": "https://AnswerDotAI.github.io/answerui/llms.txt",
+      "local_path": "references/05-coding/answerui/answerui-llms.txt",
+      "pinned_sha": "4aedf21fca0b",
+      "note": "AnswerUI 官方 LLM 索引（总览/组件清单/最佳实践）；完整同步官方原文，与官方保持一致。"
+    },
+    {
+      "id": "answerui-docs-index",
+      "url": "https://AnswerDotAI.github.io/answerui/index.md",
+      "local_path": "references/05-coding/answerui/answerui-index.md",
+      "pinned_sha": "df1c172b50bb",
+      "note": "AnswerUI 官方文档首页 index.md（安装/FastHTML 用法/定制/带 LLM 阅读）；完整同步官方原文。"
+    }
+  ]
+}

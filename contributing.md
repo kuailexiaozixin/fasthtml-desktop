@@ -1,6 +1,6 @@
 # Contributing
 
-感谢你愿意为 **fasthtml-desktop** 贡献！
+感谢你愿意为 **fasthtml-skill** 贡献！
 
 ## 社区准则
 
@@ -12,7 +12,7 @@
 
 ### 报告问题
 
-- 打开 [Issues](https://github.com/kuailexiaozixin/fasthtml-desktop/issues)，清晰描述：目标、期望行为、实际行为、环境（Python 版本、系统）。
+- 打开 [Issues](https://github.com/kuailexiaozixin/fasthtml-skill/issues)，清晰描述：目标、期望行为、实际行为、环境（Python 版本、系统）。
 - 若涉及路由/打包/UI 异常，请附最小复现。
 
 ### 提交 PR

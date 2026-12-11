@@ -1,7 +1,7 @@
-# fasthtml-desktop
+# fasthtml-skill
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![skills.sh](https://skills.sh/b/kuailexiaozixin/fasthtml-desktop)](https://skills.sh/kuailexiaozixin/fasthtml-desktop)
+[![skills.sh](https://skills.sh/b/kuailexiaozixin/fasthtml-skill)](https://skills.sh/kuailexiaozixin/fasthtml-skill)
 
 **FastHTML + pywebview** 桌面应用的全生命周期 **Agent Skill**——从需求澄清、FastHTML Web 开发、pywebview 桌面壳包装到 PyInstaller 打包交付，最终交付物是包含 **pywebview 原生窗口**的 FastHTML 桌面 EXE（WebView2 渲染，本地 HTTP 服务）。
 
@@ -15,7 +15,7 @@
 
 - **Web 技术栈做桌面**：FastHTML + HTMX 构建界面，pywebview 提供原生窗口（WebView2 渲染）
 - **权威文档 HARD-GATE**：官方 `references/05-coding/fasthtml/fasthtml-llms.txt` 与 pyskills `doc(fasthtml.skill)` 是优先入口，但索引/指南不是全文，必须按链接抓取正文
-- **参考实现**：`examples/` 为 FastOffice 套件（ERP、财务、HRM、BI、文档、表格、法务、CRM、数据治理等真实业务场景）
+- **23 个参考实现**：`examples/` 为 FastOffice 套件（ERP、财务、HRM、BI、文档、表格、法务、CRM、数据治理等真实业务场景）
 - **完整质量门禁**：路由联动检查、引用检查、无头 UI 验证、release gate
 - **跨平台构建**：Windows / macOS / Linux 构建脚本齐全
 
@@ -37,27 +37,27 @@
 
 ## 安装 / 使用
 
-本仓库遵循 [Agent Skills 开放标准](https://agentskills.io)，技能位于 `skills/fasthtml-desktop/`（符合 `gh skill` 的 `skills/*/SKILL.md` 发现约定），可用 **GitHub CLI（≥ v2.90.0）** 一键安装：
+本仓库遵循 [Agent Skills 开放标准](https://agentskills.io)，技能位于 `skills/fasthtml-skill/`（符合 `gh skill` 的 `skills/*/SKILL.md` 发现约定），可用 **GitHub CLI（≥ v2.90.0）** 一键安装：
 
 ```bash
 # 安装到当前项目（project 作用域，默认）
-gh skill install kuailexiaozixin/fasthtml-desktop
+gh skill install kuailexiaozixin/fasthtml-skill
 
 # 或安装到用户全局（user 作用域，所有项目可用）
-gh skill install kuailexiaozixin/fasthtml-desktop --scope user
+gh skill install kuailexiaozixin/fasthtml-skill --scope user
 
 # 查看/搜索/校验
 gh skill list
-gh skill preview kuailexiaozixin/fasthtml-desktop
+gh skill preview kuailexiaozixin/fasthtml-skill
 ```
 
-> 安装时技能被发现为 `fasthtml-desktop`；`gh skill install` 会按需自动注入来源元数据（`metadata.github-*`），支持 `gh skill update` 增量更新与 `--pin <tag>` 版本锁定。
+> 安装时技能被发现为 `fasthtml-skill`；`gh skill install` 会按需自动注入来源元数据（`metadata.github-*`），支持 `gh skill update` 增量更新与 `--pin <tag>` 版本锁定。
 
 Agent Skills 通常已内置在支持该标准的助手中（Claude、Codex、灵犀、DeepSeek Harness 等原生支持，可直接读取本仓库）；也可将本仓库显式添加为 **Skill / Plugin**：
 
 ```bash
 # 以支持 AgentSkills 的助手为例（如 Claude Code）
-/plugin marketplace add kuailexiaozixin/fasthtml-desktop
+/plugin marketplace add kuailexiaozixin/fasthtml-skill
 ```
 
 本仓库同时已打包为**可分发 dsh 插件**（DeepSeek Harness，Cordis Bundle）发布到 npm，在 Harness 中可用一条命令安装：
@@ -66,7 +66,7 @@ Agent Skills 通常已内置在支持该标准的助手中（Claude、Codex、�
 dsh plugin --profile web add dsh-fasthtml-desktop
 ```
 
-> 也可从 [GitHub Release](https://github.com/kuailexiaozixin/fasthtml-desktop/releases) 下载源码归档离线安装。详见下方「作为 dsh 插件使用」章节。
+> 也可从 [GitHub Release](https://github.com/kuailexiaozixin/fasthtml-skill/releases) 下载源码归档离线安装。详见下方「作为 dsh 插件使用」章节。
 
 ---
 
@@ -74,7 +74,7 @@ dsh plugin --profile web add dsh-fasthtml-desktop
 
 本技能已发布为 [DeepSeek Harness (dsh)](https://deepseek-ai.github.io/deepseek-harness/) 的 **Cordis Bundle** 插件 **`dsh-fasthtml-desktop`**（npm 包，网络上的任何人均可在其 dsh 中直接安装）。插件把技能注册进 dsh 的 `ctx.skills`，让 dsh Agent 在会话中通过 `skill` 工具加载使用。**形态**为 Cordis Bundle（Host 侧），**类型**为 skill 插件（嵌入式提供方，参照官方 `dsh-skill-badge`）。
 
-本插件为**自包含**的可分发 npm 包：技能本体位于包内 `skills/fasthtml-desktop/`，`index.js` 将该目录作为 `resourceBase`；SKILL.md 及其引用的 references/、templates/、examples/ 等资源全部随包安装，不依赖发布者的机器或仓库位置。
+本插件为**自包含**的可分发 npm 包：npm 包根 = 技能仓库根，`resourceBase` 指向包根，SKILL.md 及其引用的 references/、examples/ 等资源全部随包安装，不依赖发布者的机器或仓库位置。
 
 ### 安装（命令行，从 npm 分发）
 
@@ -97,20 +97,20 @@ dsh web
 
 ```bash
 # 下载源码归档（zip 或 tar.gz），以下载最新 Release 为例
-curl -L -o fasthtml-desktop.zip \
-  https://github.com/kuailexiaozixin/fasthtml-desktop/archive/refs/heads/main.zip
-unzip fasthtml-desktop.zip      # 得到 fasthtml-desktop-main/（技能位于 skills/fasthtml-desktop/）
+curl -L -o fasthtml-skill.zip \
+  https://github.com/kuailexiaozixin/fasthtml-skill/archive/refs/heads/main.zip
+unzip fasthtml-skill.zip      # 得到 fasthtml-skill-main/（技能位于 skills/fasthtml-skill/）
 ```
 
 解压后有两种安装方式：
 
 **方式一：放入 dsh 技能发现目录（推荐，最简单）**
 
-把 `skills/fasthtml-desktop` 目录重命名为技能名（kebab-case，不含版本号）后放进用户技能目录，dsh 启动时即自动发现：
+把 `skills/fasthtml-skill` 目录重命名为技能名（kebab-case，不含版本号）后放进用户技能目录，dsh 启动时即自动发现：
 
 ```bash
 mkdir -p ~/.dsh/skills
-mv fasthtml-desktop-main/skills/fasthtml-desktop ~/.dsh/skills/fasthtml-desktop
+mv fasthtml-skill-main/skills/fasthtml-skill ~/.dsh/skills/fasthtml-skill
 dsh web    # 重启后即可通过 skill 工具加载
 ```
 
@@ -119,7 +119,7 @@ dsh web    # 重启后即可通过 skill 工具加载
 **方式二：作为 dsh 插件从本地目录安装**
 
 ```bash
-dsh plugin --profile web add /绝对路径/fasthtml-desktop-main/skills/fasthtml-desktop
+dsh plugin --profile web add /绝对路径/fasthtml-skill-main/skills/fasthtml-skill
 ```
 
 > `dsh plugin add` 支持本地目录路径（pnpm 语义），与从 npm 安装等价。
@@ -128,7 +128,7 @@ dsh plugin --profile web add /绝对路径/fasthtml-desktop-main/skills/fasthtml
 
 启动 dsh Web UI 后，对 Agent 说一句即可触发，例如：
 
-> 「用 fasthtml-desktop 技能，帮我做一个带 Web 界面的客户管理桌面程序，打包成 EXE。」
+> 「用 fasthtml-skill 技能，帮我做一个带 Web 界面的客户管理桌面程序，打包成 EXE。」
 
 Agent 会调用 `skill` 工具加载本技能，按 `SKILL.md` 的工作流完成从脚手架到打包的完整链路。
 
@@ -142,23 +142,23 @@ dsh plugin --profile web remove dsh-fasthtml-desktop
 
 ## 目录结构
 
-仓库遵循 gh skill 标准发布树（技能本体自包含于 `skills/fasthtml-desktop/`）：
+仓库遵循 gh skill 标准发布树（技能本体自包含于 `skills/fasthtml-skill/`）：
 
 ```
-fasthtml-desktop/                # 仓库根
+fasthtml-skill/                # 仓库根
 ├── skills/
-│   └── fasthtml-desktop/        # 技能根（gh skill 发现路径 skills/*/SKILL.md）
+│   └── fasthtml-skill/        # 技能根（gh skill 发现路径 skills/*/SKILL.md）
 │       ├── SKILL.md             # 技能主入口（工作流①→⑨ + 铁律内联）
 │       ├── CHANGELOG.md         # 版本变更记录
 │       ├── LICENSE              # MIT 许可证
 │       ├── README.md            # 本文件
 │       ├── references/          # 深度参考（按工作流①→⑨编号）
-│       │   ├── 02-architecture/ # ② 架构设计（指南 + 模块设计）
+│       │   ├── 02-architecture/ # ② 架构设计（18 章 + 模块设计）
 │       │   ├── 05-coding/       # ⑤ 编码（含按库分目录的官方参考）
 │       │   ├── 07-quality-gate/ # ⑦ 质量门禁（Check/Test/Debug 三层）
-│       │   ├── 08-packaging/    # ⑧ 打包（深度指南 + 跨平台专题）
+│       │   ├── 08-packaging/    # ⑧ 打包（深度指南 + 跨平台 + 7 子专题）
 │       │   └── ...
-│       ├── examples/            # 参考实现（FastOffice 套件，优先参考）
+│       ├── examples/            # 23 个参考实现（FastOffice 套件，优先参考）
 │       │   ├── FastERP          # ERP（订单到收款/采购到付款/会计引擎）
 │       │   ├── FastAccounts     # 财务总账（复式记账）
 │       │   ├── FastBI           # BI 分析平台（RAG 问答）
@@ -167,15 +167,13 @@ fasthtml-desktop/                # 仓库根
 │       │   └── ...              # 完整列表见 examples/README.md
 │       ├── templates/           # 项目脚手架模板
 │       ├── scripts/             # 构建、校验、门禁自动化脚本
-│       └── docs/                # 交付清单、术语表、排障
-├── index.js                     # dsh Cordis provider（resourceBase → skills/fasthtml-desktop/）
-├── package.json                 # npm 包声明（dsh-fasthtml-desktop）
-├── cordis.patch.yml             # dsh bundle patch（注册插件）
-├── locale/{en,zh}.json          # dsh 插件标题与简介
-├── icon.svg                     # dsh 插件图标
-├── .github/workflows/           # CI 与 npm Trusted Publishing
+│       ├── docs/                # 交付清单、术语表、排障
+│       ├── package.json         # npm 包声明（dsh-fasthtml-desktop，Cordis Bundle）
+│       ├── index.js             # 嵌入式 skill 提供方
+│       └── cordis.patch.yml     # dsh bundle patch（注册插件）
+├── .github/workflows/ci.yml     # gh skill publish --dry-run + 目录结构校验
 ├── .gitattributes               # 强制 .bat 以 CRLF 分发
-└── README.md                    # 仓库级说明（本文件）
+└── README.md                    # 仓库级说明（本文件为技能内说明）
 ```
 
 ---
@@ -205,7 +203,7 @@ fasthtml-desktop/                # 仓库根
 
 ## 第三方内容与合规
 
-`examples/` 目录下的参考实现来自 Predictive Labs（`predictivelabsai` 组织）的 FastOffice 套件。完整来源、许可证与使用注意详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+`examples/` 目录下的参考实现为 **FastOffice 套件 23 个项目**，均来自 Predictive Labs（`predictivelabsai` 组织）（FastERP 等 20 个项目 MIT、FastVC Apache-2.0、FastLegal AGPL-3.0、FastWiki 无声明）。完整来源、许可证与使用注意详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
 ---
 

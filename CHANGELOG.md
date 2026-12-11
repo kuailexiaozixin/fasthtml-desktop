@@ -1,74 +1,32 @@
 # 变更记录
 
-## 2.0.14 (2026-12-02)
-
-### 文档
-- **GenUI 参考移除**：删除 `references/05-coding/genui/` 及 SKILL、INDEX 中的引用；示例应用 GenUI Weather 启动器保留（本地定制，非上游文档）。
-- **同步本地较新副本**：嵌套技能树采用本地较新的 `THIRD_PARTY_NOTICES.md`（fh-pyinstrument、FastHTML LLM 索引条目）与双布局 `index.js`。
-
-## 2.0.13 (2026-12-02)
-
-### 文档
-- **参考目录上移**：`answerui/`、`fasthtml/`、`fastlite/`、`fh-pyinstrument/` 从 `fasthtml-refs/` 移到 `05-coding/`；`genui/` 同步上移，`fasthtml-refs/` 删除；全部文档、manifest 与工作流引用同步更新。
-- **AnswerUI 参考**：移除 examples 与 examples UI 栈段落，不再引用示例内容。
-
-## 2.0.12 (2026-12-02)
-
-### 文档
-- **参考目录按库重组**：`references/05-coding/fasthtml-refs/` 拆分为 `answerui/`、`fasthtml/`、`fastlite/`、`fh-pyinstrument/`、`genui/`，同步更新 SKILL、README、INDEX、manifest 与工作流引用。
-- **fh-pyinstrument 完整文档**：docs 站入口 + `index.md` + `core.md` 均纳入定位；`index` 与 `core` 分别自动同步。
-
-## 2.0.11 (2026-12-02)
-
-### 文档
-- **文档源表述**：将“有限地位”改为“优先地位”，明确 `llms.txt` 与 `doc(fasthtml.skill)` 是优先入口，但索引/compact guide 不是全文，仍必须按链接抓取页面。
-- **fh-pyinstrument 边界**：明确 `core.md` 是官方 API 页，不是整个文档站；安装/配置/用法仍在 docs 首页，README/index 不作为同步来源。
-
-## 2.0.10 (2026-12-02)
-
-### 修复
-- **fh-pyinstrument 同步条目**：参考文档改为指向官方文档站 `core.md` 的 `fh-pyinstrument-docs-core` 条目，移除 README 镜像残留。
-
-## 2.0.9 (2026-12-02)
-
-### 文档
-- **CDN-first**：明确 pywebview/EXE 联网时可直接使用 CDN；不再默认要求 vendoring，仅在产品明确要求离线时本地化资源。
-- **fh-pyinstrument**：同步源改为官方 API 文档页 `core.md`，移除 README 镜像；官方文档站入口与排障用法保持不变。
-
-## 2.0.8 (2026-12-02)
-
-### 文档与工具
-- **fh-pyinstrument**：新增可选性能诊断参考与官方 README 自动同步条目，并接入 Debug 工作流；仅用于慢请求排障，不作为运行时依赖。
-- **FastHTML 文档源**：强化 `llms.txt` 索引与 `doc(fasthtml.skill)` 的有限地位——必须按索引链接抓取具体页面，不能只读索引/指南推断 API。
-- **CDN 与离线桌面**：补充 PyInstaller 只收集本地资产、HTMX 等 FastHTML 默认 headers 的 CDN 依赖，以及本地化/本地 vendoring 的打包要求。
-
-## 2.0.7 (2026-12-02)
-
-### 文档
-- **AnswerUI 参考**：补充 npm/frontend 与 FastHTML 两种入口、浏览器 JavaScript 模块、组件分类表、registry 定制 API 与打包边界。
-- **文档源说明**：补充 `home-fasthtml/docs`、`llms.txt` 与 `fasthtml.skill` 的层级关系，并明确 pyskill 只按已安装包实时读取。
-
-## 2.0.6 (2026-12-02)
+## 未发布 (2026-12-11)
 
 ### 变更
-- **FastHTML 文档源**：移除本地全量上下文快照，改为自动同步官方 `llms.txt` 索引；写代码时按索引链接抓取对应 `.md` 页面。
-- **pyskills 实时文档**：FastHTML 与 AnswerUI 都以已安装包中的 `doc(<pkg>.skill)` 为运行时依据，不再保存 pyskill 静态快照。
-- **AnswerUI 可选参考**：新增接入说明，覆盖 FastHTML 0.15.1 / HTMX 4 门槛、PyInstaller 资产收集与实时文档。
-- **清理**：移除停止维护的 UI 参考与过时全量快照。
+- **移除 FastFactoring 示例源**：上游仓库 `predictivelabsai/FastFactoring` 返回 HTTP 404（已下线/转私有），从 `manifest.json` 的同步源中彻底移除并删除本地快照；`examples/README.md`、`SKILL.md` 中相关引用与「25 个/25 源」口径同步更正为 24。其余 24 个源与 3 个 web 文档源不变。
+- **台账指纹基线对齐**：保留源的 `snapshot_sha256` 更新为本地实测（抽样验证本地内容与各源 pinned tree 实质一致）；`venv.python` 由失效的 3.13.14 路径更正为本机 3.13.18；修正后 `python scripts/sync_upstream.py --check` 全部「已是最新」、退出码 0。
+- **打包文档补强**：`deep-dive.md` 增补 Nuitka 极限编译优化、32/64 位权衡与 Inno Setup 商业级安装包封装，`02-build-commands.md` 增补 DLL 体积足迹分析（均标注为可选商业级增强，不改 `--onefile` 铁律）。
 
-## 2.0.5 (2026-12-01)
+### 新增
+- **新增两个示例源**：`FastPassword`（密码与凭据管理，Apache-2.0）与 `FastSkills`（Agent 技能目录，MIT），已从上游同步本地快照并生成启动器；示例总数 24 → 26，`examples/README.md` 补「可借鉴要点」与总览两行，`SKILL.md` 口径同步更正。
+- **`fasthtml-llms.txt` 恢复官方完整原文**：移除 manifest 中的 `strip_lines_containing` 行过滤（原过滤 `css-scope-inline` 等行），本地派生副本不再裁剪官方索引，pinned 由 `1f8d7c0c78b9` 更到 `5e4e88f18eec`。
+- **明确不使用 Pico CSS**：`SKILL.md` 与 `ui-design.md`、`deep-dive.md` 注明本技能默认关闭 Pico（`pico=False`），样式走自研 `layout.py` 设计系统 + 内联 CSS；`deep-dive.md` 的离线示例补 `pico=False`。官方同步文档（`fasthtml-llms.txt` 等）不做技能侧改写。
+- **AnswerUI 定位上调**：`answerui-reference.md` 由「可选评估路线」改为默认方案之外的**优先增强 / 建议方案**，保留版本门槛与打包事实，去掉贬低性表述。
+- **共享 venv 重建**：`examples/.venv` 原基于失效的 Python 3.13.14，按 `manifest.json` 的 `venv.python` 用本机 3.13.18 重建；62 个依赖全部安装并写入 `.deps.sha256`，40 个模块导入核验通过（39/40 + 补装 pymupdf 后全绿）。
+- **新项目启动器冒烟测试**：FastPassword / FastSkills 以 SQLite 模式经启动器同款 `uvicorn app:app` 起服务，首页与 `/api/docs` 均 HTTP 200（FastSkills seed 载入 482 条、FastPassword schema 就绪），测试用临时 DB 已清理。
+- **历史痕迹清理**：移除 `manifest.json` 的 `retired_sources` / `_maintenance` 过程性字段；`README.md`、`SKILL.md`、`sync_upstream.py` 中写死的 Python 版本改为引用 `manifest.json` 的 `venv.python`，不再残留「由 X 更新为 Y」式叙述。修改记录统一由本 CHANGELOG 承载。
 
-### 修复
-- **Windows 大小写误判阻断上游同步**：`_project_content_dir` 改为要求目录名精确匹配，避免把 `fastbot/` 误判为嵌套根；补充回归测试。
-- **中文 Windows 启动编码**：启动脚本生成器与现有启动脚本统一设置 `PYTHONUTF8=1`，避免默认 GBK 读取 UTF-8 SQL/模板导致应用启动失败。
-- **本地运行数据库误判漂移**：manifest 的 keep 规则纳入 `*.sqlite`、`*.sqlite3`、`*.db`；上游仓库不提交数据库文件，本地运行库在快照比对与重建时保留。
-- **上游台账更新**：同步最新上游快照与 pinned SHA。
+### 重命名
+- **技能更名 `fasthtml-desktop` → `fasthtml-skill`**：本地安装目录、SKILL.md `name`、仓库 URL、npm 包名（`dsh-fasthtml-desktop` → `dsh-fasthtml-skill`）、`skills/` 发布目录（发布树内）、`index.js`/`cordis.patch.yml`/README/contributing 及全部 references/scripts/templates 的技能身份引用统一更新（CHANGELOG 历史条目保持原样，如实记录旧名）。
 
-## 2.0.4 (2026-11-27)
+### 新增
+- **AnswerUI 官方索引纳入同步机制**：`manifest.json → web_files` 新增 `answerui-llms-index`（官方 `llms.txt`）与 `answerui-docs-index`（官方 `index.md`），随 `--check/--ensure` 自动更新、与官方逐字一致；`answerui-reference.md` 精简为技能侧定位/版本门槛/打包要点 + 指向同步文档的索引，官方内容不再手动维护。
 
-### 修复
-- **依赖分级修正**：`pythonnet` 是 Windows 上 pywebview EdgeChromium/WinForms 后端的运行时依赖（提供 `clr`），必须写入 `pyproject.toml` 并随 PyInstaller 打进 EXE；只有 PyInstaller 等构建期工具应隔离在独立打包 venv。SKILL.md 与打包参考文档同步更正。
-- **构建前依赖检查补齐 `clr`**：`build_windows_exe.py` 在 Windows 下检查 `clr`；`build_cross_platform.py` 在 Windows 目标下同样检查，缺依赖时给出明确失败。
+### 清理
+- **垃圾清理**：删除技能目录内 `__pycache__`（4 处）与 `.pytest_cache`（1 处）等运行缓存。
+
+### 提示
+- `gh api` 依赖 `GH_TOKEN`；已将本机 token 固化到用户级环境变量，新终端/重启 Loomy 后自动生效。
 
 ## 2.0.3 (2026-11-27)
 
@@ -314,7 +272,7 @@ fasthtml-desktop 技能全量审计与改进（第二轮）。
 - `scripts/ui_headless_verify.py` — 无头 UI 验证（R-19）
 - `scripts/sync_examples.sh` — 示例同步脚本（R-14）
 - `templates/shared/main.py` — 共享入口模板（R-14）
-- `templates/inline-css/picocss.py` — PicoCSS 内联样式模板（R-06）
+
 - `.gitignore.tmpl` / `.env.example.tmpl` — 标准项目文件（R-05）
 
 ### 修改

@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-本仓库（`fasthtml-desktop`）主仓库代码以 **MIT License** 发布（见根目录 `LICENSE`）。
+本仓库（`fasthtml-skill`）主仓库代码以 **MIT License** 发布（见根目录 `LICENSE`）。
 
 `examples/` 目录下的参考实现为 **FastOffice 套件 23 个项目**，均来自 Predictive Labs（`predictivelabsai` 组织），各项目保留原始版权与许可证声明。对本仓库 MIT 许可而言，这些构成 **aggregate（聚合分发）**，不改变第三方代码自身许可证。
 
