@@ -313,6 +313,20 @@
       "local_path": "references/05-coding/fastlite/fastlite-llms.txt",
       "pinned_sha": "6dd2ec8004c2",
       "note": "Fastlite 官方 LLM 索引；完整同步官方原文（与官方保持一致）；官方 Docs 链接已由 index.html.md 改为 index.md"
+    },
+    {
+      "id": "fastsql-docs-core",
+      "url": "https://cdn.jsdelivr.net/gh/AnswerDotAI/fastsql@gh-pages/core.html.md",
+      "local_path": "references/05-coding/fastsql/fastsql-core.md",
+      "pinned_sha": "057a2d4e850b",
+      "note": "fastsql（SQLAlchemy V2 的 MiniDataAPI 实现）官方 API 参考；源自官方 gh-pages 的 core.html.md，经 jsdelivr 镜像同步，与 GitHub blob 逐字一致"
+    },
+    {
+      "id": "fastsql-docs-index",
+      "url": "https://cdn.jsdelivr.net/gh/AnswerDotAI/fastsql@gh-pages/index.html.md",
+      "local_path": "references/05-coding/fastsql/fastsql-index.md",
+      "pinned_sha": "6d3c72b3dab4",
+      "note": "fastsql 官方概览/教程；源自官方 gh-pages 的 index.html.md，经 jsdelivr 镜像同步；fastsql 未提供 llms.txt，此为其等价 LLM 友好语料"
     }
   ]
 }

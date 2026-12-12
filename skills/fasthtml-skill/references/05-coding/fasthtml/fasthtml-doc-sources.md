@@ -9,6 +9,18 @@ FastHTML 官方当前采用渐进披露：先给 LLM 一个索引和 compact gui
 | 官方 LLM 索引 | `fasthtml-llms.txt` | 文档路由：Tutorials / Explanations / Reference / API / Examples / External 链接 | `sync_upstream.py --check/--ensure` 自动同步 |
 | pyskill | `fasthtml.skill` | 当前安装版本的 compact guide 与文档链接 | 在 pyskills 内核中 `doc(fasthtml.skill)`，每次实时读取 |
 
+### 生态库 LLM 语料（数据层）
+
+上游生态库凡提供 LLM 友好文档或等价 `.md` 的，均登记为 `manifest.json → web_files` 自动同步、与官方逐字一致（本地不改写）：
+
+| 库 | 本地文件 | 官方源 | 用途 |
+| --- | --- | --- | --- |
+| fastlite | `../fastlite/fastlite-llms.txt` | `answerdotai.github.io/fastlite/llms.txt` | SQLite/MiniDataAPI 数据层（默认） |
+| **fastsql** | `../fastsql/fastsql-core.md` | jsdelivr 镜像官方 gh-pages `core.html.md` | SQLAlchemy V2 版 MiniDataAPI：API 参考（`database()`/`.t`/`.c`/f-string 自动补全） |
+| **fastsql** | `../fastsql/fastsql-index.md` | jsdelivr 镜像官方 gh-pages `index.html.md` | 概览/教程；fastsql 无 llms.txt，此为其等价 LLM 语料 |
+
+> **为何用 jsdelivr**：fastsql 仓库只有 nbdev 的 `.md`、未发布 `llms.txt` 也无 pyskill；`raw.githubusercontent.com` 在部分网络不可达，改走 `cdn.jsdelivr.net/gh/...@gh-pages/...`（已核验与官方 blob 逐字节一致），继续走脚本的纯 HTTP 同步，无需 gh 登录。
+
 ### About 理念页（非 API 文档，需单独抓取）
 
 FastHTML 官网 **About 区**讲的是设计愿景与哲学（不是 API），**未被 `llms.txt` 索引收录、也没有 `.md` 版本**，因此不会被上面的"按索引抓取"自动覆盖。需要理解"为什么这样设计"时，用 webfetch/浏览器直接抓以下页面正文（2026-12-12 抓取核实）：
