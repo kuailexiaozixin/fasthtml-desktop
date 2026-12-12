@@ -232,45 +232,9 @@ pywebview 在 `launcher.py` 中启动，加载 `http://localhost:5001/` 页面�
 
 ---
 
-## 打包注意事项
+## 源代码运行依赖
 
-使用 FastAPI 的项目在 PyInstaller 打包时，需要额外声明以下懒加载模块的
-`--hidden-import`（否则 EXE 在导入 fastapi 时崩溃）：
-
-- `fastapi`
-- `uvicorn`
-- `pydantic`
-- `starlette`
-- `yaml`（FastAPI 依赖）
-- `multipart`（FastAPI 表单解析依赖）
-
-这些模块应写入 `src/pyinstaller_hidden_imports.txt`（每行一个模块名），
-由 `build_windows_exe.py` 自动读取并追加到 PyInstaller 命令。
-
-```
-# src/pyinstaller_hidden_imports.txt
-fastapi
-uvicorn
-pydantic
-starlette
-```
-
-> 若手动传递 `--hidden-import`，标准打包命令参考：
-> ```
-> python -m PyInstaller --onefile --console --noupx --name MyApp ^
->   --collect-submodules fasthtml ^
->   --hidden-import clr ^
->   --hidden-import webview.platforms.winforms ^
->   --hidden-import webview.platforms.edgechromium ^
->   --hidden-import fastapi ^
->   --hidden-import uvicorn ^
->   --hidden-import pydantic ^
->   --hidden-import starlette ^
->   --add-data "src;src" ^
->   --exclude-module unittest
-> ```
-
----
+若项目挂载 FastAPI，应将 `fastapi`、`uvicorn`、`pydantic`、`starlette` 及实际使用的表单解析依赖声明在项目运行依赖中，确保 `launcher.py` 创建或更新 `.venv` 后可导入这些模块。本技能不维护冻结构建的隐藏导入配置，源代码运行以运行时依赖可导入为准。
 
 ## API 设计原则
 

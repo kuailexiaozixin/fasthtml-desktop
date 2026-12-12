@@ -147,7 +147,7 @@ FastHTML 的不少错误**不在启动时报，而在首次请求到该路由时
 | **`Titled("")` 空标题** | 传空串会产生空 `<h1>` | 自定义头部时改用普通 `Div`，页面标题用 `fast_app(title=...)` 设置 |
 | **重启 ≠ 浏览器刷新** | `serve()` 会因代码变更自动重启服务，但浏览器不会自动重载 | 开发期用 `fast_app(live=True)` 才自动 reload 页面；后台分离启动的进程不会重载，必须干净重启，否则一直在调旧代码 |
 
-> 补充：技能打包产物用 `uvicorn.run(..., reload=False)` 而非 `serve()`（冻结态 reload 找不到模块）；`live=True` 只用于开发期浏览器预览，二者的"重载"语义不同，勿混用。
+> 补充：技能模板的源代码入口用 `uvicorn.run(app, reload=False)` 而非 `serve()`，热重载只放在 `src/dev_main.py`；`live=True` 只用于开发期浏览器预览，二者的"重载"语义不同，勿混用。
 
 ---
 

@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 TEMPLATES = ROOT / "templates"
-BLUEPRINT = TEMPLATES / "project-blueprints" / "web-desktop-exe"
+BLUEPRINT = TEMPLATES / "project-blueprints" / "web-desktop-source"
 BOOTSTRAP = ROOT / "scripts" / "bootstrap_project.ps1"
 
 
@@ -22,7 +22,6 @@ class TemplateCoverageTests(unittest.TestCase):
             "src\\dev_main.py.tmpl",
             "README.md.tmpl",
             "启动.bat.tmpl",
-            "pyinstaller_hooks\\hook-genai_prices.py",
             "..\\templates\\shared\\launcher.py",
         )
         for name in names:
@@ -33,9 +32,13 @@ class TemplateCoverageTests(unittest.TestCase):
         shared = (TEMPLATES / "shared" / "main.py").read_text(encoding="utf-8")
         template = (BLUEPRINT / "src" / "main.py.tmpl").read_text(encoding="utf-8")
         self.assertEqual(shared.replace("__APP_TITLE__", "{{APP_NAME}}"), template)
+        for source in (shared, template):
+            self.assertNotIn("sys.frozen", source)
+            self.assertNotIn("_MEIPASS", source)
 
     def test_blueprint_has_no_unused_or_duplicate_sample_files(self):
         self.assertFalse((BLUEPRINT / "src" / "app.py").exists())
+        self.assertFalse((BLUEPRINT / "pyinstaller_hooks").exists())
         self.assertFalse((TEMPLATES / "inline-css").exists())
 
     def test_active_templates_are_utf8_without_bom(self):

@@ -1,7 +1,7 @@
 {
   "name": "dsh-fasthtml-desktop",
   "version": "2.0.15",
-  "description": "FastHTML + pywebview desktop application development skill as a distributable DeepSeek Harness (dsh) Cordis Bundle plugin. Registers the fasthtml-skill Agent Skill (self-contained: SKILL.md plus references/, scripts/, templates/, examples/) as an embedded skill provider on ctx.skills.",
+  "description": "FastHTML + pywebview source application development and one-click launcher skill, distributed as a DeepSeek Harness (dsh) Cordis Bundle plugin. Registers the fasthtml-skill Agent Skill (self-contained: SKILL.md plus references/, scripts/, templates/, examples/) as an embedded skill provider on ctx.skills.",
   "type": "module",
   "main": "index.js",
   "exports": {
@@ -44,8 +44,7 @@
     "fasthtml",
     "pywebview",
     "desktop",
-    "htmx",
-    "pyinstaller"
+    "htmx"
   ],
   "dsh": {
     "bundle": {

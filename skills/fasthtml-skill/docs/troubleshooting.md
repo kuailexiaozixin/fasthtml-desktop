@@ -1,7 +1,7 @@
 ﻿# 排障指南
 
 > 聚焦 FastHTML + pywebview 桌面应用常见的组合场景排障，
-> 以及本技能特有的打包与运行问题。
+> 以及本技能特有的源代码启动与运行问题。
 
 ---
 
@@ -39,7 +39,7 @@ Div(H1("标题"), cls="box")
 
 ### 静态文件 404
 
-**原因**：`static_path` 在打包后路径映射失效。
+**原因**：源代码服务配置的 `static_path` 与实际静态目录不一致。
 
 **修复**：所有 CSS/JS 内联到 `Style()` / `Script()`：
 ```python
@@ -65,113 +65,30 @@ Button("加载", hx_get="/data", hx_target="#result")
 
 ---
 
-## 三、打包
+## 三、源代码启动与依赖
 
-### 打包后 `ModuleNotFoundError: No module named 'xxx'`
+### `启动.bat` 找不到 Python 或版本过低
 
-**原因**：PyInstaller 漏扫了依赖模块。
+项目模板要求 Python 3.11+。确认 Python 已加入 PATH；启动器会报告当前解释器版本。
 
-**修复**：使用 `--hidden-import xxx` 显式声明。
+### 启动时缺少依赖
 
-常见缺失模块：
-| 模块 | 修复 |
-|------|------|
-| `clr` | `--hidden-import clr` |
-| `webview.platforms.edgechromium` | `--hidden-import webview.platforms.edgechromium` |
-| `webview.platforms.winforms` | `--hidden-import webview.platforms.winforms` |
+真实项目应由 `launcher.json` 设置 `use_venv=true`。启动器会在项目目录创建 `.venv`，逐条检查 `requirements.txt` 并把缺失依赖安装到该环境。检查 `requirements.txt` 是否包含运行依赖，查看 `启动诊断.log` 获取 pip 的错误信息；不要改用用户全局 Python。
 
-### 打包后 `serve()` 卡死或无响应
+### pywebview 窗口白屏
 
-**原因**：`serve()` 内部使用 `reload=True` + import-string，冻结后入口模块路径不可用。
+1. 用浏览器打开 `http://127.0.0.1:<PORT>/healthz`，确认源代码服务有响应。
+2. 若服务不可达，查看控制台与 `启动诊断.log` 中的启动错误，并确认端口可用。
+3. 若服务可达但窗口白屏，检查入口是否在创建窗口前等待服务就绪，并使用 `127.0.0.1`。
+4. Windows 桌面窗口还需要 Microsoft WebView2 Runtime；启动器会提示如何安装。
 
-**修复**：改用 `uvicorn.run(app, reload=False)`，参见 `references/05-coding/integration-patterns.md`。
+### HTMX 请求返回完整页面而非片段
 
-### 打包后 EXE 体积过大（>100 MB）
+**原因**：请求缺少 `HX-Request` 头。
 
-**原因**：PyInstaller 扫描了系统环境中的所有包（torch、scipy 等）。
-
-**修复**：使用最小 venv 打包，参见 `references/08-packaging/deep-dive.md` 体积控制章节。
-
-### 打包后 EXE 启动立即崩溃（无任何输出）
-
-**原因**：系统 DLL 依赖缺失。pywebview + pythonnet 组合依赖 `libffi-8.dll`（注意名称是 libffi-8.dll，不是 ffi-8.dll）、`libcrypto-3-x64.dll`、`libssl-3-x64.dll`，
-PyInstaller 的二进制依赖分析器不会自动追踪这些 `ctypes.CDLL()` 动态加载的 DLL。
-
-**修复**：
-1. 打开 CMD 或 PowerShell，拖入 EXE 查看错误输出
-2. 或从 CMD 运行：`cd dist && MyApp.exe`
-3. 根据报错信息对照下表：
-
-| 错误信息 | 缺失 DLL | 修复（onefile 口径） |
-|---------|---------|------|
-| `DLL load failed while importing _ctypes` | `libffi-8.dll`（旧文档误写作 `ffi-8.dll`） | 用 `--add-binary "<py>/DLLs/libffi-8.dll;."`（路径以 sys.base_prefix 递归查找为准；标准安装为 `<py>/Library/bin/libffi-8.dll;.`） 显式打包 |
-| `No module named \'_ssl\'` | `libcrypto-3-x64.dll` + `libssl-3-x64.dll` | 同时用 `--add-binary` 打包两个 openssl DLL |
-| `DLL load failed: 找不到指定的模块` | 依赖链断裂 | 用 Dependency Walker 或 `dumpbin /dependents` 分析，逐一对缺失 DLL 加 `--add-binary` |
-
-> **为何不能"复制到 dist/_internal/"**：本技能禁用 `--onedir`，只产出 onefile 单文件 EXE，运行时不存 `dist/_internal/` 目录（`_internal/` 是 onedir 产物）。DLL 必须随 EXE 用 `--add-binary` 一并打包，运行时由 PyInstaller 解包到临时目录加载。`build_windows_exe.ps1` 已自动对 `libffi-8.dll / libcrypto-3-x64.dll / libssl-3-x64.dll` 执行 `--add-binary`，一般无需手动处理。
-
-完整 DLL 诊断流程参见 `references/08-packaging/deep-dive.md` 的 DLL 依赖诊断章节。
-
-### 打包后 EXE 启动提示 `ModuleNotFoundError: No module named 'app'`
-
-**原因**：`--add-data "src;src"` 未生效。可能原因：
-1. 路径含空格导致参数被拆分
-2. 在 Bash 中执行而非 PowerShell
-3. `--add-data` 分隔符错误（Windows 用 `;`，Linux 用 `:`）
-
-**修复**：
-- 切换到 PowerShell 执行打包命令
-- 路径含空格时使用 Python subprocess 脚本（见 `references/08-packaging/deep-dive.md` 路径空格章节）
-- onefile 下资源解包到临时目录 `_MEIPASS`，不在 `dist/_internal/`；请确认打包命令包含 `--add-data "src;src"`
-
-### 路由 404 / 页面导航全部失效（开发态或打包后）
-
-**原因**：多文件 `APIRouter()` 路由用函数名自动生成（下划线转连字符），且类型注解参数被当作**查询参数**而非路径参数。页面里手写的 RESTful href（如 `/projects/1`）与自动路由（`/product-detail?id=1`）对不上，导致全站 404。
-
-**修复**：给每个路由显式声明路径，路径参数用 `{name}`：
-
+**修复**：确认 HTMX 属性拼写正确（用下划线）：
 ```python
-@ar("/projects/{pid}")        # 显式路径
-def project_detail(pid: int): ...
-```
-
-导航/模板中的 href 必须与显式路径完全一致。APIRouter 默认路由陷阱与正确写法见 `references/07-quality-gate/Check/02-ui-audit.md` §4.5。
-
-### 打包后 EXE 窗口白屏，但 HTTP 在浏览器中可访问
-
-**原因**：服务启动时序问题。pywebview 创建窗口时 FastHTML 服务尚未就绪。
-
-**修复**：确认 `src/main.py` 中在 `webview.start()` 前等待服务就绪：
-```python
-# main.py 中应包含类似逻辑
-import requests, webview
-for _ in range(30):
-    try:
-        requests.get(f"http://127.0.0.1:{PORT}", timeout=1)
-        break
-    except Exception:
-        import time; time.sleep(1)
-webview.start()  # 服务就绪后再启动窗口
-```
-
-### 打包后 EXE 启动时报 `Failed to execute script 'main'`
-
-**原因**：打包时入口脚本路径错误、依赖缺失或 Python 版本不兼容。
-
-**修复步骤**：
-1. 确认使用 `--console` 模式（能看到具体错误堆栈）
-2. 从 CMD 运行 EXE 捕获完整回溯信息
-3. 根据回溯中缺失的模块添加 `--hidden-import`
-4. 检查是否在正确的虚拟环境中打包
-5. 如果回溯指向 `serve()` 或 `reload=True`，改为 `uvicorn.run(app, reload=False)`
-
-### `sqlite3.OperationalError: unable to open database file`
-
-**原因**：打包后 `__file__` 指向临时解压目录 `_MEIxxxx`，无写权限。
-
-**修复**：使用 `sys.frozen` 检测：
-```python
-BASE_DIR = Path(sys.executable).parent if getattr(sys, 'frozen', False) else Path(__file__).parent
+Button("加载", hx_get="/data", hx_target="#result")
 ```
 
 ---
@@ -205,13 +122,13 @@ for _ in range(30):
 
 **修复**：使用 `find_free_port()` 自动探测空闲端口。
 
-### 打包后窗口能开但页面加载失败
+### 源代码窗口能打开但页面加载失败
 
 **根因**：使用 `localhost` 而非 `127.0.0.1`，某些环境 localhost 解析被拦截。
 
 **修复**：URL 中一律用 `http://127.0.0.1:{PORT}`。
 
-### 打包后控制台中文乱码
+### Windows 控制台中文乱码
 
 **根因**：Windows 控制台默认 GBK 编码。
 
@@ -226,29 +143,29 @@ for _ in range(30):
 
 **修复**：提示用户下载安装 [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。
 
-### `run_command` 120s 超时导致构建中断
+### `run_command` 120s 超时导致项目操作中断
 
-**现象**：Agent 用单条 shell 命令（heredoc / `echo >`）一次性创建十几个骨架文件，命令执行超过 `run_command` 工具默认的 120 秒超时 → 被强制中断 → 项目半成品、进程「已停止」，构建彻底失败。
+**现象**：Agent 用单条 shell 命令（heredoc / `echo >`）一次性创建十几个骨架文件，命令执行超过 `run_command` 工具默认的 120 秒超时 → 被强制中断 → 项目半成品、进程「已停止」，任务失败。
 
 **根因**：`run_command` 工具默认超时 **120 秒**。单条 shell 命令批量造文件（`cat <<'EOF' > file`、`echo ... > file` 连写多个文件）耗时易超限，且超时后无法部分恢复。
 
 **修复**：
 1. **创建源码/配置/资源文件必须逐文件使用 Write/Edit 工具**（每个文件独立、可超时隔离、可并行）。严禁 `cat <<'EOF' > file`、`echo ... > file` 在一个命令里连写多个文件。
-2. **`run_command` 只做「真正需要 shell」的事**：启动服务、跑 `uv`/`pip`/`pytest`/`pyinstaller`、调构建脚本等。且任何可能 >120s 的操作必须显式传大 `timeout`（如 `timeout=600`），或后台运行 + 轮询确认完成。
+2. **`run_command` 只做真正需要 shell 的操作**：启动服务、同步依赖或运行质量检查。任何可能超过 120s 的操作都应设置更长超时（如 `timeout=600`），或后台运行并轮询确认完成。
 3. **骨架用 bootstrap 脚本**：新建项目一律跑 `bootstrap_project.ps1`（或 `.sh`）生成骨架，禁止为「并行建骨架」而把多文件塞进一条终端命令。
-4. **构建（PyInstaller `--onefile`）必须带大超时或后台**：常 >120s，务必 `run_command(..., timeout=600)` 或后台启动并在 `dist/*.exe` 出现 + 冒烟通过后再继续。
-5. **失败即拆步**：一旦某命令超时，把它拆成更小的步骤（如先建目录 → 再逐文件 Write → 再单独 `uv sync` → 再单独 `pyinstaller`），每步独立可验证。
+4. **耗时操作必须带足超时**：依赖安装、环境同步或完整质量检查可能超过 120s，应显式延长超时或后台运行。
+5. **失败即拆步**：一旦某命令超时，把它拆成更小的步骤（如先建目录 → 再逐文件 Write → 再单独 `uv sync` → 再单独启动源代码应用），每步独立可验证。
 
-### HTTP 200 但后台业务子进程崩溃（假绿）
+### HTTP 200 但后台业务子进程未就绪
 
-**现象**：打包后的 EXE 启动后，FastHTML 主服务返回 HTTP 200（冒烟测试通过），但应用有后台业务子进程（如 Hermes 网关、第三方 LLM 代理等），该子进程实际已崩溃或未就绪，导致用户操作时功能不可用——冒烟测试显示「绿色」但实际是「假绿」。
+**现象**：FastHTML 主服务返回 HTTP 200，但应用依赖的后台业务子进程（如 Hermes 网关、第三方 LLM 代理等）已崩溃或尚未就绪，导致相关功能不可用。
 
-**根因**：冒烟测试只验证了 FastHTML 主服务的 HTTP 200，未验证后台子进程的业务健康端点。子进程崩溃不影响主服务响应，但业务功能依赖子进程。
+**根因**：只检查了 FastHTML 主服务，没有验证后台子进程的健康状态。子进程故障不影响主服务响应，但业务功能依赖子进程。
 
 **修复**：
-1. **冒烟测试须验证所有业务健康端点**：用 `src/health_endpoints.txt` 或构建脚本的 `-HealthCheckUrls` 参数声明关键端点（如 `http://127.0.0.1:8642/health`），全部返回 200 才放行。
-2. **从 CMD 运行 EXE** 查看完整控制台输出（`--console=True`），确认子进程启动日志无报错。
-3. **检查子进程端口**：确认子进程监听端口是否可达（`netstat -ano | findstr <port>`）。
+1. 单独检查每个业务健康端点（如 `http://127.0.0.1:8642/health`），并确认应用在依赖服务就绪后才提供相关功能。
+2. 从 `启动.bat` 启动应用并查看控制台与 `启动诊断.log`，确认子进程启动日志没有错误。
+3. 检查子进程监听端口是否可达（Windows 可用 `netstat -ano | findstr <port>`）。
 
 ---
 
@@ -327,5 +244,5 @@ def test_expense_fixture_align(fresh_db):
 - 与 `09-Check&Test&Debug/Test/01-test-driven-development.md` 的"测试驱动门禁"互为补充：TDD 管逻辑，本规则管**数据契约**。
 
 **关联门禁**（与 `release_gate.py` 叠加）：
-- `release_gate.py` → 流程级门禁（pytest 全绿才走到打包）
+- `release_gate.py` → 流程级门禁（pytest 全绿后继续源代码项目交付）
 - `fixture_schema_helper` → 测试内契约（从根上不让漂移的 fixture 进绿）

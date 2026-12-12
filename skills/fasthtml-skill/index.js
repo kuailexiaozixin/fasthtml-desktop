@@ -22,7 +22,7 @@ const RESOURCE_BASE = {
 const CANDIDATE = {
   name: "fasthtml-skill",
   description:
-    "FastHTML + pywebview desktop application development skill: full lifecycle from need discovery, FastHTML web development, pywebview desktop shell wrapping to PyInstaller packaging into a native-window desktop EXE (WebView2 rendering, local HTTP service). Use when the user mentions FastHTML, pywebview, web desktop, HTMX interface, local HTTP service, or a web app delivered with a native window.",
+    "FastHTML + pywebview source application development skill: need discovery, FastHTML web development, native-window shell integration, and one-click source launch with an isolated project venv. Use when the user mentions FastHTML, pywebview, web desktop, HTMX interfaces, local HTTP service, or source-based desktop startup. This skill does not build frozen executables.",
   invocation: { modelInvocable: true, userInvocable: true },
   provider: PROVIDER_NAME,
   source: "bundled",

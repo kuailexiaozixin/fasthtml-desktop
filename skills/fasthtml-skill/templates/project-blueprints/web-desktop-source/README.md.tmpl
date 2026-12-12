@@ -1,0 +1,42 @@
+# {{APP_NAME}}
+
+FastHTML + pywebview 桌面应用，以 Python 源代码运行。
+
+## 使用
+
+1. 安装 Python 3.11 或更高版本，并在安装时启用 PATH。
+2. 双击 `启动.bat`。首次启动会在项目目录创建 `.venv`、安装 `requirements.txt` 中缺少的依赖，然后启动桌面窗口。
+3. 关闭窗口或按 `Ctrl+C` 退出。
+
+需要无头 HTTP 服务时，可运行 `启动.bat server`。Windows 桌面窗口需要 Microsoft WebView2 Runtime。
+
+## 开发
+
+- `src/app.py`：FastHTML 页面、路由和业务入口。
+- `src/main.py`：源代码运行入口，启动本地 uvicorn 服务并打开 pywebview 窗口。
+- `src/dev_main.py`：可选的热重载开发服务器，由 `bootstrap_project.ps1 -DevMode` 生成。
+- `launcher.py` + `launcher.json`：一键启动决策层；真实项目使用项目内 `.venv`，依赖不会安装到用户全局 Python。
+- `requirements.txt`：启动器检查并安装的运行时依赖。
+- `pyproject.toml`：Python 3.11+ 项目元数据和开发工具配置。
+
+数据文件应保存在项目目录的 `data/` 下，静态资源应从源项目的 `src/` 路径读取。服务只绑定 `127.0.0.1`。
+
+## 目录结构
+
+```text
+{{APP_NAME}}/
+├── 启动.bat
+├── launcher.py
+├── launcher.json
+├── requirements.txt
+├── pyproject.toml
+├── .env.example
+├── .gitignore
+├── data/
+└── src/
+    ├── main.py
+    ├── app.py
+    └── dev_main.py     # 可选
+```
+
+本技能负责 FastHTML 开发与源代码启动。本技能不生成 EXE、macOS 应用或 Linux AppImage。

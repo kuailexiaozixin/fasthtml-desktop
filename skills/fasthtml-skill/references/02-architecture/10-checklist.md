@@ -16,7 +16,7 @@
 - [ ] 错误处理统一（使用自定义异常 + 装饰器或 try/except）
 - [ ] Agent 等外部集成模块未导入 fasthtml
 - [ ] CSS/JS 已内联
-- [ ] 路径代码使用了 sys.frozen 检测
+- [ ] 源码资源路径基于 `__file__`；持久化数据写入项目 `data/`，不加入冻结运行时路径判断
 - [ ] SOLID 五大设计原则
   - [ ] 单一职责原则（Single Responsibility Principle，SRP）：一个模块/类只承担单一职责，只做一件事
   - [ ] 开放-闭合原则（Open-Closed Principle，OCP）：确保系统行为的修改可通过新增代码实现，而非修改现有代码

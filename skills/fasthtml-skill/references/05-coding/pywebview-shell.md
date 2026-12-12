@@ -1,9 +1,9 @@
-# pywebview 桌面壳参考
+﻿# pywebview 桌面壳参考
 
 > 本文档覆盖 pywebview 在 FastHTML 桌面应用中的全部核心 API，**跨平台适用**（Windows / macOS / Linux）。
 > 后端按操作系统自动选择：Windows=WinForms+(WebView2/mshtml)、macOS=cocoa、Linux=gtk。
-> 后端矩阵、各 OS 打包与 cefpython3 限制见 `references/08-packaging/cross-platform.md`。
-> 所有 API 均经 pywebview 真实内省或双态（开发态+打包态）实证验证；各结论标注的实测版本为验证当时的时点记录，升级后须重跑 `scripts/pywebview_capability_probe.py` 复核。
+> 本文档只讲源码运行时的桌面壳，冻结构建不在本技能范围。
+> 本文 API 说明来自 pywebview 实际用法与源码内省；各结论标注的实测版本为时点记录，升级后须重跑 `scripts/pywebview_capability_probe.py` 复核。
 
 ---
 
@@ -18,7 +18,7 @@
 | 数据处理工具（上传→处理→下载） | `create_window` + 文件对话框 + JS 桥接 | 02/05/06 |
 | 多步骤/向导 | `create_window` + 多页面路由 + `window.evaluate_js()` | — |
 | 系统托盘+后台任务 | `pystray` 库 + `minimized=True` + 定时器（见下方托盘章） | — |
-| 跨平台发布 | 确认各平台 WebView 引擎差异 | — |
+| 跨平台运行环境 | 确认各平台 WebView 引擎差异 | — |
 
 ### 常用组合
 
@@ -68,7 +68,7 @@ webview.start(debug=True) # debug=True 开启 DevTools
 > **适用场景**：新建项目的第一步，确认 pywebview 能正常打开窗口加载本地服务。
 > 如果连这个都跑不通，说明环境配置有问题（WebView2 缺失、pythonnet 版本不兼容等）。
 
-桌面 EXE 场景中，URL 指向本地 FastHTML 服务：
+源代码桌面项目中，URL 指向本地 FastHTML 服务：
 
 ```python
 webview.create_window('我的应用', 'http://127.0.0.1:5001')
@@ -203,10 +203,10 @@ webview.start(
 
 | 参数 | fasthtml-skill 推荐值 | 说明 |
 |------|------------------------|------|
-| `debug` | 开发=True / 打包=False | 打包后必须设为 False，否则右键菜单暴露 DevTools |
+| `debug` | `src/dev_main.py` 开发调试时开启 | 常规源代码桌面启动保持关闭，避免暴露 DevTools |
 | `gui` | `None`（**跨平台推荐**） | 传 `None` 信任官方默认链（Win=WinForms/WebView2、mac=cocoa、Linux=gtk），业务代码三端通用。**不要硬编码 `gui='edgechromium'`**（旧 Windows-only 写法会锁死多端）。确需指定时仅限对应平台：`'edgechromium'`/`'mshtml'`（Win）、`'cocoa'`/`'qt'`（mac）、`'gtk'`/`'qt'`（Linux）、`'cef'`（⚠ 仅 Python ≤3.9） |
 | `private_mode` | `False` | 设为 True 会隔离 session，每次启动 cookie 丢失 |
-| `storage_path` | `BASE_DIR / "webview_data"` | 持久化路径需指向 EXE 所在目录（非临时目录） |
+| `storage_path` | `BASE_DIR / "webview_data"` | 持久化路径位于项目数据目录 |
 | `ssl` | `False` | localhost 场景不需要 |
 
 ---
@@ -337,7 +337,7 @@ window.state -= on_state     # 退订
 ## Python 侧 DOM 操作（`window.dom`，已实证 6.2.1）
 
 > **适用场景**：无需写 JS，直接用 Python 查询/增删/修改页面元素。适合桌面壳侧的轻量 UI 干预（如注入提示条、动态改状态角标）；**大块 UI 仍应由 FastHTML SSR/HTMX 渲染**，`window.dom` 只做壳层补充。
-> 全部 API 已经本机真实内省 + 真实应用断言通过（开发态与打包 EXE 双态 ALL_PASS）；实测版本见本节各条目的时点标注，升级后用能力探针复核。
+> 全部 API 已经本机真实内省并经源代码应用断言；实测版本见本节各条目的时点标注，升级后用能力探针复核。
 
 ```python
 from webview.dom import ManipulationMode
@@ -396,7 +396,7 @@ window = webview.create_window('App', url, frameless=True, easy_drag=False)
 
 ## `load_css` 注入与 `webview.settings` 全字段（已实证 6.2.1）
 
-**运行时注入 CSS**：`window.load_css(stylesheet: str)`，适合壳层主题微调（如冻结版隐藏滚动条、调整选中样式），注入后立即生效（实测 `getComputedStyle` 可验证）：
+**运行时注入 CSS**：`window.load_css(stylesheet: str)`，适合壳层主题微调（如隐藏滚动条、调整选中样式），注入后立即生效（实测 `getComputedStyle` 可验证）：
 
 ```python
 window.load_css('#content { background-color: #f5f5f5; }')
@@ -465,7 +465,7 @@ threading.Timer(1.5, lambda: webbrowser.open(f"http://127.0.0.1:{port}")).start(
 webbrowser.open("https://example.com/docs")
 ```
 
-> ⚠️ **不要因为"pywebview 原生窗口已承载页面"就认定 `webbrowser.open` 在 f-d 架构下无意义**。上述 6 个后端的内部调用证明它是 pywebview 外链行为的核心依赖；f-d 自身的模板和示例（`packaging/02-build-commands.md` 浏览器自动打开模板、示例 `01-announcement-downloader`）也已使用它。
+> ⚠️ **不要因为 pywebview 原生窗口已承载页面就认定 `webbrowser.open` 无意义**。pywebview 使用它处理用户点击的外部链接；FastHTML 桌面应用也可用它显式打开帮助文档或官方网站。
 
 ### 日志控制 `PYWEBVIEW_LOG`（实证 6.2.1）
 
@@ -476,11 +476,11 @@ import os
 # 开发调试时开启 pywebview 内部日志
 os.environ['PYWEBVIEW_LOG'] = 'DEBUG'     # 或 'INFO' / 'WARNING' / 'ERROR'
 
-# 打包发布时静默（默认即 WARNING 级别，通常无需设置）
+# 常规运行时保留 WARNING 级别（通常无需设置）
 # os.environ['PYWEBVIEW_LOG'] = 'ERROR'
 ```
 
-> 该环境变量在 `webview` 模块导入时读取，须在 `import webview` **之前**设置。打包后默认日志级别为 `WARNING`，控制台仅显示警告和错误。开发态设 `DEBUG` 可查看后端选择、窗口创建、JS 桥接等详细日志。
+> 该环境变量在 `webview` 模块导入时读取，须在 `import webview` **之前**设置。默认日志级别为 `WARNING`，控制台仅显示警告和错误；调试时设为 `DEBUG` 可查看后端选择、窗口创建、JS 桥接等详细日志。
 
 ### 透明窗口（`transparent=True`，实证 6.2.1）
 
@@ -520,7 +520,7 @@ webview.start()
 ## 对话框
 
 > **适用场景**：需要用户选择文件（打开/保存）、确认操作、输入文字。
-> 比 HTML 原生对话框更可靠（HTML 的 `<input type="file">` 在打包后可能行为异常）。
+> 桌面应用可用原生文件对话框补充 HTML 表单（是否使用取决于项目交互设计）。
 
 ```python
 # 打开文件
@@ -796,176 +796,18 @@ def on_tray_show():
 webview.create_window('App', url, debug=True)
 webview.start()
 
-# PyInstaller 打包时去掉 debug=True
+# 常规源代码桌面启动时保持 debug=False
 ```
 
 ---
 
-## WebView2 检测与自动安装
+## Windows WebView2 Runtime（源代码运行）
 
-> **适用场景**：Win7 或精简版 Win10 可能未安装 WebView2 Runtime，
-> 导致 pywebview 窗口打开时崩溃。以下代码通过注册表检测，缺失时静默安装。
+Windows pywebview 通常使用 Edge WebView2。项目启动器会检查常见安装位置并在缺失时提示用户安装；不要在启动时静默安装运行时。安装说明见 Microsoft 官方页面：<https://developer.microsoft.com/en-us/microsoft-edge/webview2/>。
 
-```python
-import winreg, subprocess
-from pathlib import Path
+## 冻结运行时与构建（不在本技能范围）
 
-def ensure_webview2() -> bool:
-    """检测 WebView2 Runtime 是否已安装，缺失则自动安装。"""
-    # 注册表检测路径
-    paths = [
-        (winreg.HKEY_LOCAL_MACHINE,
-         r"SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"),
-        (winreg.HKEY_LOCAL_MACHINE,
-         r"SOFTWARE\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"),
-        (winreg.HKEY_CURRENT_USER,
-         r"SOFTWARE\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"),
-    ]
-    for hive, subkey in paths:
-        try:
-            key = winreg.OpenKey(hive, subkey)
-            version, _ = winreg.QueryValueEx(key, "pv")
-            winreg.CloseKey(key)
-            print(f"  WebView2: v{version}")
-            return True
-        except OSError:
-            continue
-
-    print("  WebView2 未安装，尝试自动安装...")
-
-    # 从 EXE 同级目录查找安装包（打包前需 --add-data 打入）
-    installer = Path(sys.executable if getattr(sys, 'frozen', False) else __file__).parent
-    installer = installer / "MicrosoftEdgeWebview2Setup.exe"
-
-    if not installer.exists():
-        print("  [!] 未找到 WebView2 安装包，请手动安装")
-        print("      下载：https://go.microsoft.com/fwlink/p/?LinkId=2124703")
-        return False
-
-    result = subprocess.run(
-        [str(installer), "/silent", "/install"],
-        capture_output=True, timeout=120
-    )
-    if result.returncode == 0:
-        print("  WebView2 安装完成")
-        return True
-    else:
-        print(f"  [!] 安装失败 (exit={result.returncode})")
-        return False
-```
-
-> 安装包（Evergreen Bootstrapper，约 1.6 MB）需要预先下载并通过 `--add-data` 打包进 EXE：
-> ```
-> --add-data "MicrosoftEdgeWebview2Setup.exe;."
-> ```
-> 下载链接：https://go.microsoft.com/fwlink/p/?LinkId=2124703
-
----
-
-## PyInstaller 打包参数（桌面壳专用，按目标平台后端矩阵）
-
-> pywebview 6.2.1 **自带** PyInstaller hook（`webview/__pyinstaller/hook-webview.py`），自动收集
-> `webview/lib`、`webview/js` 与动态库——**无需手动 `--hidden-import webview`**。
-> 只需补"目标平台实际会用的后端平台子模块"（完整矩阵见 `references/08-packaging/cross-platform.md` §3）：
-
-```bash
-# Windows（WinForms 宿主 + WebView2/mshtml renderer）
---hidden-import clr
---hidden-import webview.platforms.winforms
---hidden-import webview.platforms.edgechromium
---hidden-import webview.platforms.mshtml
-
-# macOS（cocoa 宿主 + pyobjc）
---hidden-import webview.platforms.cocoa
---hidden-import AppKit --hidden-import Foundation --hidden-import WebKit --hidden-import objc --hidden-import PyObjCTools.AppHelper
-
-# Linux（gtk 宿主 + PyGObject）
---hidden-import webview.platforms.gtk
---hidden-import gi --hidden-import gi.repository.Gtk --hidden-import gi.repository.WebKit2
-
-# 跨平台通用
---collect-submodules fasthtml
---add-data "src;src"          # Windows 分隔符；mac/Linux 用 "src:src"
-```
-
-完整打包参数与 macOS py2app / Linux AppImage 见 `packaging/02-build-commands.md` 与 `references/08-packaging/cross-platform.md`。
-
----
-
-## 冻结包入口模板
-
-> 启动 uvicorn + pywebview 的规范写法见 `07-integration-patterns.md` §1（推荐 `webview.start(run_server)` 替代手动 threading）。
-
-```python
-import webview, uvicorn, threading
-
-def run_server():
-    uvicorn.run(app, host="127.0.0.1", port=5001, reload=False)
-
-if __name__ == "__main__":
-    threading.Thread(target=run_server, daemon=True).start()
-    webview.create_window("我的应用", "http://127.0.0.1:5001")
-    webview.start()
-```
-
-### 注意事项
-
-| 原则 | 原因 |
-|------|------|
-| `console=True` | 用户需要看到启动日志和访问地址 |
-| Edge Chromium 模式 | Windows 系统自带 WebView2，无需额外分发 |
-| `webview.start()` 阻塞主线程 | 服务器必须在**另一个线程**启动（daemon=True） |
-| 关闭窗口后应退出进程 | uvicorn 线程是 daemon，主线程结束即退出 |
-
----
-
-## 外部子进程边车（sidecar）模式（可选）
-
-上面的"冻结包入口模板"用**线程**在进程内启动 uvicorn。若希望 FastHTML 服务与桌面壳**进程隔离**（服务崩溃不连累窗口、可独立重启、便于调试端口），可改用子进程 sidecar：
-
-```python
-import subprocess, sys, webview, time, requests
-
-def start_server_sidecar(port=5001, timeout=15):
-    """以子进程拉起 FastHTML 服务，返回 Popen；内置健康检查。"""
-    proc = subprocess.Popen(
-        [sys.executable, "-m", "uvicorn", "app:app",
-         "--host", "127.0.0.1", "--port", str(port), "--reload", "False"],
-        stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-    )
-    # 健康检查：轮询直到 200 或超时
-    for _ in range(timeout * 10):
-        try:
-            if requests.get(f"http://127.0.0.1:{port}/", timeout=0.5).status_code == 200:
-                return proc
-        except requests.ConnectionError:
-            pass
-        if proc.poll() is not None:
-            raise RuntimeError("FastHTML 服务启动失败")
-        time.sleep(0.1)
-    proc.terminate()
-    raise TimeoutError("FastHTML 服务健康检查超时")
-
-if __name__ == "__main__":
-    server = start_server_sidecar()
-    try:
-        webview.create_window("我的应用", "http://127.0.0.1:5001")
-        webview.start()
-    finally:
-        server.terminate()
-        server.wait()
-```
-
-**线程 vs 子进程取舍**：
-
-| 维度 | 线程（默认） | 子进程 sidecar |
-|------|------------|---------------|
-| 复杂度 | 低（模板即开箱） | 中（需健康检查/清理） |
-| 隔离性 | 弱（服务异常可能拖垮主进程） | 强（进程隔离） |
-| 独立重启 | 需重启整个 EXE | 可只重启服务进程 |
-| 调试 | 日志混在同一控制台 | 服务日志独立，端口可单独访问 |
-
-> 注意：子进程模式打包时需确保 `uvicorn` 与 `app` 模块能被找到（或改用 `python -m uvicorn` 指向可导入的包），并在 `finally` 中**务必**清理子进程，否则窗口关闭后端口仍被占用。
+本技能不维护冻结运行时与构建：冻结入口、构建 hooks、平台 hidden imports、`sys.frozen` 资源路径、安装程序与子进程模式均不在本文档范围。
 
 ---
 

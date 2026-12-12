@@ -3,31 +3,19 @@
 
 功能特性：
   - wait_for_server：等待 HTTP 服务就绪再打开窗口（避免白屏）
-  - signal/SIGINT 优雅退出：关闭窗口或 Ctrl+C 自动清理
+  - signal/SIGINT 退出处理：关闭窗口或 Ctrl+C 时清理服务
   - 双包结构支持：自动检测扁平 src/app.py 或嵌套 src/<pkg>/app.py
-  - 打包路径适配：区分只读资源目录(_MEIPASS) 与可写数据目录(EXE 同级)
+  - 源码路径：资源位于 src/，持久化数据位于项目根目录
   - 自动端口探测：find_free_port 避免端口冲突
 
-来源：templates/shared/main.py（与 templates/.../main.py.tmpl 同步）
+来源：templates/shared/main.py（源代码运行入口真源）
 """
-import sys, os, uvicorn, webview, threading, socket, signal
+import os, uvicorn, webview, threading, socket, signal
 from pathlib import Path
 
-if getattr(sys, 'frozen', False):
-    # 只读资源基目录：--add-data 解包到 _MEIPASS（onefile 临时目录，不可写）
-    RESOURCE_DIR = Path(sys._MEIPASS)
-    # 可写数据基目录：EXE 同级目录（onefile 下 _MEIPASS 为只读临时目录，绝不能写数据到此处）
-    DATA_DIR = Path(sys.executable).parent
-    # 业务代码在资源基目录的 src/ 下（--add-data "src;src" → _MEIPASS/src）
-    _src = str(RESOURCE_DIR / "src")
-else:
-    RESOURCE_DIR = Path(__file__).parent
-    DATA_DIR = Path(__file__).parent
-    # 开发态：main.py 即位于 src/ 下，src 本身即为包根（避免拼出 src/src 导致导入失败）
-    _src = str(Path(__file__).parent)
-
-if _src not in sys.path:
-    sys.path.insert(0, _src)
+RESOURCE_DIR = Path(__file__).resolve().parent
+DATA_DIR = RESOURCE_DIR.parent
+_src = str(RESOURCE_DIR)
 
 
 def wait_for_server(url: str, timeout: int = 30) -> bool:

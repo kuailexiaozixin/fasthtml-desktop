@@ -166,7 +166,7 @@ def index():
 | **AnswerUI**（默认之外的优先增强 / 建议方案） | 语义标记 + CSS 变量 + cascade layers；少量原生 JS 行为 | 希望语义 HTML、少 JS、强定制；建议项目采用 FastHTML >=0.15.1 / HTMX 4 | `./answerui/answerui-reference.md`（实时 `doc(answerui.skill)`） |
 | ~~Pico CSS~~ | FastHTML 默认样式层 | **本技能不采用**，以 `pico=False` 关闭 | — |
 
-> **AnswerUI 推荐说明**：AnswerUI 是本技能在默认方案（FastHTML + HTMX + pywebview + Surreal + css-scope-inline + 图标三方案）之外优先推荐的增强方案，语义化与可定制性优秀。若项目已在 FastHTML >=0.15.1 / HTMX 4 上（技能共享 venv 实测 0.15.2，examples 依赖声明 `>=0.12` 不锁版本），建议直接采用；接入前在隔离 venv 确认实际版本并验证一次 HTMX 4 与 PyInstaller 资产收集即可。
+> **AnswerUI 推荐说明**：AnswerUI 是本技能在默认方案（FastHTML + HTMX + pywebview + Surreal + css-scope-inline + 图标三方案）之外优先推荐的增强方案，语义化与可定制性优秀。若项目已在 FastHTML >=0.15.1 / HTMX 4 上（技能共享 venv 实测 0.15.2，examples 依赖声明 `>=0.12` 不锁版本），建议直接采用；接入前在隔离 venv 确认实际版本并检查源代码运行时的 HTMX 4 与 AnswerUI 静态资源。本技能不处理冻结产物的资源收集。
 
 **设计系统统一收敛**：全站视觉一致性不靠逐页写样式，而靠统一的 `layout.py`——把 CSS 变量、`page()` 布局壳、通用组件集中在表示层一个模块（参照 FastERP `web/layout.py`：`LAYOUT_CSS` + `page()` 框架承载全站一致性）。⑤ 编码时所有页面都经 `page()` 壳渲染，⑥ 完善时只需改设计系统一处。
 
@@ -392,7 +392,7 @@ def settings():
 
 * [ ] 文案从用户视角命名、主动语态、失败/空态有指路（非卖惨、非道歉）
 
-* [ ] 打包前检查清单中确认资源引用方式符合预期（CDN / 本地均可，由项目决定）
+* [ ] 交付前检查清单中确认资源引用方式符合预期（CDN / 本地均可，由项目决定）
 
 * [ ] ⑤ 编码后界面可带真实数据在浏览器中正常运行预览
 

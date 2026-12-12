@@ -13,7 +13,7 @@
 ### 报告问题
 
 - 打开 [Issues](https://github.com/kuailexiaozixin/fasthtml-skill/issues)，清晰描述：目标、期望行为、实际行为、环境（Python 版本、系统）。
-- 若涉及路由/打包/UI 异常，请附最小复现。
+- 若涉及路由/源代码启动/UI 异常，请附最小复现。
 
 ### 提交 PR
 
@@ -23,7 +23,7 @@
 4. 保持三条铁律不被破坏：
    - 写 FastHTML 代码前必读 `references/05-coding/fasthtml-refs/fasthtml-llms-ctx-full.txt`（HARD-GATE）
    - 质量门禁（路由联动检查 + 引用检查 + 无头 UI 验证）必须通过
-   - 跨平台构建脚本保持可用（Win/macOS/Linux）
+   - 源代码启动器、FastHTML 文档与 pywebview API 参考保持一致
 5. 提交信息简洁清晰，描述改动意图。
 
 ## 安全
@@ -32,5 +32,5 @@
 
 ## 开发环境
 
-- 技术栈：FastHTML + pywebview + HTMX + PyInstaller（详见 `README.md`）
+- 技术栈：FastHTML + pywebview + HTMX，源代码模式与一键启动器（详见 `README.md`）
 - 本地可运行 `scripts/` 下的校验脚本做回归验证。

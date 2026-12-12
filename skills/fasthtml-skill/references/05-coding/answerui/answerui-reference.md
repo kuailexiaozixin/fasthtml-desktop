@@ -23,7 +23,7 @@ AnswerUI 用语义标记属性（如 `card`、`btn`、`stack`）加 CSS 变量�
 - 希望 CSS 通过变量与 `@layer` 做主题化定制；
 - 需要少量原生 JS 行为（popover、tabs、copy 等）又不想引入重前端框架的场景。
 
-**版本与打包建议**：AnswerUI 需要 FastHTML >=0.15.1 / HTMX 4，建议在满足该基线的项目中直接采用。技能 examples 的依赖声明是 `python-fasthtml>=0.12`（不锁版本），共享 venv 实测装到 0.15.x（2026-12-12 实测 0.15.2，官方 PyPI 已 0.15.3），已满足门槛；但 pinned 的上游示例快照源自 0.14.x 时期。因此接入 AnswerUI 前，先在项目隔离 venv 确认实际 FastHTML 版本 ≥0.15.1，并验证一次 HTMX 4 与 PyInstaller 资产收集即可。
+**版本与源代码运行建议**：AnswerUI 需要 FastHTML >=0.15.1 / HTMX 4，建议在满足该基线的项目中直接采用。技能 examples 的依赖声明是 `python-fasthtml>=0.12`（不锁版本），共享 venv 实测装到 0.15.x（2026-12-12 实测 0.15.2，官方 PyPI 已 0.15.3），已满足门槛；但 pinned 的上游示例快照源自 0.14.x 时期。因此接入 AnswerUI 前，先在项目隔离 venv 确认实际 FastHTML 版本 ≥0.15.1，并验证 HTMX 4 交互和源代码运行时的静态资源路由。本技能不处理冻结产物的资源收集。
 
 **为何以 HTMX 4 为门槛（升级到 0.15.x 的行为差异）**：AnswerUI 依赖 HTMX 4 的 swap/partial 机制；FastHTML 从 0.15.0 起 `fast_app(htmx4=...)` 默认 `True`（加载 htmx 4.0.2，要求 Python >=3.11；`htmx4=False` 退回固定的 htmx 2.0.7）。迁移时有两处行为变化会让 0.14.x 的代码“静默改变”，采用 AnswerUI 或升级项目须留意：
 
@@ -67,22 +67,9 @@ def index():
     return Titled("AnswerUI", Card(Stack(H2("Hello"), Btn("Save"))))
 ```
 
-需要内容哈希的静态资源路由时，`app = FastHTML(); reg.serve(app)`（自动注册 `/answerui/<hash>/...` 与 `fastlucide` sprite）。打包时优先 `reg.serve(app)` 或确认内联资产完整。语义标记写法（`Card(..., stack=True)`、`Btn(..., icon=True)` 等）与 `@layer` 定制细节见 `answerui-llms.txt`。
+需要内容哈希的静态资源路由时，`app = FastHTML(); reg.serve(app)`（自动注册 `/answerui/<hash>/...` 与 `fastlucide` sprite）。源代码启动后确认这些 URL 返回资源，并检查页面中的 `card`/`btn` 标记和 `@layer` 样式。语义标记写法（`Card(..., stack=True)`、`Btn(..., icon=True)` 等）与 `@layer` 定制细节见 `answerui-llms.txt`。
 
-## 打包要点（Windows / PyInstaller）—— 技能特有，官方无
-
-隔离 spike 实测：FastHTML 0.15.x + AnswerUI 0.0.x 的 onefile 构建可以运行，但必须显式收集：
-
-```text
---collect-data answerui
---collect-data fastlucide
---collect-submodules answerui
---collect-submodules uvicorn
---collect-submodules fasthtml
---add-data "<venv>/Lib/site-packages/fastlucide/_icons.py;fastlucide"
-```
-
-`fastlucide/_icons.py` 是运行时读取的数据文件，不是普通 import 模块；漏掉会抛 `FileNotFoundError`。定位 Python 包内资产可用 `from answerui import assets`（返回 `styles.css`、`browser.js`、`fonts/` 所在目录的 `Path`），按该路径补 `--add-data` 更稳。打包后应启动一次 HTTP 冒烟，检查 `card`/`btn` 标记、`@layer` 与 AnswerUI 资产是否存在。
+本技能不处理 Windows EXE 或其他冻结产物的构建，AnswerUI 资源以源码运行时的静态路由为准。
 
 ## 依赖（技能侧摘要）
 

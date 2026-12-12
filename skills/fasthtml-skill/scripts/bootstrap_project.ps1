@@ -1,5 +1,5 @@
 ﻿# bootstrap_project.ps1 — 初始化 fasthtml-skill 项目骨架
-# 生成 web-desktop-exe 蓝图
+# 生成 web-desktop-source 蓝图
 # UTF-8 with BOM + CRLF
 
 param(
@@ -52,7 +52,7 @@ if ($PackageName -and $PackageName -notmatch '^[A-Za-z_][A-Za-z0-9_]*$') {
 
 $scriptDir = Split-Path $MyInvocation.MyCommand.Path -Parent
 if (-not $BlueprintDir) {
-    $BlueprintDir = Join-Path $scriptDir "..\templates\project-blueprints\web-desktop-exe"
+    $BlueprintDir = Join-Path $scriptDir "..\templates\project-blueprints\web-desktop-source"
 }
 $BlueprintDir = Resolve-Path $BlueprintDir
 
@@ -94,14 +94,6 @@ Write-File (Join-Path $appTargetDir "app.py") (Expand-Template `
 
 Write-File (Join-Path $srcDir "__init__.py") ""
 Write-File (Join-Path $testsDir "__init__.py") ""
-
-$hooksDir = Join-Path $srcDir "pyinstaller_hooks"
-New-Item -Path $hooksDir -ItemType Directory -Force | Out-Null
-Write-File (Join-Path $hooksDir "__init__.py") ""
-$hookSrc = Join-Path $BlueprintDir "pyinstaller_hooks\hook-genai_prices.py"
-if (-not (Test-Path $hookSrc)) { throw "缺少模板：$hookSrc" }
-Copy-Item -Path $hookSrc -Destination (Join-Path $hooksDir "hook-genai_prices.py") -Force
-Write-Log "  创建：$(Join-Path $hooksDir 'hook-genai_prices.py')"
 
 $launchTmpl = Join-Path $BlueprintDir "启动.bat.tmpl"
 if (-not (Test-Path $launchTmpl)) { throw "缺少模板：$launchTmpl" }

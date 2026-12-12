@@ -1,11 +1,10 @@
 ---
 name: fasthtml-skill
 description: >
-  FastHTML + pywebview 桌面应用的全生命周期技能。覆盖从需求澄清、FastHTML Web 开发、
-  pywebview 桌面壳包装到 PyInstaller 打包交付的完整链路。
-  最终交付物是包含 pywebview 原生窗口的 FastHTML 桌面 EXE（WebView2 渲染，本地 HTTP 服务）。
+  FastHTML + pywebview 桌面应用的开发技能。覆盖需求澄清、FastHTML Web 开发、
+  pywebview 桌面壳、源代码运行与一键启动器（本地 HTTP 服务）。
   当用户提到"fasthtml""pywebview""Web 桌面""HTMX 界面""本地 HTTP 服务"
-  "带原生窗口的 Web 应用""pywebview 打包"时使用本技能。
+  或"源码一键启动"时使用本技能。本技能不构建 EXE 或冻结产物。
 version: "1.14.2"
 author: agent
 agent_created: true
@@ -133,17 +132,17 @@ metadata:
 * **执行**：先跑 `scripts/ensure_uv_env.sh`（或 `.ps1`），任何新建项目第一步，禁止跳过。
 * **铁律**：
   * **环境先行**：任何新建项目前，**必须率先运行** `./scripts/ensure_uv_env.sh`（优先）或 `./scripts/ensure_uv_env.ps1`，**禁止跳过**。> `.sh` 版本是对 `.ps1` 的包装（通过 `dash -c powershell.exe` 间接调用），AI 默认执行 `.sh` 版本。无 `dash` 环境时可用 tclsh 替代
-  * **必须创建最小 venv**：项目目录创建后，立即 `python -m venv .venv`，否则打包体积膨胀（16MB → 154MB 的差距）
-  * **依赖管理分级**：运行时依赖用 `uv add <包名>` 写入 `pyproject.toml`；Windows pywebview 的 **pythonnet 属于运行时依赖**（EdgeChromium/WinForms 需要 `clr`），必须保留在运行时清单。**只有 PyInstaller 等构建期工具严禁写入运行时依赖**，用 `uv pip install --python <build-venv>/Scripts/python.exe <包名>` 装进独立打包 venv；构建 venv 应包含运行时依赖 + PyInstaller（参考 `references/08-packaging/deep-dive.md` 最小 venv 章节）。**既不要用 `uv add` 添加 PyInstaller，也不要在业务 venv 裸用 `pip install` 添加构建工具。**
+  * **项目运行必须使用 venv**：`启动.bat` 调用 `launcher.py`，按 `launcher.json` 的 `use_venv=true` 在项目内创建并使用 `.venv`，依赖安装到该环境，不污染用户全局 Python。
+  * **依赖管理**：运行时依赖用 `uv add <包名>` 写入 `pyproject.toml`；Windows pywebview 的 **pythonnet 属于运行时依赖**（EdgeChromium/WinForms 需要 `clr`），须保留在运行时清单。应用构建工具不属于本技能的运行时依赖，也不进入项目运行时清单。
   * **中国网络环境**：涉及 uv、Python 与包安装时，默认先设置镜像（`uv config set index-url https://mirrors.aliyun.com/pypi/simple/`）再执行。
-* **命令代执行规则**：`uv init`、`uv add`、`uv sync`、`uv run`、`ruff`、`mypy`、`pytest`、`pyinstaller` 默认由 AI 发起；运行命令需要系统授权、联网安装或写文件时 AI 负责发起；除非用户明确要求学习命令行，否则不要把"请你在终端执行以下命令"当成默认答案。
-* **命令执行与超时**：`run_command` 默认超时 120s；**可能 >120s 的操作必须显式传 `timeout=600` 或后台运行**（构建尤其如此）；**失败即拆步**——超时则拆成更小步骤，每步独立可验证。
+* **命令代执行规则**：`uv init`、`uv add`、`uv sync`、`uv run`、`ruff`、`mypy`、`pytest` 默认由 AI 发起；运行命令需要系统授权、联网安装或写文件时 AI 负责发起；除非用户明确要求学习命令行，否则不要把"请你在终端执行以下命令"当成默认答案。本技能不处理冻结产物构建。
+* **命令执行与超时**：`run_command` 默认超时 120s；依赖安装、环境同步或完整质量检查可能超过 120s，应显式延长超时或后台运行；**失败即拆步**——超时则拆成更小步骤，每步独立可验证。
 * **产出物**：uv + Python + 镜像已配置。
 * **验收标准**：`uv --version` 正常输出。
 
 ### ④ 项目初始化
 
-* **任务**：生成 web-desktop-exe 骨架 → `uv add` 补业务依赖 → `uv sync`。
+* **任务**：生成 web-desktop-source 骨架 → `uv add` 补业务依赖 → `uv sync`。
 * **必读**：`references/04-project-init.md`（一键启动器完整规则 + 项目初始化流程）。
 * **执行**：跑 `scripts/bootstrap_project.sh`（或 `.ps1`）生成骨架，禁止从零手写 pyproject.toml。
 * **铁律**：
@@ -163,33 +162,33 @@ metadata:
 
 ### ⑤ 编码
 
-* **任务**：按 ② 的分层骨架与接口契约编码，**界面与业务一体实现**——服务端渲染下"界面"即路由函数返回的 HTML 片段（如 `views.order_detail(oid)` 同时是界面与业务出口）；按 ② 的页面结构清单与设计系统实现布局与组件；最小可运行版本先行（先跑通空壳确认技术栈兼容，再加业务）；`src/main.py` 不动（pywebview + uvicorn 入口）。**不制作独立纯界面原型文件**。
-* **必读（前置）**：`references/05-coding/fasthtml/fasthtml-llms.txt`（官方 LLM 索引，自动同步；按链接抓取所需页面）；`references/05-coding/fasthtml/fasthtml-doc-sources.md`（文档源与刷新策略）；`references/05-coding/execution-and-env.md`（编码与执行规范：PowerShell 红线 / 编码铁律 / 命令超时 / 修改后验证纪律）；`references/05-coding/ft-handlers-typing.md`（参数绑定规则）；`references/05-coding/integration-patterns.md`（fasthtml+pywebview+PyInstaller 协同）。
+* **任务**：按 ② 的分层骨架与接口契约编码，**界面与业务一体实现**——服务端渲染下"界面"即路由函数返回的 HTML 片段（如 `views.order_detail(oid)` 同时是界面与业务出口）；按 ② 的页面结构清单与设计系统实现布局与组件；最小可运行版本先行（先跑通空壳确认技术栈兼容，再加业务）；`src/main.py` 保持为源代码模式的 pywebview + uvicorn 入口。**不制作独立纯界面原型文件**。
+* **必读（前置）**：`references/05-coding/fasthtml/fasthtml-llms.txt`（官方 LLM 索引，自动同步；按链接抓取所需页面）；`references/05-coding/fasthtml/fasthtml-doc-sources.md`（文档源与刷新策略）；`references/05-coding/execution-and-env.md`（编码与执行规范：PowerShell 红线 / 编码铁律 / 命令超时 / 修改后验证纪律）；`references/05-coding/ft-handlers-typing.md`（参数绑定规则）；`references/05-coding/integration-patterns.md`（FastHTML 源代码运行与 pywebview 协同）。
 * **必读（按需）**：
   * `references/05-coding/ui-design.md`（界面实现：布局模板、CSS 框架选型、交互位置标注、图标处理）
   * `references/05-coding/project-structure.md`（分层模块化标准结构：web/ + 业务域包 + db.py）
-  * `references/05-coding/answerui/answerui-reference.md`（可选：AnswerUI 接入、兼容门槛、打包与 pyskills 实时阅读）
+  * `references/05-coding/answerui/answerui-reference.md`（可选：AnswerUI 接入、兼容门槛、源代码资产与 pyskills 实时阅读）
   * `references/05-coding/fastlite/fastlite-llms.txt`（数据库操作时）
   * `references/05-coding/fh-pyinstrument/fh-pyinstrument-reference.md`（可选：慢请求/性能瓶颈时的 pyinstrument 诊断）
   * `references/05-coding/pywebview-shell.md`（pywebview 桌面壳：后端矩阵 / 窗口控制 / JS 桥接 / 对话框 / 菜单 / DOM / 拖拽 / 系统托盘）
   * `references/05-coding/fasthtml-fastapi.md`（FastAPI 集成）
 
 * **铁律（编码）**：
-  * **接口层入口必须 `reload=False`**：`uvicorn.run(app, reload=False)`，禁止 `serve()` 打包
-  * **路径适配必须用 `sys.frozen` 检测**：`BASE_DIR = Path(sys.executable).parent if getattr(sys, 'frozen', False) else Path(__file__).parent`
+  * **桌面源代码入口使用 `reload=False`**：`src/main.py` 通过 `uvicorn.run(app, reload=False)` 启动；热重载仅放在 `src/dev_main.py`
+  * **源代码路径约定**：运行入口位于 `src/main.py`；静态资源相对 `src/` 定位，持久化数据写入项目根目录的 `data/`，不要引入冻结运行时路径判断。
   * **FastHTML 组件参数顺序**：位置参数（子元素）必须在关键字参数（HTML 属性）之前。`Div(H1("标题"), cls="box")` ✅；`Div(cls="box", H1("标题"))` ❌
   * **APIRouter 必须显式声明路径**：每个路由用 `@ar("/projects/{pid}")` 显式声明路径，禁止依赖自动路由生成（函数名下划线转连字符，与手写 href 不匹配，导致全站 404）
   * **URL 一律用 127.0.0.1**：`http://127.0.0.1:{PORT}`，禁止使用 `localhost`（某些环境 localhost 解析被拦截，导致页面加载失败或白屏）
   * **uvicorn 线程必须 daemon**：`threading.Thread(target=run_server, daemon=True)`，否则关闭窗口后进程不退出
   * **编码门禁（文件编码）**：`.py` 源码一律 UTF-8 无 BOM（PEP 3120），禁止 PowerShell `Set-Content` 写源码（会乱码）；`.ps1` 一律 UTF-8 with BOM + CRLF；禁止混合 CRLF/LF 行尾（详见 `references/05-coding/execution-and-env.md`）
   * **语法检查门禁（代码发布前必跑）**：写入任何 `.py` 文件后，立即做 `py_compile.compile()` 语法验证，连同模块导入测试 `python -c "from app import app"` 一起执行，**禁止跳过**
-  * **控制台输出禁止 emoji**：打包后 EXE 运行在 Windows 控制台（GBK 编码），emoji 会导致乱码。用 `[OK]` / `[FAIL]` 替代 ✅ / ❌，用 `[INFO]` / `[WARN]` / `[ERROR]` 替代图标
+  * **Windows 控制台输出禁止 emoji**：源代码启动器使用 Windows 控制台（GBK 编码），emoji 可能显示乱码。用 `[OK]` / `[FAIL]` 替代 ✅ / ❌，用 `[INFO]` / `[WARN]` / `[ERROR]` 替代图标
   * **禁止单条 shell 命令批量造文件**：源码/配置/资源文件**逐文件 Write/Edit**，严禁 `cat <<'EOF' > file` 连写多文件
 * **铁律（TDD，测试驱动开发）**：先写测试，再写代码；测试不是「事后验证」，而是「事前设计」。
   * **红-绿-重构循环**：🔴 写一个失败的测试 → 🟢 写最少量的代码让测试通过 → 🔵 优化结构（测试全绿前提下重构）→ 重复循环。
   * **核心原则**：测试先行 / 小步快跑 / 测试即文档 / 回归保障。
   * **落地**：新业务模块必须 test-first（Red-Green-Refactor），**禁止「先实现后补测」**；修 bug 走 **Prove-It**（先写复现测试 → 实现修复 → 测试通过 → 跑全量防回归）；pytest 管「逻辑对不对」，绝不写脆弱的 DOM/渲染单测（那是 `ui_window_verify.py` 的职责）；每次改动后跑全量 `uv run pytest` + HTML 审计，**非零即阻断**。详见 `references/07-quality-gate/Test/01-test-driven-development.md` 与 `references/07-quality-gate/Debug/01-debug-discipline.md`。
-* **复用**：写业务代码前先查 `examples/`（认证 `web/account_auth.py`、HTMX 局部刷新、FastAPI 挂载、PyInstaller hidden-import 套路），能 copy-adapt 就不重写。
+* **复用**：写业务代码前先查 `examples/`（认证 `web/account_auth.py`、HTMX 局部刷新、FastAPI 挂载等），能 copy-adapt 就不重写。
 * **Web 安全（带登录/公网时必读）**：应用涉及登录、多用户或公网部署时，先读 `references/05-coding/security.md` 并按其工作流落实——OAuth `state` 防 CSRF / session 签名语义（签名不加密）/ `Beforeware` 鉴权 + `xtra()` 行级隔离防越权 / FT 自动转义与 `NotStr` 慎用 / 密钥环境变量外置；本地单用户工具至少遵守其 §6 输入转义与 §7 密钥管理。
 * **产出物**：`src/app.py`（组装入口：fast_app + 模块注册 + 路由转发）+ `web/` 视图模块 + 业务域包 + `db.py` 数据层 + `tests/` 对应测试。
 * **验收标准**：语法检查 + 导入测试 + 对应单元/集成测试存在且通过（Red-Green-Refactor，禁止先实现后补测）。
@@ -208,7 +207,7 @@ metadata:
 * **产出物**：完善后的界面 + 质检报告（ui_audit / ui_window_verify / ui_automate）。
 * **验收标准**：机器视觉质检通过 + 反模式审计通过 + UI 交互自动化通过。
 
-### ⑦ 质量门禁（打包前必过，三阶段按序执行）
+### ⑦ 质量门禁（源代码交付前必过，三阶段按序执行）
 
 * **总入口**：`references/07-quality-gate/INDEX.md`（Check/Test/Debug 三层心智图）。
 * **Check 层（静态关卡，不运行完整应用）**，入口 `references/07-quality-gate/Check/INDEX.md`：
@@ -218,7 +217,7 @@ metadata:
 * **Test 层（动态验证，运行真实代码路径）**，入口 `references/07-quality-gate/Test/INDEX.md`：
   * `references/07-quality-gate/Test/01-test-driven-development.md`（TDD 核心）
   * `references/07-quality-gate/Test/02-e2e.md`（业务路径 E2E + 视觉 E2E）
-  * `references/07-quality-gate/Test/03-smoke-and-delivery.md`（冒烟门禁 / 打包前清单 / release_gate）
+  * `references/07-quality-gate/Test/03-smoke-and-delivery.md`（源代码启动冒烟 / 交付检查 / release_gate）
   * `references/07-quality-gate/Test/04-ui-tools.md`（`ui_audit` / `ui_headless_verify` / `ui_window_verify` / `ui_automate` 分工）
 * **Debug 层（失败处理闭环，任何 Check/Test 失败后进入）**，入口 `references/07-quality-gate/Debug/INDEX.md`：`references/07-quality-gate/Debug/01-debug-discipline.md`（调试总纲 / Prove-It / Flaky / 干净复测）。
 * **阶段一（持续验证，每次改代码后立即执行）**：
@@ -230,54 +229,37 @@ metadata:
   * 机器视觉质检（`scripts/ui_window_verify.py`：DOM 断言+可选截图；HTML 结构验证通过≠界面没问题；无 GUI 强制 HTML 结构验证）
   * UI 交互自动化（`scripts/ui_automate.py`：点击/输入/导航/断言，验证交互行为正确性）
   * 测试夹具 schema 对齐：新增测试须用 `scripts/fixture_schema_helper.py` 校验 insert 键全部存在于真实 db 列（见 `docs/troubleshooting.md` 第五章）
-* **阶段三（预发布门禁，打包前执行一次）**：
+* **阶段三（源码交付门禁，开发完成后执行一次）**：
   * 前端→后端路由链路校验（`scripts/check_routes_linkage.py`：捕获前端引用但后端未注册的路由，防运行时 404。exit 1 = 阻断发布；规则详见 Check/03）
   * 统一发布门禁（`scripts/release_gate.py`：串联 pytest → check_routes → check_routes_linkage → UI 视觉质检 → verify_imports → check_refs，全绿才放行）
-  * 冒烟测试（HTTP 200 + 窗口句柄存在 + 后台业务健康端点可达；详见 `references/07-quality-gate/Test/03-smoke-and-delivery.md`）
+  * 源代码冒烟检查（从 `启动.bat` 启动，确认 HTTP 200、pywebview 窗口可用、后台业务健康端点可达；详见 `references/07-quality-gate/Test/03-smoke-and-delivery.md`）
 * **铁律（测试驱动门禁，逻辑层，必须）**：新业务模块必须 test-first（Red-Green-Refactor），**禁止「先实现后补测」**；bug 修复必须 Prove-It（先写复现测试）；**每次改动后跑全量 `uv run pytest` + HTML 审计，非零即阻断**。pytest 管「逻辑对不对」，绝不写脆弱的 DOM/渲染单测（那是 `ui_window_verify.py` 的职责）。
-* **警告（核心节流点）**：禁止「绕过 启动.bat、未充分验证就直接打包」。打包只是交付的最后一步，不是验证手段。
-* **警告（打包后又改代码）**：不立即重新打包，先用 `启动.bat` 跑源码验证改动，并主动提示用户当前 EXE 为旧快照；用户确认前不重打包。
-* **放行判据**：pytest 全绿 + 机器视觉质检通过 + 路由链路校验通过 + 主流程走通 + 启动无报错。
+* **警告（核心节流点）**：所有质量检查都针对从 `启动.bat` 启动的源代码应用；不得把可构建冻结产物当作验证结果。
+* **放行判据**：pytest 全绿 + 机器视觉质检通过 + 路由链路校验通过 + 主流程走通 + 源代码启动无报错。
 * **产出物**：pytest 报告 + 审计报告 + 质检报告 + 路由链路报告。
 * **验收标准**：三个阶段全通过（持续验证 pytest 全绿 → 全面验证机器视觉质检通过 + 主流程走通 → 预发布门禁路由链路校验 + 冒烟通过）。
 
-### ⑧ 打包
+### ⑧ 源代码启动
 
-* **任务**：门禁已在 ⑦ 预发布阶段通过，本步骤专注构建：最小 venv → PyInstaller `--onefile`（Windows；macOS/Linux 见 `references/08-packaging/cross-platform.md`）→ 冒烟测试 → 清理。
-* **必读**：`references/08-packaging/INDEX.md`（打包总览 + 子专题导航）；`references/08-packaging/deep-dive.md`（PyInstaller 深度指南）；`references/08-packaging/cross-platform.md`（后端矩阵 / 各 OS 打包矩阵 / cefpython3 / DRY-RUN 铁律）；打包子专题（按流程顺序）：
-  * `references/08-packaging/01-core-workflow.md`（前置检查 → 打包 → 验证）
-  * `references/08-packaging/02-build-commands.md`（--onefile / --console / --noupx 等命令与参数）
-  * `references/08-packaging/03-path-and-meta.md`（路径适配与元数据处理）
-  * `references/08-packaging/04-advanced-config.md`（版本信息 / 图标 / 构建元数据 / 排除策略）
-  * `references/08-packaging/05-smoke-test.md`（打包产物冒烟验证）
-  * `references/08-packaging/06-troubleshooting.md`（打包故障排除）
-  * `references/08-packaging/07-build-hardening.md`（构建加固：高级陷阱与实战经验）
-* **执行**：`scripts/build_windows_exe.py`（Windows）；`scripts/build_cross_platform.py`（非当前 OS 仅 `--dry-run` 命令预演，严禁伪造结果）。
-* **铁律（打包）**：
-  * **必须最小 venv 打包**：创建干净 venv → 仅装实际依赖 → 在该 venv 中执行 PyInstaller
-  * **必须使用 `--onefile` 单文件模式**：**严禁使用 `--onedir` 目录模式**（`_internal/` 目录与 EXE 捆绑不可分离，移动/分发时易遗漏导致崩溃）。验收标准：`dist/` 下不得出现 `_internal/` 目录；自动化检查：打包后运行 `ls dist/*/_internal/ 2>/dev/null`，有输出则拒绝发布
-  * **Web 桌面应用必须 `console=True`**：用户需要看到启动日志和访问地址
-  * **必须包含 pywebview 的 hidden-import**：pywebview 自带 PyInstaller hook，自动收集 `webview/lib`、动态库与 `webview/js`，**无需手动 `--hidden-import webview`**。业务壳只需补目标平台后端子模块：
-    * **Windows**：`--hidden-import clr --hidden-import webview.platforms.winforms --hidden-import webview.platforms.edgechromium --hidden-import webview.platforms.mshtml`
-    * **macOS / Linux**：见 `references/08-packaging/cross-platform.md` §跨平台构建矩阵
-  * **必须包含 fasthtml 的 collect-submodules**：`--collect-submodules fasthtml`
-  * **必须显式声明函数内懒加载模块**：若业务代码在函数 / 方法体内部 `from X import Y`（如第三方常驻网关模块），PyInstaller 静态分析**抓不到**，必须用 `--hidden-import` 或在项目 `src/pyinstaller_hidden_imports.txt` 声明，否则运行时 `ModuleNotFoundError` 且冒烟测试假绿（详见 `references/08-packaging/deep-dive.md` 铁律 #10）。通用脚本**不允许硬编码**项目专有模块——通过声明文件 / `-ExtraHiddenImports` 传入
-  * **必须打包 pywebview 原生运行时**：pywebview 自带 hook 自动收集（Windows: `webview/lib` + 动态库 + `webview/js`），`build_windows_exe.py` 沿用此 hook，无需手写 `--add-data`。自定义 hook 放 `scripts/hooks` 或 `src/pyinstaller_hooks`。macOS/Linux 见 `references/08-packaging/cross-platform.md`
-  * **跨平台 DRY-RUN 铁律**：PyInstaller 不支持交叉编译；非当前 OS 目标只生成**命令预演**（`--dry-run`），严禁伪造运行结果
-  * **冒烟测试须验证业务健康端点（防假绿）**：打包后必须启动 EXE、等待 HTTP 200、确认窗口句柄存在；**若应用有后台业务子进程（网关 / Hermes 等），还须验证其业务健康端点**（如 `http://127.0.0.1:8642/health`），任一不可达即阻断交付——防"HTTP 正常但后台崩溃"的假绿。**严禁让用户代为测试**。用 `src/health_endpoints.txt` 或 `-HealthCheckUrls` 声明关键端点，全部 200 才放行
-  * **服务启动时序（防窗口白屏）**：在 `webview.start()` 前必须等待 FastHTML 服务就绪。`main.py` 中应包含：`for _ in range(30): try: requests.get(f"http://127.0.0.1:{PORT}", timeout=1); break; except: time.sleep(1)`。同时确认使用 `127.0.0.1` 而非 `localhost`
-  * **打包后改代码不立即重打包**：EXE 是打包时刻源码快照，改动后仍先用 `启动.bat` 跑源码验证；**主动提示用户 EXE 未更新、需重新打包**，**用户确认前不重新打包**——频繁重打包（`--onefile` 常 >120s）会严重拖慢开发，打包只在用户拍板交付时触发
-* **警告**：构建必带大 `timeout=600` 或后台运行（PyInstaller --onefile 常 >120s）。
-* **产出物**：`dist/*.exe`（Windows；macOS/Linux 产物见 `references/08-packaging/cross-platform.md`）。
-* **验收标准**：打包前 pytest 全绿门禁通过 + 冒烟测试通过（HTTP 200 + 窗口正常）+ 跨平台目标遵守 DRY-RUN。
+* **任务**：用项目内的一键启动器运行并检查源代码应用；此步骤不生成冻结产物。
+* **必读**：`references/04-project-init.md`（`启动.bat` + `launcher.py` + `launcher.json` 规则）；`references/05-coding/integration-patterns.md`（源代码运行时序）；`references/07-quality-gate/Test/03-smoke-and-delivery.md`（源代码冒烟检查）。
+* **执行**：优先从项目目录双击 `启动.bat`。启动器使用 Python 3.11+，按 `launcher.json` 的 `use_venv=true` 创建或复用项目 `.venv`，并按 `requirements.txt` 检查和安装运行时依赖。需要无头 HTTP 服务时使用 `启动.bat server`；需要热重载时使用 `src/dev_main.py`。
+* **铁律（源代码运行）**：
+  * 保留控制台输出与启动诊断日志，避免把依赖安装或服务输出完全重定向。
+  * 服务只绑定 `127.0.0.1`，`uvicorn` 源代码入口使用 `reload=False`；开发热重载只由 `dev_main.py` 提供。
+  * 静态资源与数据使用源项目目录；应用数据写入项目 `data/`，不引入冻结目录判断。
+  * 有后台业务服务时，启动检查需确认其健康端点可达，不能只确认首页返回 200。
+* **产出物**：可用的源代码项目、启动器及源代码运行检查记录。
+* **验收标准**：双击 `启动.bat` 能创建或复用项目 venv、安装缺少的依赖、启动 pywebview 窗口；关闭窗口后进程退出。
+* 本技能的交付边界是源代码项目与一键启动脚本；需要冻结产物时，明确告知用户这不在本技能范围内，不要在本技能内代行构建。
 
 ### ⑨ 交付
 
 * **任务**：填写交付清单 → 说明产物位置、用法、退出方式 → 交付确认。
 * **必读**：`references/09-delivery.md`（交付清单要点 / 双用途 README / 验收）；`docs/delivery-checklist.md`（交付清单）；`docs/glossary.md`（术语）。
-* **要点**：交付清单须含测试证据（pytest 全绿 + 机器视觉质检通过 `ui_window_verify.py`），供用户验收参考；README 必须同时服务用户（说明书）与 LLM（克隆说明书）两类读者。
-* **产出物**：已填写的交付清单 + 双用途 README（用户说明书 + LLM 克隆说明书）。
-* **验收标准**：用户双击 `启动.bat` 即可独立使用，无需额外配置；README 可对照克隆出同等应用。
-* **备选交付形态**：本技能默认是桌面 EXE。另有两种独立专题，按用户需求三选一、互不套用 EXE 打包与质检流程：
+* **要点**：交付清单须含源代码运行证据（pytest 全绿 + `启动.bat` 启动结果 + 机器视觉质检通过 `ui_window_verify.py`），供用户验收参考；README 必须同时服务用户（说明书）与 LLM（克隆说明书）两类读者。
+* **产出物**：已填写的源代码项目交付清单 + 双用途 README（用户说明书 + LLM 克隆说明书）。
+* **验收标准**：用户双击 `启动.bat` 即可创建项目 venv 并启动源代码应用；README 可对照克隆出同等应用。
+* **备选交付形态**：本技能默认交付源代码桌面项目与一键启动器。另有两种独立专题，按用户需求选择；它们不使用桌面源代码启动器的质量门禁：
   * 用户要"一个离线 `.html`、可转发"（纯展示/内容固定、无需 Python 后端）→ `references/single-file-html-export.md`（选型判据 + 实测有效的导出配方 + 离线四铁律）。
   * 用户要"部署到公网、零配置、免运维"（多人访问、无本地持久盘前提）→ `references/vercel-cloud-deploy.md`（Vercel 云部署工作流 + 会话密钥/外部存储/CDN 脚本等约束 + 官方资源）。

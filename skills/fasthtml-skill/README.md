@@ -1,9 +1,9 @@
-# fasthtml-skill
+﻿# fasthtml-skill
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![skills.sh](https://skills.sh/b/kuailexiaozixin/fasthtml-skill)](https://skills.sh/kuailexiaozixin/fasthtml-skill)
 
-**FastHTML + pywebview** 桌面应用的全生命周期 **Agent Skill**——从需求澄清、FastHTML Web 开发、pywebview 桌面壳包装到 PyInstaller 打包交付，最终交付物是包含 **pywebview 原生窗口**的 FastHTML 桌面 EXE（WebView2 渲染，本地 HTTP 服务）。
+**FastHTML + pywebview** 桌面应用开发 **Agent Skill**——从需求澄清、FastHTML Web 开发到 pywebview 桌面壳和源代码一键启动（本地 HTTP 服务）。本技能只维护源代码开发与运行，不构建 EXE 或其他冻结产物。
 
 > **Agent Skill 是什么？** Skill 是「指令 + 脚本 + 资源」的文件夹，AI Agent 会动态发现并加载它，以在特定任务上表现得更好。本仓库遵循 [Agent Skills 开放标准](https://agentskills.io)——**一次编写，处处使用**，可被 Claude、灵犀、Codex 等支持该标准的助手直接读取。
 
@@ -17,7 +17,7 @@
 - **权威文档 HARD-GATE**：官方 `references/05-coding/fasthtml/fasthtml-llms.txt` 与 pyskills `doc(fasthtml.skill)` 是优先入口，但索引/指南不是全文，必须按链接抓取正文
 - **23 个参考实现**：`examples/` 为 FastOffice 套件（ERP、财务、HRM、BI、文档、表格、法务、CRM、数据治理等真实业务场景）
 - **完整质量门禁**：路由联动检查、引用检查、无头 UI 验证、release gate
-- **跨平台构建**：Windows / macOS / Linux 构建脚本齐全
+- **一键源代码启动**：项目内 `.venv`、依赖预检与 pywebview 窗口启动由 `启动.bat` + `launcher.py` 管理
 
 适合：需要现代 Web 界面、又希望以**原生桌面应用**交付的业务系统。
 
@@ -30,28 +30,14 @@
 | Web 框架 | **FastHTML** | 基于 Starlette + HTMX 的 Python Web 框架 |
 | 桌面壳 | **pywebview** | 原生窗口内嵌 WebView2 渲染 |
 | 交互 | **HTMX** | 服务端驱动的前端交互 |
-| 打包 | **PyInstaller** | 产出含原生窗口的 Windows EXE |
-| 跨平台 | 辅助脚本 | macOS (py2app) / Linux (AppImage) |
+| 运行时 | Python 3.11+ | 项目依赖安装在本地 `.venv` |
+| 一键启动 | `启动.bat` + `launcher.py` | 创建项目环境并启动源代码应用 |
 
 ---
 
 ## 安装 / 使用
 
-本仓库遵循 [Agent Skills 开放标准](https://agentskills.io)，技能位于 `skills/fasthtml-skill/`（符合 `gh skill` 的 `skills/*/SKILL.md` 发现约定），可用 **GitHub CLI（≥ v2.90.0）** 一键安装：
-
-```bash
-# 安装到当前项目（project 作用域，默认）
-gh skill install kuailexiaozixin/fasthtml-skill
-
-# 或安装到用户全局（user 作用域，所有项目可用）
-gh skill install kuailexiaozixin/fasthtml-skill --scope user
-
-# 查看/搜索/校验
-gh skill list
-gh skill preview kuailexiaozixin/fasthtml-skill
-```
-
-> 安装时技能被发现为 `fasthtml-skill`；`gh skill install` 会按需自动注入来源元数据（`metadata.github-*`），支持 `gh skill update` 增量更新与 `--pin <tag>` 版本锁定。
+本仓库遵循 [Agent Skills 开放标准](https://agentskills.io)，根目录是 `fasthtml-skill` 的单一源码位置，包含入口 `SKILL.md` 及其 references、scripts、templates 和 examples。支持 Agent Skills 的工具可直接读取该目录；dsh 用户可按下方 Cordis 插件说明安装。
 
 Agent Skills 通常已内置在支持该标准的助手中（Claude、Codex、灵犀、DeepSeek Harness 等原生支持，可直接读取本仓库）；也可将本仓库显式添加为 **Skill / Plugin**：
 
@@ -99,18 +85,18 @@ dsh web
 # 下载源码归档（zip 或 tar.gz），以下载最新 Release 为例
 curl -L -o fasthtml-skill.zip \
   https://github.com/kuailexiaozixin/fasthtml-skill/archive/refs/heads/main.zip
-unzip fasthtml-skill.zip      # 得到 fasthtml-skill-main/（技能位于 skills/fasthtml-skill/）
+unzip fasthtml-skill.zip      # 得到 fasthtml-skill-main/（根目录即技能源码）
 ```
 
 解压后有两种安装方式：
 
 **方式一：放入 dsh 技能发现目录（推荐，最简单）**
 
-把 `skills/fasthtml-skill` 目录重命名为技能名（kebab-case，不含版本号）后放进用户技能目录，dsh 启动时即自动发现：
+把解压出的源码目录重命名为技能名（kebab-case，不含版本号）后放进用户技能目录，dsh 启动时即自动发现：
 
 ```bash
 mkdir -p ~/.dsh/skills
-mv fasthtml-skill-main/skills/fasthtml-skill ~/.dsh/skills/fasthtml-skill
+mv fasthtml-skill-main ~/.dsh/skills/fasthtml-skill
 dsh web    # 重启后即可通过 skill 工具加载
 ```
 
@@ -119,7 +105,7 @@ dsh web    # 重启后即可通过 skill 工具加载
 **方式二：作为 dsh 插件从本地目录安装**
 
 ```bash
-dsh plugin --profile web add /绝对路径/fasthtml-skill-main/skills/fasthtml-skill
+dsh plugin --profile web add /绝对路径/fasthtml-skill-main
 ```
 
 > `dsh plugin add` 支持本地目录路径（pnpm 语义），与从 npm 安装等价。
@@ -128,9 +114,9 @@ dsh plugin --profile web add /绝对路径/fasthtml-skill-main/skills/fasthtml-s
 
 启动 dsh Web UI 后，对 Agent 说一句即可触发，例如：
 
-> 「用 fasthtml-skill 技能，帮我做一个带 Web 界面的客户管理桌面程序，打包成 EXE。」
+> 「用 fasthtml-skill 技能，帮我做一个带 Web 界面的客户管理桌面程序，并配置好源代码一键启动。」
 
-Agent 会调用 `skill` 工具加载本技能，按 `SKILL.md` 的工作流完成从脚手架到打包的完整链路。
+Agent 会调用 `skill` 工具加载本技能，按 `SKILL.md` 的工作流完成从脚手架到源代码运行与交付的链路。
 
 ### 移除
 
@@ -142,38 +128,27 @@ dsh plugin --profile web remove dsh-fasthtml-desktop
 
 ## 目录结构
 
-仓库遵循 gh skill 标准发布树（技能本体自包含于 `skills/fasthtml-skill/`）：
+仓库根目录是 FastHTML 技能唯一的源码位置；`package.json`、`.npmignore`、`cordis.patch.yml` 与插件工作流继续在此维护。npm/Cordis 插件从仓库根目录打包技能文件。
 
-```
-fasthtml-skill/                # 仓库根
-├── skills/
-│   └── fasthtml-skill/        # 技能根（gh skill 发现路径 skills/*/SKILL.md）
-│       ├── SKILL.md             # 技能主入口（工作流①→⑨ + 铁律内联）
-│       ├── CHANGELOG.md         # 版本变更记录
-│       ├── LICENSE              # MIT 许可证
-│       ├── README.md            # 本文件
-│       ├── references/          # 深度参考（按工作流①→⑨编号）
-│       │   ├── 02-architecture/ # ② 架构设计（18 章 + 模块设计）
-│       │   ├── 05-coding/       # ⑤ 编码（含按库分目录的官方参考）
-│       │   ├── 07-quality-gate/ # ⑦ 质量门禁（Check/Test/Debug 三层）
-│       │   ├── 08-packaging/    # ⑧ 打包（深度指南 + 跨平台 + 7 子专题）
-│       │   └── ...
-│       ├── examples/            # 23 个参考实现（FastOffice 套件，优先参考）
-│       │   ├── FastERP          # ERP（订单到收款/采购到付款/会计引擎）
-│       │   ├── FastAccounts     # 财务总账（复式记账）
-│       │   ├── FastBI           # BI 分析平台（RAG 问答）
-│       │   ├── FastLegal        # 法务 AI
-│       │   ├── FastSheets       # 电子表格
-│       │   └── ...              # 完整列表见 examples/README.md
-│       ├── templates/           # 项目脚手架模板
-│       ├── scripts/             # 构建、校验、门禁自动化脚本
-│       ├── docs/                # 交付清单、术语表、排障
-│       ├── package.json         # npm 包声明（dsh-fasthtml-desktop，Cordis Bundle）
-│       ├── index.js             # 嵌入式 skill 提供方
-│       └── cordis.patch.yml     # dsh bundle patch（注册插件）
-├── .github/workflows/ci.yml     # gh skill publish --dry-run + 目录结构校验
-├── .gitattributes               # 强制 .bat 以 CRLF 分发
-└── README.md                    # 仓库级说明（本文件为技能内说明）
+```text
+fasthtml-skill/
+├── SKILL.md                    # 技能主入口与源代码工作流
+├── references/                 # 环境、架构、编码、质量门禁与交付参考
+│   ├── 02-architecture/
+│   ├── 05-coding/
+│   ├── 07-quality-gate/
+│   └── ...
+├── templates/                  # 源代码项目脚手架与共享启动器
+│   ├── shared/launcher.py
+│   └── project-blueprints/web-desktop-source/
+├── scripts/                    # 源代码启动、同步与质量检查工具
+├── examples/                   # FastHTML 示例与启动策略
+├── docs/                       # 交付清单、术语表与排障
+├── package.json                # dsh-fasthtml-desktop Cordis Bundle
+├── index.js                    # 嵌入式 Agent Skill 提供方
+├── cordis.patch.yml            # dsh bundle 注册配置
+├── .npmignore                  # npm 发布内容规则
+└── manifest.json               # 示例来源与同步清单
 ```
 
 ---
@@ -185,7 +160,7 @@ fasthtml-skill/                # 仓库根
 3. **生成项目**：用 `templates/` 脚手架（`bootstrap_project.sh` / `ensure_uv_env`）初始化。
 4. **开发迭代**：FastHTML 路由 + HTMX 交互，参考 `examples/` 中与业务最接近的项目。
 5. **质量门禁**：路由联动检查 + 引用检查 + 无头 UI 验证 + `release_gate.py`。
-6. **打包**：`scripts/build_windows_exe` 产出 EXE，跨平台用 `build_cross_platform.py`。
+6. **源代码启动**：使用项目的 `启动.bat` + `launcher.py`；本技能不构建冻结产物。
 
 ---
 
@@ -195,7 +170,7 @@ fasthtml-skill/                # 仓库根
 
 - 改动技能核心逻辑时，同步更新 `SKILL.md`、`references/` 与 `CHANGELOG.md`
 - 新增参考实现请放入 `examples/`，并登记到 `examples/README.md`
-- 保持「权威文档 HARD-GATE + 质量门禁 + 跨平台构建」的铁律不被破坏
+- 保持「权威文档 HARD-GATE + 质量门禁 + 源代码启动器」的铁律不被破坏
 
 详见 [contributing.md](contributing.md)。
 

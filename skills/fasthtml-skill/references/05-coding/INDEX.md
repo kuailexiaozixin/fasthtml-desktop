@@ -11,7 +11,7 @@
 | `fh-pyinstrument/fh-pyinstrument-reference.md` | 可选：慢请求/性能瓶颈的 pyinstrument 诊断与安全边界 |
 | `execution-and-env.md` | 编码与执行规范：PowerShell 5.1 红线 / 源码编码铁律 / 命令执行与超时 / 修改后验证纪律 |
 | `ft-handlers-typing.md` | FastHTML 参数绑定规则 |
-| `integration-patterns.md` | fasthtml + pywebview + PyInstaller 协同模式 |
+| `integration-patterns.md` | FastHTML 源代码服务、pywebview 窗口与一键启动器协同模式 |
 | `security.md` | Web 应用安全：OAuth 登录 / session 签名语义 / 鉴权门禁与 xtra 行级隔离 / CSRF state / passkey / XSS 转义 / 密钥管理（带登录或公网时必读） |
 
 ## 必读（按需）
@@ -22,7 +22,7 @@
 | `ui-design.md` | 界面实现：布局模板、CSS 框架选型、交互位置标注、图标处理（②设计活动/⑤实现/⑥完善） |
 | `pywebview-shell.md` | pywebview 桌面壳：后端矩阵 / 窗口控制 / JS 桥接 / 对话框 / 菜单 / DOM / 拖拽 / 系统托盘 |
 | `fasthtml-fastapi.md` | FastAPI 集成（API 认证/JWT/Bearer Token 见其中「认证与授权」节；Web 登录态安全见 `security.md`） |
-| `answerui/answerui-reference.md` | AnswerUI 可选接入、兼容门槛、打包与 pyskills 实时阅读 |
+| `answerui/answerui-reference.md` | AnswerUI 可选接入、兼容门槛、源代码资产与 pyskills 实时阅读 |
 | `fastlite/fastlite-llms.txt` | 数据库操作时 |
 
 ## 测试驱动

@@ -1,14 +1,14 @@
 # 测试驱动开发（Test-Driven Development）
 
 > 适用范围：fasthtml-skill 技能自身的测试方法论。
-> 定位：填补「业务逻辑单元/集成测试」缺口——现有质检（语法门禁、ruff、路由卫生、ui\_audit、pywebview 原生视觉质检、冒烟）覆盖的是打包/运行时/UI 层，**本文件补齐工作流 ⑥ 编码步骤缺失的测试文化**。
+> 定位：填补「业务逻辑单元/集成测试」缺口——现有质检（语法门禁、ruff、路由卫生、ui\_audit、pywebview 原生视觉质检、源代码冒烟）覆盖的是源码检查、运行时与 UI 层，**本文件补齐工作流 ⑤ 编码步骤缺失的测试文化**。
 > 原则：本文件只写 fasthtml-skill 自己的测试主题，不复用、不交叉引用任何外部 TDD 技能原文。
 
 ---
 
 ## 0. 为什么需要 TDD
 
-fasthtml-skill 的交付物是**本地桌面 EXE**：FastHTML 在本地起一个 HTTP 服务，pywebview 套上原生窗口。它的质量风险有两类：
+fasthtml-skill 的交付物是**FastHTML 源代码桌面项目**：FastHTML 在本地起一个 HTTP 服务，pywebview 套上原生窗口。它的质量风险有两类：
 
 1. **逻辑错**（算错、解析错、归档错、边界错）—— 现有质检**完全看不见**，只能靠人肉点。
 2. **界面坏**（重叠、裸英文、对比度、需真实渲染才能发现的视觉问题）—— 已有 `ui_window_verify.py` / `ui_audit.py` 覆盖。
@@ -28,11 +28,11 @@ TDD 解决第 1 类：在写实现前先写会失败的测试，把「逻辑对�
 | **功能测试 Functional** | ✅ 需要，并入集成层 | 「单接口给定输入的行为」= 集成测试的一个子集，不单列；用 TestClient 直接断言某路由的返回 | 并入集成测试 |
 | **业务流程测试 Business-process** | ✅ 需要 | 集成层内**串联多路由的旅程测试**（搜索 → 选择 → 下载 → 校验文件）；关键 UI 路径再用 pywebview 原生视觉质检守护 | 集成测试 + 原生窗口 |
 | **数据驱动测试 Data-driven** | ✅ 强烈建议（原两 TDD 技能都漏了） | `pytest.mark.parametrize` 对样本数据集参数化：各交易所前缀、各财报格式、空值、超长字段、异常码 | **新增**（pytest） |
-| **端到端测试 E2E** | ✅ 需要（双层落地，见 `02-e2e.md`） | fasthtml-skill **不建浏览器点击式 E2E**（桌面窗口 + 沙箱无显示 + 极 flaky）；改用双层真 E2E：① **业务路径 E2E**——对真实 EXE 发 HTTP 走完整业务流（搜索→选择→下载→校验文件产物，跨进程、含 onefile/runtime 全链路）；② **视觉 E2E**——pywebview 原生窗口做 DOM 断言式机器视觉（图标/重叠/对比度/空白页/视觉回归），无显示器时回退 html2canvas 无头截图。两层都打真实产物、都无头友好（视觉层仅需能创建窗口） | **已有**（业务路径 + 原生视觉，见 `02-e2e.md`） |
-| **冒烟测试 Smoke** | ✅ 必需（打包门禁） | EXE 启动健全性：应用能否启动、关键 HTTP 端点是否 200、窗口句柄是否创建（见 `../../packaging/05-smoke-test.md` 的 `scripts/smoke_test.py`）。**非 TDD 制品**，属打包/分发层门禁，只回答「能不能跑起来」、不验证业务正确性 | **已有**（smoke_test.py） |
+| **端到端测试 E2E** | ✅ 需要（双层落地，见 `02-e2e.md`） | fasthtml-skill **不建浏览器点击式 E2E**（桌面窗口 + 沙箱无显示 + 极 flaky）；采用双层验证：① **业务路径 E2E**——对源代码启动的本地 HTTP 服务走完整业务流（搜索→选择→下载→校验文件产物）；② **视觉 E2E**——pywebview 原生窗口做 DOM 断言式机器视觉（图标/重叠/对比度/空白页/视觉回归），无显示器时回退 html2canvas 无头截图。两层都针对项目源码运行时验证 | **已有**（业务路径 + 原生视觉，见 `02-e2e.md`） |
+| **冒烟测试 Smoke** | ✅ 必需（源代码运行门禁） | 从 `启动.bat` 启动应用，确认本地 HTTP 端点返回 200、关键业务健康端点可达且窗口能创建（见 `03-smoke-and-delivery.md`）。**非 TDD 制品**，只回答「能不能跑起来」、不验证业务正确性 | **已有**（`03-smoke-and-delivery.md`） |
 | **UI 自动化测试 UI-automation** | ✅ 必需且已实现 | `ui_window_verify.py`（pywebview 原生窗口：图标真实图形/重叠/溢出/对比度/空白页）+ `ui_audit.py`（HTML 结构）。`pytest` **绝不写脆弱的 DOM/渲染单测**——那是 `ui_window_verify.py` 的职责 | **已有**（原生窗口/HTML） |
 | **回归测试 Regression** | ✅ 必需，作为「门禁纪律」 | 不是独立测试类型，而是**每次改动后跑全量 `pytest` + 全量 HTML/视觉审计，非零即阻断**。把「防回归」从隐含好处变成显式门禁 | 纪律 + 既有测试 |
-| **用户/验收测试 User-acceptance** | ✅ 必需，但**不属 agent 测试套件** | 人类伙伴在浏览器/EXE 手测；agent 提供 pywebview 截图 + 冒烟报告作为证据，**不把人工验收伪装成自动化** | 人类职责 + agent 证据 |
+| **用户/验收测试 User-acceptance** | ✅ 必需，但**不属 agent 测试套件** | 人类伙伴通过 `启动.bat` 与浏览器/pywebview 窗口手测；agent 提供窗口检查 + 源代码冒烟报告作为证据，**不把人工验收伪装成自动化** | 人类职责 + agent 证据 |
 
 > **结论**：单元、集成（含功能/业务流程）、数据驱动、回归由本文件新增（pytest）；E2E（业务路径 + 原生视觉）、UI 自动化、冒烟已由现有机制承担（引用而非重复）；用户验收归人类。各层职责清晰、无重叠（见 §7）。
 
@@ -40,7 +40,7 @@ TDD 解决第 1 类：在写实现前先写会失败的测试，把「逻辑对�
 > 二者在「覆盖深度 / 反馈速度 / 依赖」上完全不同，不可混为一谈：
 > - **冒烟测试（Smoke）**：最浅的**启动健全性**检查——应用能否启动、关键 HTTP 端点是否返回 200、窗口句柄是否创建成功。只回答「能不能跑起来」，**不验证业务正确性**，秒级、零界面依赖。
 > - **端到端测试（E2E）**：最深的**用户旅程**验证——走完整业务流程（如「搜索 → 选择 → 下载 → 校验文件」），断言最终业务结果。本技能不靠 UI 点击驱动，而是用**业务路径 E2E + 视觉 E2E** 两层落地，回答「用户能不能真正用起来」。
-> - **fasthtml-skill 的 E2E 落地**：E2E 由两层真验证承担——**业务路径 E2E**（对真实 EXE 发 HTTP 走完整业务流、断言落盘产物）覆盖「流程走得通」，**视觉 E2E**（pywebview 原生窗口 DOM 断言 + 可选 html2canvas 无头截图）覆盖「界面真的、没坏」。冒烟只管启动健全性，不替代 E2E；浏览器点击式 E2E 因桌面窗口特性与 flaky 风险**有意不建**（详见 `02-e2e.md`）。
+> - **fasthtml-skill 的 E2E 落地**：E2E 由两层验证承担——**业务路径 E2E**（对源代码启动的本地 HTTP 服务走完整业务流、断言落盘产物）覆盖「流程走得通」，**视觉 E2E**（pywebview 原生窗口 DOM 断言 + 可选 html2canvas 无头截图）覆盖「界面真的、没坏」。冒烟只管启动健全性，不替代 E2E；浏览器点击式 E2E 因桌面窗口特性与 flaky 风险**有意不建**（详见 `02-e2e.md`）。
 
 ---
 
@@ -85,7 +85,7 @@ def test_wrong_market_detected():
 ## 3. fasthtml 测试金字塔（映射到现有分层）
 
 ```
-E2E / 视觉  (~5%)   → 业务路径 E2E（真实 EXE + HTTP 业务流）+ 视觉 E2E（ui_window_verify.py，pywebview 原生窗口，驱动真实窗口）
+E2E / 视觉  (~5%)   → 业务路径 E2E（源代码启动服务 + HTTP 业务流）+ 视觉 E2E（ui_window_verify.py，pywebview 原生窗口，驱动真实窗口）
      ▲
 集成 (~15%)        → 新增：ASGI TestClient 跑路由/业务流（HTTP 级，无需端口/浏览器）
      ▲
@@ -95,7 +95,7 @@ E2E / 视觉  (~5%)   → 业务路径 E2E（真实 EXE + HTTP 业务流）+ 视
 **测试尺寸（资源模型）**
 - **Small（单元）**：单进程、无 I/O、无网络。纯函数。`pytest`，毫秒级。占绝大多数。
 - **Medium（集成）**：跨边界（HTTP API、Excel 读写、路由链）。用 TestClient / 临时目录。
-- **Large（E2E）**：两层落地——① 业务路径 E2E（真实 EXE + HTTP 业务流，断言落盘产物）；② 视觉 E2E（pywebview 原生窗口，DOM 断言 + 可选 html2canvas 无头截图）。**不建浏览器点击式 E2E**（flaky + 桌面窗口特性）；冒烟只管启动健全性，详见 `02-e2e.md`。
+- **Large（E2E）**：两层落地——① 业务路径 E2E（源代码启动服务 + HTTP 业务流，断言落盘产物）；② 视觉 E2E（pywebview 原生窗口，DOM 断言 + 可选 html2canvas 无头截图）。**不建浏览器点击式 E2E**（flaky + 桌面窗口特性）；冒烟只管启动健全性，详见 `02-e2e.md`。
 
 ### 决策树
 ```
@@ -192,10 +192,10 @@ def test_validate_parametrized(code, market, expect_valid):
 业务逻辑正确性  → pytest（单元 + 集成 + 数据驱动）        【本文件新增】
 HTML 结构完整    → scripts/ui_headless_verify.py          【已有，`03-smoke-and-delivery.md`】
 视觉 / 运行时    → scripts/ui_window_verify.py（pywebview 原生）【已有，`03-smoke-and-delivery.md`】
-打包后可分发性   → scripts/smoke_test.py（EXE 冒烟）       【已有，packaging/05】
+源代码启动健全性 → `启动.bat` + 服务/健康端点检查             【已有，`03-smoke-and-delivery.md`】
 ```
 
-职责清晰、无重叠：**pytest 管「逻辑对不对」，原生窗口/HTML 管「界面坏不坏」，冒烟管「EXE 跑不跑得起来」**。`pytest` 绝不写脆弱的 DOM/渲染单测（那属于 `ui_window_verify.py` 层）。
+职责清晰、无重叠：**pytest 管「逻辑对不对」，原生窗口/HTML 管「界面坏不坏」，冒烟管「源代码应用能否启动」**。`pytest` 绝不写脆弱的 DOM/渲染单测（那属于 `ui_window_verify.py` 层）。
 
 ---
 
@@ -211,7 +211,7 @@ HTML 结构完整    → scripts/ui_headless_verify.py          【已有，`03-
 1. `uv run pytest` —— 单元 + 集成 + 数据驱动全绿；
 2. `python scripts/ui_audit.py http://127.0.0.1:PORT` —— HTML 结构验证（headless，禁止跳过）；
 3. 有窗口时 `python scripts/ui_window_verify.py ...` —— pywebview 原生窗口视觉质检；
-4. 打包前再跑一遍 pytest（非零退出禁止发布）。
+4. 交付/发布前再跑一遍 pytest（非零退出禁止发布）。
 
 任一步非零退出 = 阻断发布。
 
@@ -223,7 +223,7 @@ HTML 结构完整    → scripts/ui_headless_verify.py          【已有，`03-
 ## 10. 示例种子测试与依赖（模板示范）
 
 - `01-announcement-downloader/tests/`：补 `test_stock_validator.py`（各市场前缀 + 选错市场检测 + 空/非数字）、`test_organizer.py`（路径构建、公告 ID 提取、dry_run 清理）、`test_integration_api.py`（TestClient 测 `/api/v1/health`）。
-- **`dev_check.py` 一键门禁（09~15 已落地，推荐直接抄）**：用 Starlette `TestClient` 在**进程内**跑「未登录拦截 → 错误口令拒绝 → 正确口令跳转 → 注册 → 业务路由遍历 → 演示数据播种计数」，全绿才允许交付/打包。三条硬要求：① **`follow_redirects=False`**——否则 303 被自动跟随成 200，未登录拦截会假绿；② 用**独立库文件**（如 `data/devcheck.sqlite`）跑，不污染用户数据；③ 复用桌面壳的 `build_app()` 而非另起一套装配，保证「测的就是跑的」。
+- **`dev_check.py` 一键门禁（09~15 已落地，推荐直接抄）**：用 Starlette `TestClient` 在**进程内**跑「未登录拦截 → 错误口令拒绝 → 正确口令跳转 → 注册 → 业务路由遍历 → 演示数据播种计数」，全绿才允许交付。三条硬要求：① **`follow_redirects=False`**——否则 303 被自动跟随成 200，未登录拦截会假绿；② 用**独立库文件**（如 `data/devcheck.sqlite`）跑，不污染用户数据；③ 复用桌面壳的 `build_app()` 而非另起一套装配，保证「测的就是跑的」。
 - `pyproject.toml`：加 dev 依赖组 `pytest` / `respx` / `starlette`（用 `uv sync` 安装；`uv run pytest` 运行）。
 - pytest 配置：`pythonpath = ["."]`（示例用 `src/` 命名空间包）、`testpaths = ["tests"]`。
 - 示例 README 的「演示产出物」补一行：`tests/` 单元测试 + `dev_check.py` 门禁，遵循 `references/07-quality-gate/Test/01-test-driven-development.md`。

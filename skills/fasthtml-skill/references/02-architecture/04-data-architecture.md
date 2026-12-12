@@ -55,15 +55,16 @@ class Task:
     done: bool
 ```
 
-### 路径适配（打包安全）
+### 路径适配（源码运行）
+
+源码运行时以项目根目录为基准定位数据文件，不要引入冻结运行时路径判断：
 
 ```python
-if getattr(sys, 'frozen', False):
-    BASE_DIR = Path(sys.executable).parent
-else:
-    BASE_DIR = Path(__file__).parent.parent
+BASE_DIR = Path(__file__).parent.parent
 
 DB_PATH = BASE_DIR / "data" / "app.db"
 ```
+
+本技能的模板保持源码路径，不引入冻结运行时路径判断。
 
 ---

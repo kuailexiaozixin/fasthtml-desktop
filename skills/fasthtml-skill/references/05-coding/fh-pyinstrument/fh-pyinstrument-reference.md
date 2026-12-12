@@ -59,10 +59,10 @@ def slow():
 
 ## 安全与收尾
 
-- **禁止**在生产、公开网络或交付给最终用户的打包产物中默认启用；
+- **禁止**在生产、公开网络或交付给最终用户的项目中默认启用；
 - `profiles/` 不能提交到仓库，加入 `.gitignore`；
 - 排障完成后移除 middleware/装饰器，重新跑全量测试与冒烟；
-- PyInstaller 产物不包含排障依赖；不要把 `fh-pyinstrument` 写进运行时 `pyproject.toml`/requirements。
+- 将 `fh-pyinstrument` 保持为开发期诊断依赖，不要将它写进面向用户的运行时 `pyproject.toml`/requirements。本技能不构建冻结产物，运行时排障依赖只按源码运行需要管理。
 
 ## 同步与工作流
 

@@ -32,7 +32,6 @@ my-desktop-app/
 │   │   └── errors.py         ← 技术横切：错误
 │   ├── db.py                 ← 数据层：单一数据访问面（Repository 模式）
 │   ├── migrations/           ← SQL 版本化迁移（可选）
-│   └── pyinstaller_hooks/    ← PyInstaller 元数据钩子
 ├── data/                     ← 运行时数据（SQLite 数据库等）
 │   └── .gitkeep
 ├── tests/                    ← 测试（对着业务域接口写：test_accounting / test_api / ...）
@@ -55,7 +54,7 @@ my-desktop-app/
 | 项目复杂度 | 业务系统一律分层；单页脚本不适用本结构 |
 | 模块拆分 | ✅ 按业务域拆包，高内聚低耦合 |
 | 导入路径 | `from web import views` / `from services.sales import create_order` |
-| PyInstaller 配置 | `--collect-submodules fasthtml` + 按需收集业务包 |
+| 源代码启动 | `启动.bat` → `launcher.py` → `src/main.py` |
 | 参照实现 | `examples/FastERP/`（内层 `FastERP/FastERP/`：web/ + fasterp/ + db.py + web_app.py） |
 
 ### 核心层分工
@@ -72,7 +71,7 @@ flowchart LR
 #### main.py（入口层）
 
 负责：
-- 检测 `sys.frozen` 确定 BASE_DIR
+- 源代码模式下确定 `src/` 资源目录与项目根目录
 - 启动 uvicorn（`reload=False`）
 - 延迟 1.5 秒打开 pywebview 窗口
 - 提供优雅退出逻辑
@@ -150,14 +149,15 @@ Div(H1("标题"), P("正文"), cls="container")
 Div(cls="container", H1("标题"))
 ```
 
-### 路径适配（打包安全）
+### 源代码路径
+
+`src/main.py` 与 `src/app.py` 保持在源项目中运行。资源从 `src/` 读取，可写数据放在项目根目录的数据目录：
 
 ```python
-if getattr(sys, 'frozen', False):
-    BASE_DIR = Path(sys.executable).parent   # 打包后：exe 所在目录
-else:
-    BASE_DIR = Path(__file__).parent.parent   # 开发环境：项目根目录
+from pathlib import Path
 
+SRC_DIR = Path(__file__).resolve().parent
+BASE_DIR = SRC_DIR.parent
 DB_PATH = BASE_DIR / "data" / "app.db"
 CONFIG_PATH = BASE_DIR / "config.json"
 ```
@@ -214,22 +214,15 @@ def process_file(filepath: Path, output_dir: Path) -> dict[str, int]:
 - **数据访问收敛**：统一走 Repository 模式（见 `references/02-architecture/04-data-architecture.md`），业务层不直接写 SQL，便于替换存储与测试。
 - 模块拆分与接口契约流程见 `references/02-architecture/module-design.md`；完整架构设计见 `references/02-architecture/INDEX.md`。
 
-## 约束总结
+## 源代码运行约定
 
-| 约束 | 原因 | 例外情况 |
-|------|------|---------|
-| CSS/JS 本地打包 | 打包后 static_path 映射不可靠 | 开发阶段可用 FastHTML 默认样式头；打包前必须替换为本地版本 |
-| 不用 `serve()` 用 `uvicorn.run(reload=False)` | 冻结后 reload=True 找不到模块 | 开发阶段可用 `reload=True` 加速调试 |
-| 路径必须 `sys.frozen` 检测 | 打包后 `__file__` 指向临时目录 | 无例外 |
-| 一律 `console=True` | 用户看到启动日志和地址 | 发布版可 `console=False` 隐藏 |
-| 日志写入 `BASE_DIR / logs` | 打包后 APPDATA 可写 | 可自定义目录，需确保目录存在 |
-| 外部静态文件通过 `--add-data` 打包 | 打包后路径结构变化 | 字体/图片等二进制文件必须用此方式 |
-| 不硬编码端口 | 端口可被占用 | 固定端口需异常处理 |
+| 约束 | 原因 |
+|---|---|
+| 静态资源路径来自项目 `src/` | 源代码启动器直接运行项目文件 |
+| `src/main.py` 使用 `uvicorn.run(..., reload=False)` | 桌面入口保持单一服务实例 |
+| 热重载只放在 `src/dev_main.py` | 浏览器开发入口与桌面入口职责清晰 |
+| `启动.bat` 调用 `launcher.py`，配置 `use_venv=true` | 依赖进入项目 `.venv`，不污染全局环境 |
+| 数据、日志写入项目数据目录 | 与源码及静态资源分开，便于定位和备份 |
+| 使用 `127.0.0.1` 并处理端口占用 | 本地窗口访问地址与服务绑定保持一致 |
 
-**验证方法**：
-| 约束 | 验证命令 |
-|------|---------|
-| CSS/JS 本地打包 | 检查 `static/` 目录和 `--add-data` 配置 |
-| console=True | `grep 'console' *.spec` 确认值 |
-| 路径适配 | `grep -r '__file__' src/` 确认都有 `getattr(sys,'frozen')` 保护 |
-| 端口固定 | `grep -r 'PORT\|5001' src/` 确认正确 |
+验证时检查 `launcher.json`、`requirements.txt`、`src/main.py` 与 `src/dev_main.py`；不要在 FastHTML 源代码模板中加入冻结路径判断或构建钩子。

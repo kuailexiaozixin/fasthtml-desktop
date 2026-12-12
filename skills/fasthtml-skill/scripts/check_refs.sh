@@ -7,7 +7,7 @@
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 SKILL_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 SHARED="$SKILL_DIR/templates/shared/main.py"
-TMPL="$SKILL_DIR/templates/project-blueprints/web-desktop-exe/src/main.py.tmpl"
+TMPL="$SKILL_DIR/templates/project-blueprints/web-desktop-source/src/main.py.tmpl"
 EXAMPLES_DIR="$SKILL_DIR/examples"
 
 # 用临时文件记录错误数（管道 subshell 无法回写变量）

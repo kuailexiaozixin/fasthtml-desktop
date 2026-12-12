@@ -45,56 +45,17 @@ FastTags 的简称。用 Python 函数生成 HTML 标签的方式，如 `H1("标
 
 ## P
 
-### 打包（Package）
-将 Python 源代码、依赖库和资源文件打包成独立的可执行文件。用户拿到后可以直接运行，无需安装 Python。
+### EXE
+Windows 可执行文件。本技能默认交付源代码项目，不生成 EXE；本技能不生成冻结产物。
 
-### 打包术语
+### 源代码启动器
+本技能使用 `启动.bat` 调用 `launcher.py`，按项目配置创建或复用 `.venv`、安装已声明的运行依赖并启动源代码应用。
 
-#### --add-data
-PyInstaller 参数，指定需要包含但不会被自动扫描到的数据文件/目录。
-格式为 `来源路径;目标路径`（Windows）或 `来源路径:目标路径`（Linux/macOS）。
-
-```bash
---add-data "src;src"         # 包含 src/ 目录
---add-data "assets;assets"   # 包含 assets/ 目录
-```
-
-#### --hidden-import
-PyInstaller 参数，显式声明 PyInstaller 静态分析漏扫的模块。
-适用于动态导入（`importlib.import_module()`）或通过 `__getattr__` 延迟加载的模块。
-
-```bash
---hidden-import clr
---hidden-import webview.platforms.edgechromium
-```
-
-#### --onefile
-PyInstaller 打包模式。所有内容（代码、依赖、资源）打包为单个 `.exe` 文件。
-启动时自解压到临时目录。
-
-#### --onedir
-PyInstaller 打包模式（默认）。生成一个目录（`dist/MyApp/`），内含 EXE 和依赖文件。
-启动速度比 --onefile 快，便于调试。
-
-#### _internal 目录
-`--onedir` 模式下，依赖库和资源文件存放的子目录（`dist/MyApp/_internal/`）。
-打包后 EXE 从该目录加载模块。
-
-#### .spec 文件
-PyInstaller 的构建配置文件（`MyApp.spec`），记录打包参数、hook 路径、数据文件等。
-可通过 `python -m PyInstaller MyApp.spec` 复用。
-
-#### UPX
-可执行文件压缩工具。PyInstaller 可选集成，但**本技能禁用 UPX**（杀毒误报率高、压缩收益有限）。
-
-#### 冒烟测试（Smoke Test）
-打包后最基本的验证：确认 EXE 能启动、HTTP 服务可达、窗口句柄存在。
+### 冒烟检查（Smoke Check）
+源代码启动后的基础检查：确认本地 HTTP 服务、关键业务健康端点和 pywebview 窗口可用。
 
 ### pywebview
 Python 库。把 Web 页面包装成原生桌面窗口（类似浏览器但没有地址栏）。
-
-### PyInstaller
-Python 打包工具。把 Python 程序变成独立的 EXE 文件，对方不需要装 Python。
 
 ### pip
 Python 的包安装工具，用于安装第三方库。
@@ -108,7 +69,7 @@ Python 的包安装工具，用于安装第三方库。
 Server-Sent Events，服务器主动向前端推送数据的技术（如进度更新、实时消息）。
 
 ### static_path
-FastHTML 中配置静态文件（CSS/JS/图片）目录的参数。桌面打包场景中不推荐使用。
+FastHTML 中配置静态文件（CSS/JS/图片）目录的参数。源代码项目应按项目结构明确配置静态资源目录。
 
 ## U
 

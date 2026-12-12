@@ -637,8 +637,8 @@ def main() -> int:
     tee = Tee(LOG_PATH)
     tee.write(f"=== {APP_NAME} 启动器 ===")
     tee.write(f"{TAG} Python {sys.version.split()[0]}  ->  {sys.executable}")
-    if sys.version_info < (3, 10):
-        tee.write(f"{TAG} 错误：需要 Python 3.10+。")
+    if sys.version_info < (3, 11):
+        tee.write(f"{TAG} 错误：需要 Python 3.11+。")
         return 1
 
     if USE_VENV:
