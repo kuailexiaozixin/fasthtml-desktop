@@ -190,6 +190,7 @@ metadata:
   * **核心原则**：测试先行 / 小步快跑 / 测试即文档 / 回归保障。
   * **落地**：新业务模块必须 test-first（Red-Green-Refactor），**禁止「先实现后补测」**；修 bug 走 **Prove-It**（先写复现测试 → 实现修复 → 测试通过 → 跑全量防回归）；pytest 管「逻辑对不对」，绝不写脆弱的 DOM/渲染单测（那是 `ui_window_verify.py` 的职责）；每次改动后跑全量 `uv run pytest` + HTML 审计，**非零即阻断**。详见 `references/07-quality-gate/Test/01-test-driven-development.md` 与 `references/07-quality-gate/Debug/01-debug-discipline.md`。
 * **复用**：写业务代码前先查 `examples/`（认证 `web/account_auth.py`、HTMX 局部刷新、FastAPI 挂载、PyInstaller hidden-import 套路），能 copy-adapt 就不重写。
+* **Web 安全（带登录/公网时必读）**：应用涉及登录、多用户或公网部署时，先读 `references/05-coding/security.md` 并按其工作流落实——OAuth `state` 防 CSRF / session 签名语义（签名不加密）/ `Beforeware` 鉴权 + `xtra()` 行级隔离防越权 / FT 自动转义与 `NotStr` 慎用 / 密钥环境变量外置；本地单用户工具至少遵守其 §6 输入转义与 §7 密钥管理。
 * **产出物**：`src/app.py`（组装入口：fast_app + 模块注册 + 路由转发）+ `web/` 视图模块 + 业务域包 + `db.py` 数据层 + `tests/` 对应测试。
 * **验收标准**：语法检查 + 导入测试 + 对应单元/集成测试存在且通过（Red-Green-Refactor，禁止先实现后补测）。
 
