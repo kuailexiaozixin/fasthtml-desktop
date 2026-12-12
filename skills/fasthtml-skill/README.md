@@ -128,7 +128,7 @@ dsh plugin --profile web remove dsh-fasthtml-desktop
 
 ## 目录结构
 
-仓库根目录是 FastHTML 技能唯一的源码位置；`package.json`、`.npmignore`、`cordis.patch.yml` 与插件工作流继续在此维护。npm/Cordis 插件从仓库根目录打包技能文件。
+仓库根目录是 FastHTML 技能唯一的源码位置；`package.json`、`.npmignore`、`cordis.patch.yml` 与插件工作流继续在此维护。npm/Cordis 插件从仓库根目录打包技能文件。本地不保留 `skills/` 发布副本；发布到 GitHub 时用独立 git worktree 把本地根目录映射成远端的 `skills/fasthtml-skill/` 虚拟文件树，完整程序见 [`docs/publishing.md`](docs/publishing.md)。
 
 ```text
 fasthtml-skill/

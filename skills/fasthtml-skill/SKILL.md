@@ -5,7 +5,7 @@ description: >
   pywebview 桌面壳、源代码运行与一键启动器（本地 HTTP 服务）。
   当用户提到"fasthtml""pywebview""Web 桌面""HTMX 界面""本地 HTTP 服务"
   或"源码一键启动"时使用本技能。本技能不构建 EXE 或冻结产物。
-version: "1.14.2"
+version: "1.17.22"
 author: agent
 agent_created: true
 platform: multi
@@ -131,7 +131,7 @@ metadata:
 * **必读**：`references/03-environment.md`（环境初始化 / 依赖管理 / pywebview 版本验证 / 命令代执行规则）。
 * **执行**：先跑 `scripts/ensure_uv_env.sh`（或 `.ps1`），任何新建项目第一步，禁止跳过。
 * **铁律**：
-  * **环境先行**：任何新建项目前，**必须率先运行** `./scripts/ensure_uv_env.sh`（优先）或 `./scripts/ensure_uv_env.ps1`，**禁止跳过**。> `.sh` 版本是对 `.ps1` 的包装（通过 `dash -c powershell.exe` 间接调用），AI 默认执行 `.sh` 版本。无 `dash` 环境时可用 tclsh 替代
+  * **环境先行**：任何新建项目前，**必须率先运行** `./scripts/ensure_uv_env.sh`（优先）或 `./scripts/ensure_uv_env.ps1`，**禁止跳过**。> `.sh` 版本只是调用同目录 `.ps1` 的薄包装（自动查找 `powershell.exe`/`pwsh` 并转发参数），AI 默认执行 `.sh` 版本；找不到 PowerShell 时直接在 PowerShell 中运行 `.ps1`，不要在本机另找 `dash`/`tclsh` 绕行。
   * **项目运行必须使用 venv**：`启动.bat` 调用 `launcher.py`，按 `launcher.json` 的 `use_venv=true` 在项目内创建并使用 `.venv`，依赖安装到该环境，不污染用户全局 Python。
   * **依赖管理**：运行时依赖用 `uv add <包名>` 写入 `pyproject.toml`；Windows pywebview 的 **pythonnet 属于运行时依赖**（EdgeChromium/WinForms 需要 `clr`），须保留在运行时清单。应用构建工具不属于本技能的运行时依赖，也不进入项目运行时清单。
   * **中国网络环境**：涉及 uv、Python 与包安装时，默认先设置镜像（`uv config set index-url https://mirrors.aliyun.com/pypi/simple/`）再执行。

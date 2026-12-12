@@ -1,8 +1,8 @@
-# 定位：examples 的一键启动脚本现由 scripts/sync_upstream.py 的 gen_bats() 统一生成/补齐（简化模板，随 --ensure 自动跑）；
-# 本脚本是「完整引擎」（launcher.py + launcher.json 三件套）的分发器，面向开发项目。examples 23 项目若日后
-# 升级到完整引擎，再按 23 项目重写下方 CONFIGS 清单（当前清单仍为旧 01-20，未对接，勿直接对 examples 运行）。
 # -*- coding: utf-8 -*-
-"""gen_launchers.py — 以 templates/shared/launcher.py 为唯一真源，分发自包含启动器到 examples。
+# 定位：examples 的一键启动脚本现由 scripts/sync_upstream.py 的 gen_bats() 统一生成/补齐（简化模板，随 --ensure 自动跑）；
+# 本脚本是「完整引擎」（launcher.py + launcher.json 三件套）的分发器，面向开发项目。examples 若日后
+# 升级到完整引擎，再按当前 examples 重写下方 CONFIGS 清单（当前清单仍为旧 01-20，未对接，勿直接对 examples 运行）。
+"""gen_launchers.py — 以 templates/shared/launcher.py 为唯一真源，分发自包含启动器到开发项目。
 
 与旧 sync_launchers.py 的本质区别：
   * 旧方案把配置用**脆弱的正则**渲染进 `run.py` 的「配置区」——一旦配置区格式稍有变动，
@@ -12,7 +12,7 @@
     ② 写出 launcher.json（纯 JSON，可被任何工具读取/校验，不再 parse 代码）；
     ③ 写出 启动.bat（GBK+CRLF，≤8 行）。改逻辑只改引擎；改某示例只改它的 json。
 
-产出（每个示例目录）：
+产出（每个目标项目目录）：
   * `launcher.py`   —— 引擎副本（逐字一致，由本脚本从真源复制）
   * `launcher.json` —— 本项目配置（app_name / entry / use_venv / isolated_venv /
                         bundled_venv / auto_install / side_processes / install_note / startup_note）
