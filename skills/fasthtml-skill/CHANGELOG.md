@@ -3,7 +3,7 @@
 ## 未发布 (2026-12-11)
 
 ### 变更
-- **本地布局与交付范围收敛**：仓库根目录成为唯一源码位置，删除本地 `skills/` 发布副本；本技能只交付 FastHTML 开发与源代码一键启动，不再包含可执行文件构建指引。发布程序（worktree 虚拟文件树 + push + `gh skill publish` + 远端回查）沉淀到 `docs/publishing.md`；对齐版本号（`package.json` 2.0.16、技能版本 1.17.22）。
+- **本地布局与交付范围收敛**：仓库根目录成为唯一源码位置，删除本地 `skills/` 发布副本；本技能只交付 FastHTML 开发与源代码一键启动，不再包含可执行文件构建指引。对齐版本号（`package.json` 2.0.16、技能版本 1.17.22）。
 - **移除 FastFactoring 示例源**：上游仓库 `predictivelabsai/FastFactoring` 返回 HTTP 404（已下线/转私有），从 `manifest.json` 的同步源中彻底移除并删除本地快照；`examples/README.md`、`SKILL.md` 中相关引用与「25 个/25 源」口径同步更正为 24。其余 24 个源与 3 个 web 文档源不变。
 - **台账指纹基线对齐**：保留源的 `snapshot_sha256` 更新为本地实测（抽样验证本地内容与各源 pinned tree 实质一致）；`venv.python` 由失效的 3.13.14 路径更正为本机 3.13.18；修正后 `python scripts/sync_upstream.py --check` 全部「已是最新」、退出码 0。
 - **打包文档补强**：`deep-dive.md` 增补 Nuitka 极限编译优化、32/64 位权衡与 Inno Setup 商业级安装包封装，`02-build-commands.md` 增补 DLL 体积足迹分析（均标注为可选商业级增强，不改 `--onefile` 铁律）。

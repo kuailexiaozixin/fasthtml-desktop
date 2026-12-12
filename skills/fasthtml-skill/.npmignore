@@ -95,3 +95,6 @@ Thumbs.db
 **/.gitignore
 **/.gitattributes
 **/.npmignore
+
+# 维护者本机发布程序，不进 npm 包
+docs/.publish-maintainer.local.md

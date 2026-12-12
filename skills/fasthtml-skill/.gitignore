@@ -62,3 +62,9 @@ examples/FastWiki/
 # 共享 venv（被 .gitignore 的 .venv/ 规则已覆盖，显式再写一次）
 examples/.venv/
 .backup_*/
+
+
+# 维护者本机发布程序（禁止随技能分发到远端仓库与 npm 包）
+docs/.publish-maintainer.local.md
+skills/publish-maintainer.local.md
+.local-publish/
