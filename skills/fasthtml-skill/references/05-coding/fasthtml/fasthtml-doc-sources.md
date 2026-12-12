@@ -47,4 +47,14 @@ python scripts/sync_upstream.py --check    # 检查索引是否变化
 python scripts/sync_upstream.py --ensure   # 更新本地索引
 ```
 
-本地 `fasthtml-llms.txt` 是派生索引：manifest 记录上游源与固定 SHA，并按技能策略过滤不采用的行；相对链接以文件头 `Base URL` 为基准解析。
+本地 `fasthtml-llms.txt` 是派生索引：manifest 记录上游源与固定 SHA，**与官方原文逐字一致、不在本地过滤行**；相对链接以文件头 `Base URL` 为基准解析。
+
+## 防过时维护纪律（避免硬编码）
+
+本技能的文档分两类，用不同策略防止内容随时间失效：
+
+1. **官方派生文件自动同步**：凡抄自官方的资料（`fasthtml-llms.txt`、`fh-pyinstrument-*`、`answerui-*`、`fastlite-llms.txt`），一律登记到 `manifest.json → web_files`，由 `sync_upstream.py --check/--ensure` 按 pinned SHA 自动追新；**不在本地改写、不过滤行**，要改上游变化只更新 manifest 条目。新增此类文件时必须同时登记 web_files，否则会像旧 `fastlite-llms.txt` 一样烂成死链无人察觉。
+2. **手写文档用引用式表述替代硬编码现状**：版本号、包名、路径等**会随环境变化的值**，不写成"当前/基线是 X"的裸陈述，而改为"以 `manifest.json` 为准""以官方 `llms.txt` / `doc(fasthtml.skill)` 为准"，或标注**实测时点**（如"2026-12-12 实测 0.15.2"）表明这是记录而非永恒事实。
+3. **最低兼容版本与历史实测保留**：依赖下限（如 `python-fasthtml>=0.12`）、"实证环境"、版本变更史实（如 Pico 来源 0.14.12→0.14.31）是设计决策或历史记录，**不是过时信息，不随升级改写**；改写它们反而会篡改事实。
+
+**定期体检**：改动依赖或大版本后，跑一遍外链可达性与上述"现状陈述"核对，确认无死链、无过时的裸版本陈述。

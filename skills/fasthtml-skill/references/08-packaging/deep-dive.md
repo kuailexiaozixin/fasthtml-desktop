@@ -388,7 +388,13 @@ if __name__ == '__main__':
 
 PyInstaller 只收集本地 Python 模块、静态文件和二进制；HTML 里的 `https://cdn...` 不会被打进 EXE，但 WebView2 会在运行时正常加载。**联网环境下 CDN 可以直接使用，不是必须 vendoring；本技能默认优先使用 CDN。**
 
-FastHTML 的默认 headers 本身就通过 CDN 加载 HTMX、fasthtml.js、surreal、css-scope-inline 和默认样式，这属于正常用法。**但本技能不使用 Pico CSS**：FastHTML 默认注入的 Pico 样式一律以 `pico=False` 关闭（如下方离线示例），外观由自研 `layout.py` 设计系统 + 内联 CSS 决定；HTMX / surreal / css-scope-inline 仍走默认加载。只有项目明确要求离线运行时，才需要关闭默认 headers 并把资源改为本地文件：
+FastHTML 的默认 headers 本身就通过 CDN 加载 HTMX、fasthtml.js、surreal、css-scope-inline 和默认样式，这属于正常用法。**但本技能不使用 Pico CSS**：FastHTML 默认注入的 Pico 样式一律以 `pico=False` 关闭（如下方离线示例），外观由自研 `layout.py` 设计系统 + 内联 CSS 决定；HTMX / surreal / css-scope-inline 仍走默认加载。关闭 Pico 有三个易错点：
+
+- 只有 `pico=False` 能单独关 Pico；传自己的 `hdrs=` 不会移除默认 Pico——自定义头是**追加**在默认头之后，而非替换。
+- `default_hdrs=False` 会把 HTMX、fasthtml.js、surreal、css-scope-inline 一起全关，只在完全自建 header 时用（此时下方示例的 `pico=False` / `htmx=False` / `surreal=False` 可省略）。只关 Pico 请用 `pico=False`。
+- Pico 样式来源是未固定的 `@latest`：FastHTML 0.14.12 起指向 `@anyblades/pico@latest`，0.14.31 起改为 `@sveti/blades@latest`（自称 Pico 的现代继承者），均未 pin 版本——即使不升级 FastHTML，样式也可能无预警变化。这是本技能不依赖它、改用自研 `layout.py` 的原因之一。
+
+只有项目明确要求离线运行时，才需要关闭默认 headers 并把资源改为本地文件：
 
 ```python
 app, rt = fast_app(
@@ -404,7 +410,9 @@ app, rt = fast_app(
 )
 ```
 
-若采用离线本地化，将 `static/vendor/` 用 PyInstaller `--add-data` 收进产物，并保持 HTMX 扩展与主脚本一致。
+若采用离线本地化，将 `static/vendor/` 用 PyInstaller `--add-data` 收进产物，并保持 HTMX 扩展与主脚本一致。字体文件同理须 `--add-data` 打包，绝不留 CDN 字体链接（字体本地化约定见 `references/05-coding/ui-design.md`）。
+
+> 关于"离线单文件 HTML"这一备选交付形态（非 EXE）的四条自包含铁律、字体警句与完整导出配方，见独立专题 `references/single-file-html-export.md`。
 
 ## `--exclude-module` 的有效性边界
 

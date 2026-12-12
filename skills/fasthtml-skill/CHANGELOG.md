@@ -6,8 +6,19 @@
 - **移除 FastFactoring 示例源**：上游仓库 `predictivelabsai/FastFactoring` 返回 HTTP 404（已下线/转私有），从 `manifest.json` 的同步源中彻底移除并删除本地快照；`examples/README.md`、`SKILL.md` 中相关引用与「25 个/25 源」口径同步更正为 24。其余 24 个源与 3 个 web 文档源不变。
 - **台账指纹基线对齐**：保留源的 `snapshot_sha256` 更新为本地实测（抽样验证本地内容与各源 pinned tree 实质一致）；`venv.python` 由失效的 3.13.14 路径更正为本机 3.13.18；修正后 `python scripts/sync_upstream.py --check` 全部「已是最新」、退出码 0。
 - **打包文档补强**：`deep-dive.md` 增补 Nuitka 极限编译优化、32/64 位权衡与 Inno Setup 商业级安装包封装，`02-build-commands.md` 增补 DLL 体积足迹分析（均标注为可选商业级增强，不改 `--onefile` 铁律）。
+- **Pico 关闭口径精确化**：`deep-dive.md`、`ui-design.md` 补充关闭 Pico 的三个易错点——只有 `pico=False` 能单独关 Pico、传 `hdrs=` 只是追加不移除、`default_hdrs=False` 会连带关掉 HTMX；并注明 Pico 来源为未固定的 `@latest`（0.14.12 `@anyblades/pico`→0.14.31 `@sveti/blades`），需可复现时应固定版本自行引入。
+- **HTMX 4 基线差异补入**：`answerui-reference.md` 版本段补充 FastHTML 0.15.x 从 HTMX 2 切到 HTMX 4 的两处行为变化（属性继承默认关闭、4xx/5xx 加入 `noSwap`）与 0.15.1 的 Partial 系列辅助函数，呼应 AnswerUI 的 0.15.1/HTMX 4 门槛与技能 0.14.x 基线差异。
+- **请求时才暴露的错误补入**：`ft-handlers-typing.md` 新增"请求时才暴露的错误"一节（`fasthtml.svg` 导入位置、`Titled("")` 空 h1、`serve()` 重启≠浏览器刷新需 `live=True`），并点明 `.to()` 路由引用改名不断链的收益；原 §六~§八 顺延为 §七~§九。
+- **交付形态选型边界**：`01-system-context.md` 新增"单文件 HTML vs 桌面 EXE"对照表与判据，明确技能桌面 EXE 的隐含前提（业务确实需要 Python 后端），纯展示/离线转发场景不必套 EXE 流程。
+- **Vercel 云部署独立专题**：新建 `references/vercel-cloud-deploy.md`（第三种交付形态），整理 Vercel 官方文章/模板/changelog、Answer.AI 发布文与 `todos-vercel`/`tinyredis` 等一手资料——三形态对照、零配置部署工作流（顶层 `app`、入口文件、`SESSKEY` 环境变量、外置存储）、关键约束与坑（只读文件系统、CDN/CSP、WS 期限、HTMX 版本）、官方资源；标注云端形态未经本机实测。`01-system-context.md` 选型边界改为三选一并指向该专题，`SKILL.md` 备选交付形态同步登记。
+- **references 失效/过时内容修正**：全量核测 76 个外链（48 个真实外链）——`fastlite-llms.txt` 的 Docs 链接 `index.html.md` 已 404，改由官方 `llms.txt` 同步修复为 `index.md`，并把该源**新增到 `manifest.json → web_files`（`fastlite-llms-index`，pinned `6dd2ec8004c2`）纳入自动同步**，防止再次过时；`answerui-reference.md` / `ui-design.md` 中"技能基线 0.14.x"的过时陈述改为准确口径（examples 依赖 `>=0.12` 不锁版本、共享 venv 实测 0.15.2、官方 PyPI 0.15.3、pinned 快照源自 0.14.x 时期），保留版本变更史实陈述不动。
+- **手写文档防过时纪律**：`fasthtml-doc-sources.md` 末段"按技能策略过滤不采用的行"是移除行过滤后的过时残留，改为"与官方逐字一致、不过滤"；新增"防过时维护纪律"——官方派生文件必须登记 web_files 自动同步、手写文档用引用式表述/实测时点替代裸版本硬编码、最低兼容版本与历史史实不随升级改写。
+- **清理版本硬编码**：`03-environment.md` 基础依赖去掉写死的下限（`python-fasthtml>=0.6.0` / `pywebview>=5.0` 等），改为动态安装 + `uv.lock` 锁版本；`pywebview-shell.md` / `SKILL.md` / `cross-platform.md` 中陈述"当前/适用范围"的版本号改为引用式（实测命令 / manifest / 时点标注），保留正文逐条"实证 X 版本"的可追溯证据标注不动。
+- **离线自包含四铁律**：`deep-dive.md` 离线段补入四条硬前提（CSS 内嵌、不引外部字体、`pico=False`、系统字体栈）与字体本地化警句（`@font-face` + `--add-data`，禁用 CDN 字体）。
 
 ### 新增
+- **单文件 HTML 导出独立专题**：新建 `references/single-file-html-export.md`，收拢并展开"单文件 HTML"备选交付形态——交付形态对照表与判据、导出配方、离线自包含四铁律与字体本地化警句、与 EXE 主线的关系及来源。`01-system-context.md` 的选型边界段、`deep-dive.md` 的离线四铁律段剥离原文、改为指向该专题的链接；`SKILL.md` ⑨ 交付新增"备选交付形态"登记。
+- **导出方法升级为实测方案**：`single-file-html-export.md` 的配方从手工 `to_xml()` 示意改为**实测跑通的通用方案**——TestClient 爬真实渲染 + 抽取 `hx-*` + 通用点击拦截器的完整可运行导出器；本机 FastHTML 0.15.2 + 本地 Edge 真机点击回路 PASS、`hx-post`/多 target 通用性 PASS、导出文件零外部引用。附实测发现的两个坑（`NotStr` 富文本转义、带查询串 URL 需归一）。验证全程复用本地已装 Edge，未下载任何浏览器。
 - **新增两个示例源**：`FastPassword`（密码与凭据管理，Apache-2.0）与 `FastSkills`（Agent 技能目录，MIT），已从上游同步本地快照并生成启动器；示例总数 24 → 26，`examples/README.md` 补「可借鉴要点」与总览两行，`SKILL.md` 口径同步更正。
 - **`fasthtml-llms.txt` 恢复官方完整原文**：移除 manifest 中的 `strip_lines_containing` 行过滤（原过滤 `css-scope-inline` 等行），本地派生副本不再裁剪官方索引，pinned 由 `1f8d7c0c78b9` 更到 `5e4e88f18eec`。
 - **明确不使用 Pico CSS**：`SKILL.md` 与 `ui-design.md`、`deep-dive.md` 注明本技能默认关闭 Pico（`pico=False`），样式走自研 `layout.py` 设计系统 + 内联 CSS；`deep-dive.md` 的离线示例补 `pico=False`。官方同步文档（`fasthtml-llms.txt` 等）不做技能侧改写。

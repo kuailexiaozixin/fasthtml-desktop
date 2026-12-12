@@ -31,19 +31,21 @@ python -m venv .venv
 - **严禁使用 `pip install`**，这会破坏环境隔离
 - `uv sync` 仅用于换机器或给别人用项目时还原环境，日常开发不需要
 
-本技能基础依赖：
+本技能基础依赖（**版本下限仅示意，实际一律以安装时官方最新稳定版为准**，用 `uv add <包名>` 添加时不写死版本）：
 
 ```toml
 [project]
 dependencies = [
-    "python-fasthtml>=0.6.0",  # Web 框架
-    "pywebview>=5.0",          # 桌面窗口壳
-    "pythonnet>=3.0",          # pywebview Edge 模式依赖
-    "uvicorn>=0.30",           # FastHTML 生产运行
-    "requests>=2.31",          # HTTP 客户端（API 调用、冒烟测试）
-    "pydantic>=2.0",           # 数据模型验证
+    "python-fasthtml",   # Web 框架
+    "pywebview",         # 桌面窗口壳
+    "pythonnet",         # pywebview Edge 模式依赖（Windows）
+    "uvicorn",           # FastHTML 生产运行
+    "requests",          # HTTP 客户端（API 调用、冒烟测试）
+    "pydantic",          # 数据模型验证
 ]
 ```
+
+> 不写死下限的原因：FastHTML 仍在 0.x 高频发版、pywebview 主版本演进中，硬编码下限会随官方发版过期；需要锁定版本以保证可复现时，用 `uv.lock` 固定真实解析结果，而非在文档里写数字。
 
 常用业务依赖（按需追加）：
 

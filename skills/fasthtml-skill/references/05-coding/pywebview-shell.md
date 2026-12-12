@@ -3,7 +3,7 @@
 > 本文档覆盖 pywebview 在 FastHTML 桌面应用中的全部核心 API，**跨平台适用**（Windows / macOS / Linux）。
 > 后端按操作系统自动选择：Windows=WinForms+(WebView2/mshtml)、macOS=cocoa、Linux=gtk。
 > 后端矩阵、各 OS 打包与 cefpython3 限制见 `references/08-packaging/cross-platform.md`。
-> 所有 API 均经 pywebview 6.2.1 真实内省或双态（开发态+打包态）实证验证。
+> 所有 API 均经 pywebview 真实内省或双态（开发态+打包态）实证验证；各结论标注的实测版本为验证当时的时点记录，升级后须重跑 `scripts/pywebview_capability_probe.py` 复核。
 
 ---
 
@@ -40,7 +40,7 @@ webview.start(debug=True) # debug=True 开启 DevTools
 
 ### 版本差异说明
 
-适用 pywebview 版本：**>=5.0, <7.0**。
+适用 pywebview 版本：**5.x / 6.x**（以 `python -c "import webview; print(webview.__version__)"` 实测为准；新主版本发布后先用能力探针复核，不在文档里写死上限）。
 
 | API / 行为 | pywebview 5.x | pywebview 6.x |
 |-----------|--------------|--------------|
@@ -337,7 +337,7 @@ window.state -= on_state     # 退订
 ## Python 侧 DOM 操作（`window.dom`，已实证 6.2.1）
 
 > **适用场景**：无需写 JS，直接用 Python 查询/增删/修改页面元素。适合桌面壳侧的轻量 UI 干预（如注入提示条、动态改状态角标）；**大块 UI 仍应由 FastHTML SSR/HTMX 渲染**，`window.dom` 只做壳层补充。
-> 全部 API 已在本机 pywebview 6.2.1 内省 + 真实应用断言通过（开发态与打包 EXE 双态 ALL_PASS）。
+> 全部 API 已经本机真实内省 + 真实应用断言通过（开发态与打包 EXE 双态 ALL_PASS）；实测版本见本节各条目的时点标注，升级后用能力探针复核。
 
 ```python
 from webview.dom import ManipulationMode
@@ -973,4 +973,4 @@ if __name__ == "__main__":
 
 本技能不再内置 pywebview 官方示例副本；与 FastHTML 集成相关的关键能力均已在本文按主题内联说明。需要比对上游原始实现时，请查阅 pywebview 官方仓库的 `examples/`。
 
-唯一保留的可执行回归探针是 [`scripts/pywebview_capability_probe.py`](../../scripts/pywebview_capability_probe.py)：真实开窗验证 pywebview 6.2.1 的 DOM API、drag-region、`load_css` 与 `window.state` 双向同步。它用于升级 pywebview 或更换运行环境后的能力核验，不是日常交付必跑的 UI 门禁。
+唯一保留的可执行回归探针是 [`scripts/pywebview_capability_probe.py`](../../scripts/pywebview_capability_probe.py)：真实开窗验证 pywebview 的 DOM API、drag-region、`load_css` 与 `window.state` 双向同步。它用于升级 pywebview 或更换运行环境后的能力核验，不是日常交付必跑的 UI 门禁。

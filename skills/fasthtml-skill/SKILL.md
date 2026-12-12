@@ -201,7 +201,7 @@ metadata:
   * `scripts/ui_audit.py`（反模式审计，纯 headless，13 条禁令 / AI Slop / a11y，**禁止跳过**；自动抓取 `<link rel=stylesheet>` 外部 CSS 纳入审计；可用 `--ignore-ban "禁令名/序号/子串"` 豁免已知误报）
   * `scripts/ui_window_verify.py`（pywebview 原生窗口视觉质检：DOM 断言+可选截图；无头截图自动回退 html2canvas；**HTML 结构验证通过 ≠ 界面没问题**；无 GUI 强制 HTML 结构验证）
   * `scripts/ui_automate.py`（UI 交互自动化：点击/输入/导航/断言，验证按钮/表单/状态切换等交互行为正确性）
-  * `scripts/pywebview_capability_probe.py`（可选：pywebview 6.2.1 能力回归探针，真实开窗验证 DOM / drag-region / load_css / state；不是每次交付必跑的 UI 门禁）
+  * `scripts/pywebview_capability_probe.py`（可选：pywebview 能力回归探针，真实开窗验证 DOM / drag-region / load_css / state；升级 pywebview 或换环境后用它复核，不是每次交付必跑的 UI 门禁）
   * 质检/自动化 **exit 1 即禁止发布**；纯主观审美不在机器范围，按需人工判断，但**不将人工截图作为验收手段**。
 * **要点**：UI 行为变更须同步更新/新增测试；质检脚本详细用法见 `references/07-quality-gate/Test/04-ui-tools.md`；设计质量评审详见 `references/05-coding/ui-design.md` 审美取向方法论。
 * **产出物**：完善后的界面 + 质检报告（ui_audit / ui_window_verify / ui_automate）。
@@ -277,3 +277,6 @@ metadata:
 * **要点**：交付清单须含测试证据（pytest 全绿 + 机器视觉质检通过 `ui_window_verify.py`），供用户验收参考；README 必须同时服务用户（说明书）与 LLM（克隆说明书）两类读者。
 * **产出物**：已填写的交付清单 + 双用途 README（用户说明书 + LLM 克隆说明书）。
 * **验收标准**：用户双击 `启动.bat` 即可独立使用，无需额外配置；README 可对照克隆出同等应用。
+* **备选交付形态**：本技能默认是桌面 EXE。另有两种独立专题，按用户需求三选一、互不套用 EXE 打包与质检流程：
+  * 用户要"一个离线 `.html`、可转发"（纯展示/内容固定、无需 Python 后端）→ `references/single-file-html-export.md`（选型判据 + 实测有效的导出配方 + 离线四铁律）。
+  * 用户要"部署到公网、零配置、免运维"（多人访问、无本地持久盘前提）→ `references/vercel-cloud-deploy.md`（Vercel 云部署工作流 + 会话密钥/外部存储/CDN 脚本等约束 + 官方资源）。

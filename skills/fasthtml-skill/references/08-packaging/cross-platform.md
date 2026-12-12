@@ -3,7 +3,7 @@
 > **本文档回答一个问题**：FastHTML 除了 Windows 端，能否适配 macOS / Linux？
 > 结论：**能，且业务代码零改动**。差异只在「桌面壳后端」与「打包产物形态」。
 > 本文档全部结论来自**真实源码内省（T1）+ 真实应用跑通全流程（T2 开发态 / T3 打包态 / T4 产物态）**，
-> 非推测。实证环境：Windows 11 + Python 3.13.14 + pywebview 6.2.1 + python-fasthtml 0.14.9 + PyInstaller 6.21.0。
+> 非推测。实证环境（验证当时的时点记录，非当前基线）：Windows 11 + Python 3.13.x + pywebview 6.x + python-fasthtml 0.14.x + PyInstaller 6.x；具体版本以 `manifest.json` 与各脚本实测为准。
 
 ---
 

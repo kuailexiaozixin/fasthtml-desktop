@@ -13,7 +13,7 @@
 | `answerui-llms.txt` | `https://AnswerDotAI.github.io/answerui/llms.txt` | 总索引：组件清单（layout/controls/surfaces/status/overlays/data）、最佳实践、非显然技巧、Browser foundation / Python components 子页索引 |
 | `answerui-index.md` | `https://AnswerDotAI.github.io/answerui/index.md` | 官方首页：安装（npm/pip）、FastHTML 用法（`reg.hdrs()` / `reg.serve(app)`）、`reg.rule` / `Btn.variant` 定制、notebook 预览、pyskill（`doc(answerui.skill)`） |
 
-> **维护纪律**：这两份是官方派生文件，保持与官方完全一致，不在本地改写；要查具体组件签名/变体/规则，优先 `answerui-llms.txt` 找模块 → 在装有 `answerui-py` 的 venv 里用 `doc(answerui.<mod>)` / `doc(<Component>)` 读实时文档。本技能共享 venv 不自动升级 AnswerUI，以免破坏 FastHTML 0.14 示例。
+> **维护纪律**：这两份是官方派生文件，保持与官方完全一致，不在本地改写；要查具体组件签名/变体/规则，优先 `answerui-llms.txt` 找模块 → 在装有 `answerui-py` 的 venv 里用 `doc(answerui.<mod>)` / `doc(<Component>)` 读实时文档。本技能共享 venv 不自动升级 AnswerUI，避免影响已跑通的示例（各 example 依赖声明为 `python-fasthtml>=0.12`、不锁版本，实际解析到的 FastHTML 版本随安装时点变化）。
 
 ## 适用边界（技能侧判断）
 
@@ -23,7 +23,14 @@ AnswerUI 用语义标记属性（如 `card`、`btn`、`stack`）加 CSS 变量�
 - 希望 CSS 通过变量与 `@layer` 做主题化定制；
 - 需要少量原生 JS 行为（popover、tabs、copy 等）又不想引入重前端框架的场景。
 
-**版本与打包建议**：AnswerUI 需要 FastHTML >=0.15.1 / HTMX 4，建议在满足该基线的项目中直接采用；技能共享示例基线为 FastHTML 0.14.x，因此在桌面产物中接入前，先在隔离 venv 验证一次 FastHTML 0.15.1、HTMX 4 与 PyInstaller 资产收集即可。
+**版本与打包建议**：AnswerUI 需要 FastHTML >=0.15.1 / HTMX 4，建议在满足该基线的项目中直接采用。技能 examples 的依赖声明是 `python-fasthtml>=0.12`（不锁版本），共享 venv 实测装到 0.15.x（2026-12-12 实测 0.15.2，官方 PyPI 已 0.15.3），已满足门槛；但 pinned 的上游示例快照源自 0.14.x 时期。因此接入 AnswerUI 前，先在项目隔离 venv 确认实际 FastHTML 版本 ≥0.15.1，并验证一次 HTMX 4 与 PyInstaller 资产收集即可。
+
+**为何以 HTMX 4 为门槛（升级到 0.15.x 的行为差异）**：AnswerUI 依赖 HTMX 4 的 swap/partial 机制；FastHTML 从 0.15.0 起 `fast_app(htmx4=...)` 默认 `True`（加载 htmx 4.0.2，要求 Python >=3.11；`htmx4=False` 退回固定的 htmx 2.0.7）。迁移时有两处行为变化会让 0.14.x 的代码“静默改变”，采用 AnswerUI 或升级项目须留意：
+
+- **属性继承默认关闭**：`implicitInheritance: false`，子元素不再继承父级的 `hx-target` / `hx-swap`，需显式写 `hx_target_inherited` / `hx_swap_inherited`。
+- **错误响应不再换入页面**：FastHTML 在 htmx 的 `noSwap` 列表加入 `4xx` / `5xx`（htmx 自身默认仅 `[204, 304]`），错误状态不会被 swap 进页面。
+
+0.15.1 新增 **Partial 系列**辅助函数（`Partial` / `Replace` / `Morph` / `Append` / `Prepend` / `Before` / `After` / `Clear` / `Delete` / `Partials`），官方推荐用它替代 `hx_swap_oob`；在 HTMX 4 路径下，AnswerUI 的 toast、clear、run_js 也已迁移到 `<hx-partial>`。`hx_swap_oob` 仍可用，既有 0.14.x 写法不会失效。
 
 ## 安装与实时文档（技能侧要点）
 

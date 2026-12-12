@@ -157,6 +157,8 @@ def index():
 内联样式可以满足大部分场景。默认样式走自研 `layout.py` 设计系统 + 内联 CSS；需要现成语义化样式层时，**优先推荐 AnswerUI**（默认方案之外的首选增强）。
 
 > **本技能不使用 Pico CSS**：FastHTML 的 `fast_app()` 默认会注入 Pico 样式，本技能一律以 `pico=False` 关闭，外观完全由 `layout.py` 设计系统（CSS 变量 + 内联样式）决定，避免引入 Pico 的默认观感与体积。仅在用户明确要求 Pico 时才例外。
+>
+> **关闭与锁定的精确口径**（易错）：① 只有 `pico=False` 能单独关 Pico；传自己的 `hdrs=` 只是把自定义头**追加**在默认头之后，不会移除 Pico。② `default_hdrs=False` 会连 HTMX 一起关（等于全关默认头），不要用它来单独关 Pico。③ Pico 的 CDN 来源是未固定的 `@latest`（0.14.12 起 `@anyblades/pico@latest`、0.14.31 起 `@sveti/blades@latest`），样式可能随官方无预警变化；若项目确需 Pico 且要求外观可复现，应关掉默认注入、自行以**固定版本**引入样式，而不是依赖 `@latest`。
 
 | 方案 | 风格 | 何时使用 | 位置 |
 | --- | --- | --- | --- |
@@ -164,7 +166,7 @@ def index():
 | **AnswerUI**（默认之外的优先增强 / 建议方案） | 语义标记 + CSS 变量 + cascade layers；少量原生 JS 行为 | 希望语义 HTML、少 JS、强定制；建议项目采用 FastHTML >=0.15.1 / HTMX 4 | `./answerui/answerui-reference.md`（实时 `doc(answerui.skill)`） |
 | ~~Pico CSS~~ | FastHTML 默认样式层 | **本技能不采用**，以 `pico=False` 关闭 | — |
 
-> **AnswerUI 推荐说明**：AnswerUI 是本技能在默认方案（FastHTML + HTMX + pywebview + Surreal + css-scope-inline + 图标三方案）之外优先推荐的增强方案，语义化与可定制性优秀。若项目已在 FastHTML >=0.15.1 / HTMX 4 上，建议直接采用；技能共享示例基线仍为 0.14.x，接入前在隔离 venv 验证一次 FastHTML 0.15.1、HTMX 4 与 PyInstaller 资产收集即可。
+> **AnswerUI 推荐说明**：AnswerUI 是本技能在默认方案（FastHTML + HTMX + pywebview + Surreal + css-scope-inline + 图标三方案）之外优先推荐的增强方案，语义化与可定制性优秀。若项目已在 FastHTML >=0.15.1 / HTMX 4 上（技能共享 venv 实测 0.15.2，examples 依赖声明 `>=0.12` 不锁版本），建议直接采用；接入前在隔离 venv 确认实际版本并验证一次 HTMX 4 与 PyInstaller 资产收集即可。
 
 **设计系统统一收敛**：全站视觉一致性不靠逐页写样式，而靠统一的 `layout.py`——把 CSS 变量、`page()` 布局壳、通用组件集中在表示层一个模块（参照 FastERP `web/layout.py`：`LAYOUT_CSS` + `page()` 框架承载全站一致性）。⑤ 编码时所有页面都经 `page()` 壳渲染，⑥ 完善时只需改设计系统一处。
 
