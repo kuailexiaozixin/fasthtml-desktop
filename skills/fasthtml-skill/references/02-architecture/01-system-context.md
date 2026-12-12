@@ -34,6 +34,18 @@ fasthtml-skill 应用的上下文是固定的：
 └─────────────────────────────────────────────┘
 ```
 
+### FastHTML 设计哲学（为什么这样选型）
+
+理解 FastHTML 的底层取舍，才能在"要不要引前端框架/模板/JSON API"时做出正确判断。按官方 About 区（Vision / Foundations，2026-12-12 抓取，来源见 `05-coding/fasthtml/fasthtml-doc-sources.md`）的顺序：
+
+1. **不妥协（no compromise）**：FastHTML 与 Django/NextJS/Rails 同类——既要最容易做快速原型，也要最容易做可扩展的丰富应用。关键是**能缩小也能放大**：大应用最可靠的成长路径是先做小而简单的应用，再一步步加；如果小应用难做，就没人起步。
+2. **两类工具的陷阱**：领域专家工具（Streamlit/Gradio/WordPress）易上手但做大了往往要推翻重来；正经程序员工具（React/Django）能力强但复杂度高。FastHTML 的目标是同时避开这两个妥协。
+3. **缩小靠 Python + 去掉复杂度**：单文件即可起步（也可以一直是单文件），没有模板语言、没有多目录骨架、没有独立 JS 前端、没有 build step/打包树抖动；样式库可通过 pip 安装后用 Python 定制（DaisyUI/Bootstrap/Shoelace 等 FastHTML 封装）。
+4. **放大靠 Web 基石**：直接用 HTTP/HTML/JS/CSS，没有中间抽象挡在应用和 Web 能力之间；函数级/处理器级缓存、async、threading、HTML partial 都开箱可用。**缩小和放大用的是同一套语言/库/抽象**——早学的技能不会作废。
+5. ** Foundations：四大基石**（详见 `05-coding/fasthtml/fasthtml-doc-sources.md`）：ASGI（Uvicorn + Starlette）把 HTTP 转成 Python 函数；HTMX 解除 HTML 的四大约束（任意元素可请求、任意事件可触发、任意 HTTP 方法、响应可局部改 DOM）；HTTP 文本协议刻意不隐藏；HTML/CSS/JS 各司其职，少量原生 JS 只做自包含 UI 行为。
+
+> 这些理念解释了本技能的关键约定：为何**不引入 React/Vue 等前端框架**、为何**默认服务端渲染 + HTMX 片段**、为何**用 `layout.py` 内联 CSS 而非模板/外部框架**。遇到选型争议时回到本节判断，而非凭直觉。
+
 ### 交付形态选型边界（何时不该用本技能）
 
 本技能的桌面 EXE 隐含前提是**业务确实需要 Python 后端、且跑在本机**。交付形态按需求三选一，避免混用：

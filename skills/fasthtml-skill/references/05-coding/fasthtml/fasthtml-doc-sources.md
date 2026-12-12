@@ -9,7 +9,29 @@ FastHTML 官方当前采用渐进披露：先给 LLM 一个索引和 compact gui
 | 官方 LLM 索引 | `fasthtml-llms.txt` | 文档路由：Tutorials / Explanations / Reference / API / Examples / External 链接 | `sync_upstream.py --check/--ensure` 自动同步 |
 | pyskill | `fasthtml.skill` | 当前安装版本的 compact guide 与文档链接 | 在 pyskills 内核中 `doc(fasthtml.skill)`，每次实时读取 |
 
-### 上游关系
+### About 理念页（非 API 文档，需单独抓取）
+
+FastHTML 官网 **About 区**讲的是设计愿景与哲学（不是 API），**未被 `llms.txt` 索引收录、也没有 `.md` 版本**，因此不会被上面的"按索引抓取"自动覆盖。需要理解"为什么这样设计"时，用 webfetch/浏览器直接抓以下页面正文（2026-12-12 抓取核实）：
+
+| 页面 | URL | 主题 |
+| --- | --- | --- |
+| Vision | `https://fastht.ml/about/vision` | 不妥协、scale down/up、两类工具陷阱、单文件起步 |
+| Foundations | `https://www.fastht.ml/about/foundation` | ASGI / HTMX / HTTP / HTML-CSS-JS 四基石 |
+| Technology | `https://fastht.ml/about/tech` | Python/HTMX/Uvicorn/Starlette/SQLite 五栈取舍 |
+| Components | `https://fastht.ml/about/components` | 为何用 Python 生成 HTML、FT/FastTag、h2f 转换 |
+
+> 这些是**一手理念源**，不是官方派生文件：不落本地快照、不登记 web_files（无 `.md` 源可同步），按需抓取并标注时点即可。核心结论已提炼进 `02-architecture/01-system-context.md`（设计哲学）与 `05-coding/integration-patterns.md`（超媒体范式），本文档只负责指路。
+
+## 组件哲学（FT / FastTag）
+
+来自 About/Components 页，补充 `ft-handlers-typing.md`（讲参数绑定）没覆盖的"为什么"：
+
+1. **为何用 Python 生成 HTML 而非模板**：模板（Jinja2/Mako 等）需要额外语言、不够简洁强大、难重构成组件、通常需独立文件、不支持 Python 调试器。用 Python 生成 HTML（FT）可避免这些，且能做成 pip 安装的组件生态。
+2. **FT（FastTag）数据结构**：`Div`/`P`/`Img` 等大写函数创建 FT 对象；位置参数=子节点（字符串→文本节点、FT→子组件、其他对象→字符串化），关键字参数=HTML 属性，`hx_*`=HTMX 属性。handler 返回一棵或多棵 FT 树即片段；直接访问 URL 时服务端自动包成整页。
+3. **预写组件与 UI 库生态**：大量场景直接用封装好 HTML/CSS/JS 的 FastHTML 组件（往往底层转交给 Bootstrap/DaisyUI/Shoelace 等）；均可 pip 安装、用 Python 定制。这与本技能"默认 `layout.py` 内联、AnswerUI 为增强"的选型同源——都是"用 Python 控制样式与组件"。
+4. **h2f 技巧（HTML→FastHTML）**：网页上右键元素→Inspect→Copy→Outer HTML，粘到 `https://h2f.answer.ai` 即转成 FastHTML 代码，可 copy 进应用。适合借鉴现成 UI。
+
+## 上游关系
 
 `AnswerDotAI/home-fasthtml` 是 FastHTML 官网/文档站仓库；其 `docs/` 保存页面内容、`docs/llms.txt` 是索引，内容和 `https://www.fastht.ml/docs/llms.txt` 一致。`AnswerDotAI/fasthtml` 是库仓库，包内 `fasthtml/skill.py` 是 pyskill；`doc(fasthtml.skill)` 读取的是已安装包，不读取 home-fasthtml 的 docs。
 

@@ -2,6 +2,17 @@
 
 > 本文档覆盖 fasthtml + pywebview + PyInstaller 三者协同工作时的集成细节：启动顺序、端口协商、优雅退出、控制台策略、双入口、日志、静态资源与常见故障。
 
+## 0. 前提：FastHTML 的超媒体范式（Hypermedia）
+
+理解三者为何这样拼接，先理解 FastHTML 的交互范式——这决定了 pywebview 里跑的是"本地 HTTP 服务 + HTML 片段"，而不是 API + 前端框架。按官方 About 区（Tech / Foundations，2026-12-12 抓取）：
+
+1. **两种 Web 开发范式**：API 式（后端返 JSON，React/Vue 等在浏览器拼装）vs **超媒体式**（后端直接返回 HTML，HTMX 驱动）。FastHTML 是超媒体框架，"几乎所有响应都是 HTML"——客户端/服务端复杂度因此大幅消失。这不是"简化版"，而是刻意选择的完整范式。
+2. **HTMX 解除 HTML 的四大约束**：① 任意元素（不限链接/表单）可请求服务器；② 任意事件（mouseover/key-down/scroll 等）可触发；③ 任意 HTTP 方法（不限 GET/POST）；④ 响应可任意改动当前 DOM（增/删/改，而非整页刷新）。所以 `hx_get` / `hx_post` / `hx_target` / `hx_swap` 是核心交互原语。
+3. **片段（HTML partial）**：直接访问 URL 返回整页，HTMX 请求只返回片段——同一 handler 两种形态。本技能打包后用 uvicorn 供这些片段，pywebview 的 WebView2 只负责渲染，不做前端状态管理。
+4. **与桌面壳的关系**：正因为交互全靠服务端返回的 HTML 片段，桌面壳可以极薄（只开窗 + 指向 `127.0.0.1`），无需在 WebView 里塞前端框架运行时——这正是本技能启动顺序（先 uvicorn 后开窗，见 §1）成立的前提。
+
+> 官方推荐阅读《Hypermedia Systems》一书深入理解；其技术与 HTMX 直接通用。上述理念的官方来源链接见 `fasthtml/fasthtml-doc-sources.md`。
+
 ---
 
 ## 1. 启动顺序（最重要的设计决策）
