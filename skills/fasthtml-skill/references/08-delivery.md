@@ -285,7 +285,7 @@ def export(app, start, out):
 
 ### 来源与适用边界
 
-整理自 Vercel 官方文章/模板/changelog、Answer.AI 发布文、`todos-vercel`/`tinyredis`/`fastsql`/`MonsterUI` 仓库 README，均为公开一手资料（深度研究于 2026-12-12）。云端部署形态**未经本机实测**（无 Vercel 账号/部署环境），步骤以官方文档为准；若要在技能中实际采用，需在有 Vercel 环境的机器上按"部署工作流"验证一遍。
+整理自 Vercel 官方文章/模板/changelog、Answer.AI 发布文、`todos-vercel`/`tinyredis`/`fastsql`/`MonsterUI` 仓库 README，均为公开一手资料（深度研究于 2026-12-12）。代码形态已本地模拟验证（2026-12-13，D:\Python + fasthtml 0.15.2：顶层 `app` ASGI 直调、整页/HTMX 片段/表单解析、签名会话跨请求往返、`SESSKEY` 注入与缺失 fail-fast、只读目录 import 不写 `.sesskey`，共 10 项全过）；真实 Vercel 部署仍待账号验证（无 Vercel 账号/部署环境，Function 只读文件系统、预览/生产 URL、CDN/CSP 头实际拦截情况未经云端实测），步骤以官方文档为准；若要在技能中实际采用，需在有 Vercel 环境的机器上按「部署工作流」完成预览部署与冒烟验证。
 
 
 ---
