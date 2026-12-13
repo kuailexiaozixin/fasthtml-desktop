@@ -70,3 +70,6 @@ examples/.venv/
 docs/.publish-maintainer.local.md
 skills/publish-maintainer.local.md
 .local-publish/
+
+# gh CLI 本机状态目录（device-id 等，禁止入仓）
+.local/
