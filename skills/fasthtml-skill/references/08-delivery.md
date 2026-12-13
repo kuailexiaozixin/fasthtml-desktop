@@ -1,4 +1,4 @@
-﻿# 项目交付
+# 项目交付
 
 > 对应工作流 ⑨ 交付。本技能默认交付「源代码项目 + 一键启动脚本」；按用户需求另有三种备选形态：离线单文件 HTML、Vercel 云部署、Windows EXE 安装包。本文件把四种交付形态及其全部细节收拢到一处；技能内各处只做导航引用，不在此文件外重复阐述。
 
@@ -292,11 +292,68 @@ def export(app, start, out):
 
 ## EXE 安装包交付（备选，第四形态）
 
-> 当用户要"脱离 Python 环境、给不懂 Python 的用户双击安装"FastHTML 应用时走这里。本章把 FastHTML 专属要点收拢到一处。本节自含打包要点（模式选择、hook、路径、冒烟、安装包），只讲 FastHTML 特异部分，通用原理按 [PyInstaller 官方文档](https://pyinstaller.org/en/stable/)（模式取舍 [onefile/onedir](https://pyinstaller.org/en/stable/usage.html#onefile-and-onedir)、[spec](https://pyinstaller.org/en/stable/spec-files.html)、[hook](https://pyinstaller.org/en/stable/hooks.html)、[运行时路径](https://pyinstaller.org/en/stable/runtime-information.html)）与 [Inno Setup 官方文档](https://jrsoftware.org/ishelp/) 取舍。
+> 当用户要"脱离 Python 环境、给不懂 Python 的用户双击安装"FastHTML 应用时走这里。本章把 FastHTML 专属要点收拢到一处。本节自含打包要点（模式选择、hook、路径、冒烟、安装包），只讲 FastHTML 特异部分。套 pywebview 原生窗口是本形态的可选叠加层（见下「FastHTML 专属：套 pywebview 原生窗口」子节），不套则按本节无窗口流程交付，通用原理按 [PyInstaller 官方文档](https://pyinstaller.org/en/stable/)（模式取舍 [onefile/onedir](https://pyinstaller.org/en/stable/usage.html#onefile-and-onedir)、[spec](https://pyinstaller.org/en/stable/spec-files.html)、[hook](https://pyinstaller.org/en/stable/hooks.html)、[运行时路径](https://pyinstaller.org/en/stable/runtime-information.html)）与 [Inno Setup 官方文档](https://jrsoftware.org/ishelp/) 取舍。
 
 ### 何时用、何时不用
 
 FastHTML 是**纯 SSR 框架、无静态资源目录**，打包时不需要收集前端 assets（有 `assets/` 才加）。适合：给不懂 Python 的用户交付一个双击安装的 Windows 桌面应用，且应用逻辑确实需要 Python 后端。不适合：纯展示（用第一/单文件形态即可）、需要频繁热更新业务代码（EXE 每次要重打包）、公网多人访问（用 Vercel）。
+
+### FastHTML 专属：套 pywebview 原生窗口（可选叠加）
+
+> 套壳只改「入口怎么开窗」，不改 FastHTML 应用本身：同一个 `app` 对象、同一条 uvicorn 服务链，只是窗口模式下由 pywebview 窗口加载 `http://127.0.0.1:<port>`，替代用户手动开浏览器。下文只讲 FastHTML 特异部分（入口时序、健康端点、SSR/HTMX 下的桥接边界），pywebview 的窗口 API、JS 桥接基础签名与探针实证按 pywebview 官方文档（<https://pywebview.flowrl.com/>）取舍，不在此重复。
+
+**套/不套判据（速记）**：要公网、多端、远程访问或免运维 → 不套（浏览器打开本地服务，或走 Vercel）；单机双击安装、目标机无 Python 环境、要桌面感或本地系统能力（如打开文件对话框、调用本机程序）→ 套。套壳的额外代价是 WebView2 运行时依赖、打包矩阵变复杂、信任面扩大（见下「安全信任面」），不是默认项。
+
+**入口时序（FastHTML 专属写法）**：技能模板的源代码入口本就用 `uvicorn.run(app, reload=False)` 绑 `127.0.0.1`；套壳是在同一进程里把这条服务放进后台线程、等健康端点就绪后再建窗，**禁止**另起一个服务进程或改走 `serve()`（开发期热重载语义，只属于 `src/dev_main.py`）：
+
+```python
+import threading
+import time
+
+import uvicorn
+import webview
+
+from src.main import app  # 与无窗口形态共用同一个 FastHTML app 对象
+
+PORT = 5001  # 与下方打包命令无关；端口被占时改走环境变量并同步改开窗 URL
+
+def _wait_ready(timeout: int = 30) -> bool:
+    import urllib.request
+    for _ in range(timeout):
+        try:
+            with urllib.request.urlopen(f"http://127.0.0.1:{PORT}/healthz", timeout=1) as r:
+                if r.status == 200:
+                    return True
+        except Exception:
+            time.sleep(1)
+    return False
+
+if __name__ == "__main__":
+    threading.Thread(
+        target=lambda: uvicorn.run(app, host="127.0.0.1", port=PORT, reload=False),
+        daemon=True,
+    ).start()
+    if not _wait_ready():
+        raise RuntimeError("本地服务未能及时启动")
+    webview.create_window("MyApp", f"http://127.0.0.1:{PORT}")
+    webview.start(debug=False)  # debug 是 start() 的参数，不是 create_window() 的
+```
+
+**健康端点自己加**：FastHTML 没有现成的 `/healthz`，套壳前在应用侧注册一条轻量路由（不查库、不调外部服务），开窗与冒烟都探它，不要只 `sleep` 固定秒数：
+
+```python
+@app.get("/healthz")
+def healthz():
+    return {"status": "ok"}
+```
+
+**JS 桥接边界（SSR/HTMX 场景）**：FastHTML 以服务端渲染 + HTMX 换页为主，`pywebview.api`（`js_api`）只补浏览器沙箱做不到的本地能力，不要把业务逻辑改走 JS 直调 Python。硬规则：页面 JS 必须等 `pywebviewready` 事件后才能调用 `pywebview.api.*`；HTMX 每次换页后若首屏脚本立即调 Python，同样要复查就绪时机，否则偶发 `pywebview is not defined`。Python 侧给窗口状态预写值时，同样不要假设 JS 回调里立刻读得到，需在窗口加载完成后写入或让 JS 重试读取。
+
+**安全信任面（套壳必答）**：开窗 URL 只加载本机 `127.0.0.1` 页面；`js_api` 暴露给窗口内页面，等于把本地能力交给被加载的内容。若页面允许导航到远程/不可信地址，必须限制导航来源，不得把 `js_api` 暴露给远程页面。交付说明里要写清这一信任面，不要只写「双击即用」。
+
+**WebView2 运行时**：Windows 下 pywebview 默认走 Edge WebView2。目标机没有 WebView2 Runtime 时窗口打不开，交付说明要给出微软 Evergreen Runtime 的官方安装方式；不要在用户不知情时静默安装软件，是否随包捆绑、来源与许可写进交付文档，无离线需求时优先引导用户装官方件。
+
+**退出清理**：`webview.start()` 阻塞主线程，uvicorn 在 daemon 线程中，关窗后主进程退出、服务随之结束。若应用另有后台业务子进程（sidecar），在退出路径里终止它，并按本节冒烟验证其健康端点——主 HTTP 200 时 sidecar 可能已死（假绿）。
 
 ### 模式选择：onedir 为准
 
@@ -317,6 +374,7 @@ pyinstaller --onedir --noupx --console --name MyApp ^
 - **console=True 必须**：FastHTML 应用的 uvicorn 服务需要控制台输出便于诊断；`--windowed` 会让 stdout 为 None、问题难查。
 - **懒加载模块**：写在函数体内的 `from X import Y` 静态分析抓不到，打包"成功"但运行时 `ModuleNotFoundError`；需显式 `--hidden-import`，或写入 `src/pyinstaller_hidden_imports.txt` 由构建脚本自动读取。
 - **pico=False**：FastHTML 应用默认关闭 Pico CSS（`fast_app(..., pico=False)`），打包不引入其网络样式。
+- **套 pywebview 时额外加三行 hidden-import**：`--hidden-import clr --hidden-import webview.platforms.winforms --hidden-import webview.platforms.edgechromium`。pywebview 自带 PyInstaller hook 只收集 `webview/lib`、`webview/js` 等运行时文件，**不负责平台后端 hidden-import**，仍需按目标平台显式声明（Windows 为 winforms/edgechromium/clr）。
 
 ### 冻结态数据目录（FastHTML 专属坑）
 
@@ -335,7 +393,7 @@ else:
     RESOURCE_DIR = Path(".")
 ```
 
-SQLite 库、`.sesskey` 会话密钥、日志都放 `DATA_DIR`（默认 EXE 同级，随安装位置由用户自定义）；只有把程序装进只读目录时才改用 `%APPDATA%`。会话密钥仍用 `fast_app(secret_key=...)`，冻结态首次运行生成到 `DATA_DIR` 并持久化，保证重启后会话不失效。日志用 `logging` 落盘到 `DATA_DIR`，不依赖 `print`。
+SQLite 库、`.sesskey` 会话密钥、日志都放 `DATA_DIR`（默认 EXE 同级，随安装位置由用户自定义）；只有把程序装进只读目录时才改用 `%APPDATA%`。会话密钥仍用 `fast_app(secret_key=...)`，冻结态首次运行生成到 `DATA_DIR` 并持久化，保证重启后会话不失效。日志用 `logging` 落盘到 `DATA_DIR`，不依赖 `print`。套 pywebview 且应用带本地静态文件时，同理把静态目录放只读区 `RESOURCE_DIR`（`--add-data assets;assets`，Windows 分隔符为 `;`，macOS/Linux 为 `:`），不要与可写的 `DATA_DIR` 混放；FastHTML 纯 SSR 无静态目录时此条不触发。
 
 ### 制作安装包与验证
 
@@ -419,10 +477,12 @@ finally:
         except Exception: proc.kill()
 ```
 
-退出后在目标机复核端口释放（`netstat -ano | findstr :8000` 无监听）且卸载后 `{app}` 目录无残留，才算交付冒烟通过。
+套 pywebview 时冒烟加验三条：原生窗口真窗可见且标题正确（不是只看到控制台进程在跑）；在一台无 WebView2 Runtime 的目标机上确认有明确提示/安装引导，而不是白屏无反馈；关窗后进程退出且端口释放（见下条）。退出后在目标机复核端口释放（`netstat -ano | findstr :8000` 无监听）且卸载后 `{app}` 目录无残留，才算交付冒烟通过。
 
 ### 边界声明
 
 - 体积：Python 解释器 + 依赖会显著放大 EXE 体积；打包 venv 只装真实运行时依赖，别把 torch/scipy 等无关大包装进去。
 - 交叉编译：不能在一台机器上打出其他 OS 的包，Windows EXE 须在 Windows 构建；macOS（py2app）、Linux（AppImage）另走各自路线，在对应平台构建。
+- 套 pywebview 时额外依赖目标机 WebView2 Runtime（Windows）：Win11 自带，Win10 旧机可能缺失，交付说明须给出微软 Evergreen Runtime 官方安装方式，不要静默安装。
+- 套 pywebview 时 `js_api` 是本地信任面：窗口只应加载本机 `127.0.0.1` 页面，不得把本地能力暴露给远程/不可信导航页面。
 - 本形态**不使用源代码启动器的质量门禁**（那套针对 `启动.bat` 启动的源代码应用）；EXE 用上面的安装包冒烟流程验证。
