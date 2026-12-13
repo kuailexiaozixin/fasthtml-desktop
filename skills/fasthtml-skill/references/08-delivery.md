@@ -9,7 +9,7 @@
 | 交付物 | FastHTML 项目 + `启动.bat` 启动器 | 一个 `.html` | 一个线上 URL | 一个 Windows 安装包（.exe） |
 | 运行位置 | 用户本机 HTTP 服务 | 用户本机浏览器 | Vercel Serverless Function | 目标机（无需 Python） |
 | 服务器 | 项目 venv 中的 uvicorn | 无（预渲染） | Vercel 托管运行时（远程） | 内嵌 uvicorn + Python |
-| 持久存储 | 本地 SQLite/文件 | 无 | 无本地持久盘，需外部 DB/Redis | `%APPDATA%/YourApp` |
+| 持久存储 | 本地 SQLite/文件 | 无 | 无本地持久盘，需外部 DB/Redis | 安装目录旁（装到只读目录时改 `%APPDATA%） |
 | 会话 | 本地 cookie + `.sesskey` 文件 | 无 | 环境变量注入的稳定密钥 | 本地 cookie + 稳定密钥 |
 | 长连接 | 本地 WS 常驻 | 无 | WS 受函数时长限制 | 本地 WS 常驻 |
 | 适合 | 内部业务系统、本地 Web 应用 | 展示型、离线转发 | 公网服务、多人访问、免运维 | 要给不懂 Python 的用户双击安装 |
@@ -265,7 +265,7 @@ FastHTML 是**纯 SSR 框架、无静态资源目录**，打包时不需要收�
 
 ### 模式选择：onedir 为准
 
-工程上**推荐 `--onedir`**：onefile 每次启动都要把内容解压到临时目录（`_MEIxxxxxx`），启动慢、运行于临时目录难排查；onedir 不解包、启动快、依赖可见易排错。代价是 onedir 产出的是**一整个散文件夹**，不便投放——**正因如此更需要安装器（Inno Setup）把它规规矩矩装进 Program Files**，形成"onedir bundle → 安装包 → 用户"的单一交付路径。
+工程上**推荐 `--onedir`**：onefile 每次启动都要把内容解压到临时目录（`_MEIxxxxxx`），启动慢、运行于临时目录难排查；onedir 不解包、启动快、依赖可见易排错。代价是 onedir 产出的是**一整个散文件夹**，不便投放——**正因如此更需要安装器（Inno Setup）把它规整成安装包**，安装位置由用户在向导中自定义（默认用户可写目录），形成"onedir bundle → 安装包 → 用户"的单一交付路径。
 
 > 杀软误报的正确归因：standard PyInstaller 的 onefile/onedir 误报率并无显著差异；真正诱发误报的是 **UPX 压缩、未签名、默认 bootloader 签名**。故打包加 `--noupx`，分发前用 `signtool` 做代码签名（含时间戳）。不要把"onedir 误报少"当作因果，它的真实优势是启动快与易排错。
 
@@ -285,24 +285,26 @@ pyinstaller --onedir --noupx --console --name MyApp ^
 
 ### 冻结态数据目录（FastHTML 专属坑）
 
-FastHTML 源代码模式把数据写在项目 `data/`，但**EXE 装进 Program Files 后该目录只读**——冻结态必须改用可写目录：
+FastHTML 源代码模式把数据写在项目 `data/`；冻结态默认把可写数据放 **EXE 同级**（安装位置由用户自定义、默认可写，程序数据一体、可整体搬移）。仅当用户把程序装进只读目录导致写入失败时，才改用 `%APPDATA%`：
 
 ```python
 import sys
 from pathlib import Path
 if getattr(sys, "frozen", False):
-    DATA_DIR = Path(os.environ["APPDATA"]) / "YourApp"   # 可写
+    DATA_DIR = Path(sys.executable).parent                # 默认：EXE 同级（安装位置用户自定义）
+    # 若装到只读目录（如 Program Files）导致写入失败，才改用下一行：
+    # DATA_DIR = Path(os.environ["APPDATA"]) / "YourApp"
     RESOURCE_DIR = Path(sys._MEIPASS)                     # 只读资源
 else:
     DATA_DIR = Path("data")
     RESOURCE_DIR = Path(".")
 ```
 
-SQLite 库、`.sesskey` 会话密钥、日志都放 `DATA_DIR`；不要把数据写到 `sys.executable.parent`（Program Files 只读会崩）。会话密钥仍用 `fast_app(secret_key=...)`，冻结态首次运行生成到 `DATA_DIR` 并持久化，保证重启后会话不失效。日志用 `logging` 落盘到 `DATA_DIR`，不依赖 `print`。
+SQLite 库、`.sesskey` 会话密钥、日志都放 `DATA_DIR`（默认 EXE 同级，随安装位置由用户自定义）；只有把程序装进只读目录时才改用 `%APPDATA%`。会话密钥仍用 `fast_app(secret_key=...)`，冻结态首次运行生成到 `DATA_DIR` 并持久化，保证重启后会话不失效。日志用 `logging` 落盘到 `DATA_DIR`，不依赖 `print`。
 
 ### 制作安装包与验证
 
-用 **Inno Setup** 把 `--onedir` 的 `dist/` 打成安装包：`winget install JRSoftware.InnoSetup.7` 安装；`.iss` 关键段（`AppId` GUID、`DefaultDirName={autopf}\YourApp`、`PrivilegesRequired=lowest`、`[Files] recursesubdirs`、`[Languages] ChineseSimplified`、`[UninstallDelete]` 干净卸载）；GUI `Compile` 或 `iscc.exe` 编译；产物做 MZ 头校验。**完整 `.iss` 模板与步骤见 pyinstaller 技能 `09-installer-innosetup`**。
+用 **Inno Setup** 把 `--onedir` 的 `dist/` 打成安装包：`winget install JRSoftware.InnoSetup.7` 安装；`.iss` 关键段（`AppId` GUID、`DefaultDirName={localappdata}\YourApp`（默认用户可写目录、用户在向导可改位置）、`PrivilegesRequired=lowest`、`[Files] recursesubdirs`、`[Languages] ChineseSimplified`、`[UninstallDelete]` 干净卸载）；GUI `Compile` 或 `iscc.exe` 编译；产物做 MZ 头校验。**完整 `.iss` 模板与步骤见 pyinstaller 技能 `09-installer-innosetup`**。
 
 交付前冒烟：安装→双击启动→首页与业务健康端点 HTTP 200→退出后端口释放→卸载无残留。有后台业务子进程时必须验证其健康端点，否则 HTTP 200 可能是"假绿"（服务在、业务崩）。通用冒烟脚本见 pyinstaller 技能 `08-smoke-test`。
 
