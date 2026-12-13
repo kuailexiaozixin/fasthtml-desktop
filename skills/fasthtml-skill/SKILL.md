@@ -5,7 +5,7 @@ description: >
   HTMX 界面、本地 HTTP 服务、源代码运行与一键启动器。
   当用户提到"fasthtml""HTMX 界面""本地 HTTP 服务""Web 应用"
   或"源码一键启动"时使用本技能。默认交付源代码项目；用户明确要 EXE 安装包时走第四种交付形态。
-version: "1.17.26"
+version: "1.17.28"
 author: agent
 agent_created: true
 platform: multi
@@ -243,7 +243,7 @@ metadata:
 ### ⑨ 交付
 
 * **任务**：填写交付清单 → 说明产物位置、用法、退出方式 → 交付确认。
-* **必读**：`references/08-delivery.md`（四种交付形态 / 一键启动器全部规则 / 交付清单 / 双用途 README / 验收）；`docs/delivery-checklist.md`（交付清单）；`docs/glossary.md`（术语）。
+* **必读**：`references/08-delivery.md`（四种交付形态 / 一键启动器全部规则 / 交付清单 / 双用途 README / 验收）；`docs/glossary.md`（术语）。
 * **要点**：交付清单须含源代码运行证据（pytest 全绿 + `启动.bat` 启动结果 + HTML 结构审计通过 `ui_audit.py`），供用户验收参考；README 必须同时服务用户（说明书）与 LLM（克隆说明书）两类读者。
 * **产出物**：已填写的源代码项目交付清单 + 双用途 README（用户说明书 + LLM 克隆说明书）。
 * **验收标准**：用户双击 `启动.bat` 即可创建项目 venv 并启动源代码应用；README 可对照克隆出同等应用。
