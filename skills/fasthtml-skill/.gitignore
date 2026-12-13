@@ -32,7 +32,7 @@ examples/*/.sync-*
 *.sqlite
 *.sqlite3
 
-# examples: 25 个上游快照目录（体积大，不入仓库；由 sync_upstream.py --ensure 自动拉取）
+# examples: 上游快照目录（体积大，不入仓库；由 sync_upstream.py --ensure 自动拉取）
 examples/FastAccounts/
 examples/FastBI/
 examples/FastBot/
@@ -52,7 +52,9 @@ examples/FastLegal/
 examples/FastMail/
 examples/FastMeet/
 examples/FastOffice/
+examples/FastPassword/
 examples/FastSheets/
+examples/FastSkills/
 examples/FastShop/
 examples/FastSlides/
 examples/FastSurvey/
