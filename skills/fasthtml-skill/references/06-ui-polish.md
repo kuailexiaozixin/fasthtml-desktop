@@ -21,15 +21,14 @@
 
 | 工具 | 作用 | 禁止事项 |
 |------|------|---------|
-| `scripts/ui_audit.py` | 反模式审计（纯 headless，13 条禁令 / AI Slop / a11y） | **禁止跳过** |
-| `scripts/ui_window_verify.py` | pywebview 原生窗口视觉质检：DOM 断言 + 可选截图（无头截图自动回退 html2canvas） | HTML 结构验证通过 ≠ 界面没问题 |
-| `scripts/ui_automate.py` | UI 交互自动化：点击/输入/导航/断言 | 验证按钮/表单/状态切换正确性 |
+| `scripts/ui_audit.py` | 反模式审计（13 条禁令 / AI Slop / a11y） | **禁止跳过** |
+| `scripts/ui_headless_verify.py` | HTML 结构验证：DOM 断言 | HTML 结构验证通过 ≠ 界面没问题 |
 
 详细用法见 `references/07-quality-gate/Test/04-ui-tools.md`。质检/自动化 exit 1 即禁止发布。
 
 ## 验收标准
 
-- 机器视觉质检通过（ui_window_verify）
+- HTML 结构验证通过（ui_headless_verify）
 - 反模式审计通过（ui_audit）
-- UI 交互自动化通过（ui_automate）
+- 交互行为按需验证
 - UI 行为变更已同步更新/新增测试

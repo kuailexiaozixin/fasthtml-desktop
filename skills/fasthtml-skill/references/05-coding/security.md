@@ -1,7 +1,7 @@
 # Web 应用安全（认证 / 会话 / CSRF / XSS）
 
-> 本专题覆盖 fasthtml-skill 应用的 **Web 层安全**，与 `02-architecture/16-non-functional.md` 的本地文件/日志脱敏、`05-coding/fasthtml-fastapi.md` 的 API 认证、`05-coding/pywebview-shell.md` 的 `webview.token` 禁令协同，构成完整安全视图。
-> 适用前提：本技能默认是**本地桌面 EXE**（单用户、本机 uvicorn）；**带登录/多人访问/公网部署**时才需要本文大部分内容。纯本地单用户工具至少遵守 §7「密钥管理」与 §6「输入与 XSS」。
+> 本专题覆盖 fasthtml-skill 应用的 **Web 层安全**，与 `02-architecture/16-non-functional.md` 的本地文件/日志脱敏、`05-coding/fasthtml-fastapi.md` 的 API 认证协同，构成 Web 层完整安全视图。
+> 适用前提：本技能默认是**本地 Web 项目**（单用户、本机 uvicorn）；**带登录/多人访问/公网部署**时才需要本文大部分内容。纯本地单用户工具至少遵守 §7「密钥管理」与 §6「输入与 XSS」。
 > 权威来源：FastHTML 官方文档 [OAuth](https://www.fastht.ml/docs/explains/oauth.html)、官方示例库 [AnswerDotAI/fasthtml-example](https://github.com/AnswerDotAI/fasthtml-example)（`oauth_example/`、`passkey/`、`image_app_session_credits/`），本机核对日期 2026-12-12。
 
 ---
@@ -163,9 +163,9 @@ def auth_redirect(code: str, session, state: str = None):
 
 > 用 `OAuth` 类时，`oauth.login_link(req)` 内部已处理 state 的传递与校验，回调 `get_auth(..., state)` 能拿到它——优先用内置方案。
 
-### 5.2 为什么本地桌面 EXE 一般不需要额外 CSRF
+### 5.2 为什么本地 Web 项目一般不需要额外 CSRF
 
-技能默认 EXE 是**单用户本机 uvicorn**（`127.0.0.1`），没有第三方站点诱导已登录浏览器的场景；CSRF 主要针对**公网多用户 + cookie 自动携带**。所以纯本地工具不必强加 state，但**一旦走 OAuth/公网部署，state 必须有**（与 `vercel-cloud-deploy.md` 协同）。
+技能默认 EXE 是**单用户本机 uvicorn**（`127.0.0.1`），没有第三方站点诱导已登录浏览器的场景；CSRF 主要针对**公网多用户 + cookie 自动携带**。所以纯本地工具不必强加 state，但**一旦走 OAuth/公网部署，state 必须有**（与 `references/08-delivery.md` §Vercel 云部署协同）。
 
 ### 5.3 passkey / WebAuthn（无密码认证，最高安全档）
 
@@ -189,7 +189,7 @@ FastHTML 的 FT 组件（FastTags）对文本子节点**自动 HTML 转义**：`
 - **只对你自己构造的、或已 sanitize 的可信内容用** `NotStr`；
 - **永远不要把用户输入 / 外部数据直接包进 `NotStr`**；
 - 用户提供的富文本（Markdown/HTML）→ 先过 sanitize 库（如 bleach/nh3），再输出；
-- 实测教训（见 `single-file-html-export.md`）：富文本片段想保留 `<b>` 标签才用 `NotStr`，且内容来自应用自身渲染。
+- 实测教训（见 `references/08-delivery.md` §单文件 HTML 导出）：富文本片段想保留 `<b>` 标签才用 `NotStr`，且内容来自应用自身渲染。
 
 ### 6.3 其他 XSS 相关纪律
 
@@ -198,7 +198,7 @@ FastHTML 的 FT 组件（FastTags）对文本子节点**自动 HTML 转义**：`
 | 内联 JS 传数据 | 用 `json.dumps()` 序列化，别手拼字符串进 `<script>` |
 | `hx-*` 属性带动态 URL | 用 `.to()` 生成（见 `ft-handlers-typing.md`），避免注入 |
 | 文件名/路径回显 | 限制在用户选定目录内（见 `16-non-functional.md` 路径穿越） |
-| 第三方 CDN 脚本 | 有 CSP 需求时自托管（见 `vercel-cloud-deploy.md` CDN/CSP 段） |
+| 第三方 CDN 脚本 | 有 CSP 需求时自托管（见 `references/08-delivery.md` §Vercel 云部署 CDN/CSP 段） |
 
 ---
 
@@ -206,9 +206,8 @@ FastHTML 的 FT 组件（FastTags）对文本子节点**自动 HTML 转义**：`
 
 1. **环境变量优先**：`AUTH_CLIENT_ID` / `AUTH_CLIENT_SECRET` / `SESSKEY` / `*_API_KEY` 一律从 `os.environ` 读；缺失即 fail-fast（`os.environ["KEY"]` 而非 `.get()`），让错误在启动期暴露。
 2. **不硬编码**：API Key、数据库口令、token、签名密钥都不写进源码（协同 `16-non-functional.md`「API Key 环境变量」）。
-3. **`.sesskey` 处理**：本地首次运行可自动生成；**只读文件系统/云部署**必须 `fast_app(secret_key=os.environ["SESSKEY"])` 显式注入，且同部署所有实例共用一把（见 `vercel-cloud-deploy.md`）。
+3. **`.sesskey` 处理**：本地首次运行可自动生成；**只读文件系统/云部署**必须 `fast_app(secret_key=os.environ["SESSKEY"])` 显式注入，且同部署所有实例共用一把（见 `references/08-delivery.md` §Vercel 云部署）。
 4. **日志脱敏**：不记录密钥、token、用户敏感参数（协同 `16-non-functional.md`）。
-5. **pywebview 场景**：`webview.token` 是 JS↔Python 桥接内部密钥，**禁止业务读取/依赖**（见 `pywebview-shell.md`）。
 
 ---
 
@@ -232,5 +231,5 @@ FastHTML 的 FT 组件（FastTags）对文本子节点**自动 HTML 转义**：`
 | 纯本地单用户 EXE | §7 密钥外置 + §6.1 依赖 FT 转义；其余可简述 |
 | + 数据库多用户（本机） | §3 session 语义 + §4 `xtra()` 行级隔离 |
 | + OAuth 登录 | §2 OAuth 类 + §5.1 state 防 CSRF + §2.4 五铁律 |
-| + 公网/Vercel | 上述全部 + §7.3 SESSKEY 注入 + `vercel-cloud-deploy.md` |
+| + 公网/Vercel | 上述全部 + §7.3 SESSKEY 注入 + `references/08-delivery.md` §Vercel 云部署 |
 | 最强认证需求 | §5.3 passkey/WebAuthn |

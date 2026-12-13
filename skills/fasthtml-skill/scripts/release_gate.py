@@ -9,8 +9,7 @@
   1. pytest                逻辑门禁（单元/集成全绿）
   2. check_routes         服务端路由显式化（APIRouter 默认路由陷阱）
   3. check_routes_linkage  前端→后端链路校验（404 死链契约断裂）
-  4. ui_window_verify     pywebview 原生窗口 UI 质检（DOM 断言 + 可选 html2canvas 截图；
-                         需运行服务，--url 提供；否则跳过）
+  4. ui_headless_verify    HTML 结构质检（DOM 断言；需运行服务，--url 提供；否则跳过）
   5. verify_imports       导入完整性（.sh，缺失则仅告警）
   6. check_refs           文件引用完整性（.sh，缺失则仅告警）
 
@@ -145,20 +144,19 @@ def main() -> int:
     else:
         print("[WARN] 未找到 check_routes_linkage.py，跳过", file=sys.stderr)
 
-    # 4. UI 视觉质检（可选，仅当提供 --url）
-    #    pywebview 原生窗口方案（DOM 断言 + 可选 html2canvas 截图），
-    #    无需额外浏览器、零浏览器授权。
+    # 4. HTML 结构质检（可选，仅当提供 --url）
+    #    HTTP + HTML 解析，零额外运行时依赖。
     if not args.skip_ui and args.url:
-        uv = resolve("ui_window_verify.py")
+        uv = resolve("ui_headless_verify.py")
         if uv:
-            gates.append(Gate("ui_window_verify 原生窗口质检",
-                              [py, uv, "--url", args.url], required=False,
-                              hint="pywebview 原生窗口直接驱动，无需额外浏览器、零浏览器授权；交付环境建议启用"))
+            gates.append(Gate("ui_headless_verify HTML 结构质检",
+                              [py, uv, args.url], required=False,
+                              hint="HTML 结构断言，零额外运行时依赖；交付环境建议启用"))
         else:
-            print("[WARN] 未找到 ui_window_verify.py，跳过 UI 视觉质检",
+            print("[WARN] 未找到 ui_headless_verify.py，跳过 HTML 结构质检",
                   file=sys.stderr)
     elif not args.skip_ui and not args.url:
-        print("[INFO] 未提供 --url，跳过 UI 视觉质检（如需请加 --url http://127.0.0.1:5001/）",
+        print("[INFO] 未提供 --url，跳过 HTML 结构质检（如需请加 --url http://127.0.0.1:5001/）",
               file=sys.stderr)
 
     # 5/6. .sh 门禁（可选）

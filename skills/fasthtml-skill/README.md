@@ -1,9 +1,9 @@
-﻿# fasthtml-skill
+# fasthtml-skill
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![skills.sh](https://skills.sh/b/kuailexiaozixin/fasthtml-skill)](https://skills.sh/kuailexiaozixin/fasthtml-skill)
 
-**FastHTML + pywebview** 桌面应用开发 **Agent Skill**——从需求澄清、FastHTML Web 开发到 pywebview 桌面壳和源代码一键启动（本地 HTTP 服务）。本技能只维护源代码开发与运行，不构建 EXE 或其他冻结产物。
+**FastHTML** Web 应用开发 **Agent Skill**——从需求澄清、架构设计、FastHTML Web 开发到源代码一键启动（本地 HTTP 服务）。本技能只维护源代码开发与运行，不构建 EXE 或其他冻结产物。
 
 > **Agent Skill 是什么？** Skill 是「指令 + 脚本 + 资源」的文件夹，AI Agent 会动态发现并加载它，以在特定任务上表现得更好。本仓库遵循 [Agent Skills 开放标准](https://agentskills.io)——**一次编写，处处使用**，可被 Claude、灵犀、Codex 等支持该标准的助手直接读取。
 
@@ -11,15 +11,15 @@
 
 ## 这是什么
 
-本技能为 AI Agent 提供一套**标准化、可复现**的 FastHTML 桌面应用开发流程，用 Web 技术栈做出带原生窗口的桌面程序：
+本技能为 AI Agent 提供一套**标准化、可复现**的 FastHTML Web 应用开发流程，用 Python 技术栈构建可本地运行、可部署的 Web 应用：
 
-- **Web 技术栈做桌面**：FastHTML + HTMX 构建界面，pywebview 提供原生窗口（WebView2 渲染）
+- **服务端渲染界面**：FastHTML + HTMX 构建界面，本地 uvicorn 提供 HTTP 服务
 - **权威文档 HARD-GATE**：官方 `references/05-coding/fasthtml/fasthtml-llms.txt` 与 pyskills `doc(fasthtml.skill)` 是优先入口，但索引/指南不是全文，必须按链接抓取正文
 - **23 个参考实现**：`examples/` 为 FastOffice 套件（ERP、财务、HRM、BI、文档、表格、法务、CRM、数据治理等真实业务场景）
-- **完整质量门禁**：路由联动检查、引用检查、无头 UI 验证、release gate
-- **一键源代码启动**：项目内 `.venv`、依赖预检与 pywebview 窗口启动由 `启动.bat` + `launcher.py` 管理
+- **完整质量门禁**：路由联动检查、引用检查、HTML 结构验证、release gate
+- **一键源代码启动**：项目内 `.venv`、依赖预检与本地服务启动由 `启动.bat` + `launcher.py` 管理
 
-适合：需要现代 Web 界面、又希望以**原生桌面应用**交付的业务系统。
+适合：需要现代 Web 界面、希望以**本地 Web 应用**交付的业务系统。
 
 ---
 
@@ -28,7 +28,6 @@
 | 层 | 选型 | 说明 |
 |----|------|------|
 | Web 框架 | **FastHTML** | 基于 Starlette + HTMX 的 Python Web 框架 |
-| 桌面壳 | **pywebview** | 原生窗口内嵌 WebView2 渲染 |
 | 交互 | **HTMX** | 服务端驱动的前端交互 |
 | 运行时 | Python 3.11+ | 项目依赖安装在本地 `.venv` |
 | 一键启动 | `启动.bat` + `launcher.py` | 创建项目环境并启动源代码应用 |
@@ -114,7 +113,7 @@ dsh plugin --profile web add /绝对路径/fasthtml-skill-main
 
 启动 dsh Web UI 后，对 Agent 说一句即可触发，例如：
 
-> 「用 fasthtml-skill 技能，帮我做一个带 Web 界面的客户管理桌面程序，并配置好源代码一键启动。」
+> 「用 fasthtml-skill 技能，帮我做一个带 Web 界面的客户管理系统，并配置好源代码一键启动。」
 
 Agent 会调用 `skill` 工具加载本技能，按 `SKILL.md` 的工作流完成从脚手架到源代码运行与交付的链路。
 
@@ -140,7 +139,7 @@ fasthtml-skill/
 │   └── ...
 ├── templates/                  # 源代码项目脚手架与共享启动器
 │   ├── shared/launcher.py
-│   └── project-blueprints/web-desktop-source/
+│   └── project-blueprints/web-source/
 ├── scripts/                    # 源代码启动、同步与质量检查工具
 ├── examples/                   # FastHTML 示例与启动策略
 ├── docs/                       # 交付清单、术语表与排障
@@ -159,7 +158,7 @@ fasthtml-skill/
 2. **写 FastHTML 代码前**：先读 `references/05-coding/fasthtml/fasthtml-llms.txt`（官方索引，HARD-GATE），再按链接抓取具体 API/教程页面；pyskills 环境先用 `doc(fasthtml.skill)`。
 3. **生成项目**：用 `templates/` 脚手架（`bootstrap_project.sh` / `ensure_uv_env`）初始化。
 4. **开发迭代**：FastHTML 路由 + HTMX 交互，参考 `examples/` 中与业务最接近的项目。
-5. **质量门禁**：路由联动检查 + 引用检查 + 无头 UI 验证 + `release_gate.py`。
+5. **质量门禁**：路由联动检查 + 引用检查 + HTML 结构验证 + `release_gate.py`。
 6. **源代码启动**：使用项目的 `启动.bat` + `launcher.py`；本技能不构建冻结产物。
 
 ---

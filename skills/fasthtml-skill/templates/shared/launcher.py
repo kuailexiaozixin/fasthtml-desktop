@@ -7,8 +7,8 @@
 
 设计铁律（见 SKILL.md §标准交付物 / references/04-project-init.md）：
   * **bat 只派发、Python 做决策**：`启动.bat` 仅 `cd` + 确认 PATH 有 python +
-    调用 `python launcher.py %*`（≤8 行）。依赖预检 / 安装 / 降级防护 / WebView2
-    探测 / 日志取证全部在本引擎，用 `sys.executable` 天然消除解释器二义性。
+    调用 `python launcher.py %*`（≤8 行）。依赖预检 / 安装 / 降级防护 /
+    日志取证全部在本引擎，用 `sys.executable` 天然消除解释器二义性。
   * **依赖预检必须解析 requirements.txt 逐条检查**，禁止写死模块名子集（会假阳性放行）。
   * **禁止降级用户已装包**：安装前用 `pip install --dry-run --report` 预演，
     检出任何 downgrade（含传递依赖）即告警中止。
@@ -29,8 +29,8 @@
         不是借版本互斥之名行规避之实（与铁律「禁止用隔离规避非冲突」不冲突）。
 
 用法：
-    python launcher.py            # 桌面窗口模式
-    python launcher.py server     # 无头模式（SERVER_ONLY=1，CI / 服务器）
+    python launcher.py            # Web 服务模式
+    python launcher.py server     # 仅服务模式（SERVER_ONLY=1，CI / 服务器）
     python launcher.py --check    # 只做依赖体检，不启动
 """
 from __future__ import annotations
@@ -52,7 +52,7 @@ TAG = "[launcher]"
 
 # launcher.json 字段默认值（examples 行为）。真实项目经 bootstrap 生成时会覆盖。
 _DEFAULTS = {
-    "app_name": "FastHTML Desktop App",
+    "app_name": "FastHTML Web App",
     "entry": None,            # None = 自动探测 src/main.py -> main.py
     "use_venv": False,        # 真实项目用 true（建 .venv）
     "isolated_venv": "",      # 非空 = 版本互斥示例：目录外隔离环境并 re-exec
@@ -94,7 +94,6 @@ PIP_INDEX = CFG["pip_index"]
 # 分发名 -> import 名（仅在 importlib.metadata 查不到时兜底）
 _DIST2MOD = {
     "python-fasthtml": "fasthtml",
-    "pywebview": "webview",
     "python-dotenv": "dotenv",
     "pillow": "PIL",
     "pyyaml": "yaml",
@@ -280,30 +279,6 @@ def plan_downgrades(specs: list[str], tee: Tee) -> list[tuple[str, str, str]]:
     return downs
 
 
-# ------------------------------------------------------------------ WebView2
-def check_webview2() -> bool:
-    if sys.platform != "win32":
-        return True
-    key = r"SOFTWARE\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
-    try:
-        import winreg
-        for hive, sub in ((winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\WOW6432Node" + key[len("SOFTWARE"):]),
-                          (winreg.HKEY_LOCAL_MACHINE, key),
-                          (winreg.HKEY_CURRENT_USER, key)):
-            try:
-                with winreg.OpenKey(hive, sub):
-                    return True
-            except OSError:
-                continue
-    except Exception:
-        pass
-    for env in ("ProgramFiles(x86)", "ProgramFiles", "LOCALAPPDATA"):
-        base = os.environ.get(env)
-        if base and Path(base, "Microsoft", "EdgeWebView", "Application").exists():
-            return True
-    return False
-
-
 # ------------------------------------------------------------------ 切解释器重入
 def reexec(py: Path, tee: Tee) -> None:
     """切换到 `py` 解释器重新执行本文件，并以子进程退出码退出。
@@ -338,7 +313,7 @@ def venv_home() -> Path:
     """隔离环境的统一落点：**永远在项目目录之外**，保证技能/示例目录零膨胀。
 
     Windows 下统一落在用户指定的 D:\临时环境（可用 FD_VENV_HOME 覆盖），
-    与 hermes-desktop 技能一致；非 Windows 回退到用户主目录 .cache，避免硬编码盘符。
+    与本技能的隔离环境约定一致；非 Windows 回退到用户主目录 .cache，避免硬编码盘符。
     """
     if os.environ.get("FD_VENV_HOME"):
         return Path(os.environ["FD_VENV_HOME"])
@@ -349,6 +324,7 @@ def venv_home() -> Path:
             return candidate
         except Exception:
             pass
+        root = os.environ.get("LOCALAPPDATA") or os.path.expanduser("~")
         root = os.environ.get("LOCALAPPDATA") or os.path.expanduser("~")
         return Path(root) / "fasthtml-skill" / "venvs"
     return Path(os.path.expanduser("~")) / ".cache" / "fasthtml-skill" / "venvs"
@@ -512,7 +488,6 @@ def launch(entry: Path, tee: Tee, headless: bool) -> int:
     env.setdefault("PYTHONUNBUFFERED", "1")
     if headless:
         env["SERVER_ONLY"] = "1"
-        env["RD_NO_GUI"] = "1"
 
     tee.write(f"{TAG} 启动 {APP_NAME} —— {entry.name}（日志同步写入 {LOG_PATH.name}）")
     tee.write("-" * 60)
@@ -524,9 +499,9 @@ def launch(entry: Path, tee: Tee, headless: bool) -> int:
         for line in p.stdout:                           # 实时 tee，不做全量重定向
             line = line.rstrip()
             tee.write(line)
-            if "WEBVIEW_WINDOW_OPENED" in line:
+            if "服务启动：" in line:
                 opened = True
-            if "WEBVIEW_WINDOW_CLOSED" in line:
+            if "正在退出" in line:
                 closed = True
     except KeyboardInterrupt:
         p.terminate()
@@ -536,13 +511,11 @@ def launch(entry: Path, tee: Tee, headless: bool) -> int:
     if closed or (headless and rc == 0):
         tee.write(f"{TAG} {APP_NAME} 已正常退出。")
     elif opened:
-        tee.write(f"{TAG} 窗口曾打开但事件循环异常退出（退出码 {rc}）。")
+        tee.write(f"{TAG} 服务曾启动但进程异常退出（退出码 {rc}）。")
     elif rc != 0:
         tee.write(f"{TAG} 启动失败（退出码 {rc}）。请查看上方错误。")
-        if sys.platform == "win32" and not check_webview2():
-            tee.write(f"{TAG} 可能原因：未安装 Microsoft WebView2 Runtime。")
     else:
-        tee.write(f"{TAG} 应用未打开窗口即退出。")
+        tee.write(f"{TAG} 应用已退出。")
     return rc
 
 
@@ -580,7 +553,7 @@ def start_side_processes(tee: Tee) -> None:
     进程退出时由 atexit + 信号自动回收，无需示例自己手搓 subprocess。
 
     语义：把"多进程 / 外部服务"示例（如 #01 FastHTML UI + langgraph dev）的监管收归统一壳，
-    桌面入口（desktop.py）只需打开窗口，不必再 `subprocess.Popen` 拉服务、再自己清理。
+    Web 应用入口只管服务生命周期，不必再 `subprocess.Popen` 拉起后台服务、再自己清理。
     每个 spec：{"cmd":[...], "cwd":"."（默认 HERE）, "wait_port":int, "wait_timeout":30}。
     """
     if not SIDE_PROCESSES:
@@ -722,13 +695,8 @@ def main() -> int:
         tee.close()
         return 0
 
-    # 2.5) 伴随子进程（外部服务，如 langgraph dev）：由统一壳监管，桌面入口只管开窗
+    # 2.5) 伴随子进程（外部服务，如 langgraph dev）：由统一壳监管
     start_side_processes(tee)
-
-    # 2) WebView2（Windows 桌面窗口硬依赖）
-    if not headless and not check_webview2():
-        tee.write(f"{TAG} 警告：未检测到 Microsoft WebView2 Runtime，桌面窗口可能打不开。")
-        tee.write("    下载：https://developer.microsoft.com/zh-cn/microsoft-edge/webview2/")
 
     if STARTUP_NOTE:
         tee.write(STARTUP_NOTE)

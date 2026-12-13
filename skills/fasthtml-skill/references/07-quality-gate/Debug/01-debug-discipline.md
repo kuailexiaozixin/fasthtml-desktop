@@ -38,7 +38,7 @@ bug 报告
   ↓
 测试 PASS（证明修好）
   ↓
-跑全量 pytest + 原生窗口/HTML 审计（无回归）
+跑全量 pytest + HTML 结构审计（无回归）
 ```
 
 复杂 bug：派 subagent 写复现测试（不含修复知识，测试更健壮），主 agent 验证失败后实现修复。
@@ -55,7 +55,7 @@ bug 报告
 - CI 层对整轮加 `--reruns` 或作业重试；
 - 重复跑**只能兜底偶发环境抖动**，不能掩盖真实失败；若某测试频繁 flaky，必须修根因（竞态 / 未隔离状态 / 时间依赖）。
 
-> 与 `../Test/01-test-driven-development.md` §7 分层一致：重复跑只用于 pytest 逻辑层；UI / 视觉层由 `ui_window_verify.py` 在窗口就绪后做断言兜底 flaky，不靠重复跑掩盖渲染时序问题。
+> 与 `../Test/01-test-driven-development.md` §7 分层一致：重复跑只用于 pytest 逻辑层；UI / 视觉层由 `ui_headless_verify.py` 做断言兜底 flaky，不靠重复跑掩盖渲染时序问题。
 
 
 ### 9.2 改后干净复测回路（防「改了但没生效」假象）
@@ -67,7 +67,7 @@ bug 报告
 1. `netstat -ano | findstr :<端口>` 找出占用 dev 端口的 PID，`taskkill /F /PID <pid>` 杀掉旧进程；
 2. `find src -name __pycache__ -exec rm -rf {} +` 清掉字节码缓存（否则 uvicorn 可能加载旧 `.pyc`）；
 3. 用**全新端口**启动 uvicorn，避开残留绑定（旧进程未真正退出时会占着原端口，导致新进程绑定失败、curl 仍命中旧进程）；
-4. **复测前先验证服务端内容**：`curl` 首页并 `grep` 确认下发的 CSS / 路由**已含新规则**，再跑原生窗口质检。第 4 步能根除「改了但没生效」的假象——大多数「改了没用」其实是命中了旧进程。
+4. **复测前先验证服务端内容**：`curl` 首页并 `grep` 确认下发的 CSS / 路由**已含新规则**，再跑 HTML 结构质检。第 4 步能根除「改了但没生效」的假象——大多数「改了没用」其实是命中了旧进程。
 
 ---
 

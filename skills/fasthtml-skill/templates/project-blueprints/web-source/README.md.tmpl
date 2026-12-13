@@ -1,19 +1,19 @@
 # {{APP_NAME}}
 
-FastHTML + pywebview 桌面应用，以 Python 源代码运行。
+FastHTML Web 应用，以 Python 源代码运行。
 
 ## 使用
 
 1. 安装 Python 3.11 或更高版本，并在安装时启用 PATH。
-2. 双击 `启动.bat`。首次启动会在项目目录创建 `.venv`、安装 `requirements.txt` 中缺少的依赖，然后启动桌面窗口。
-3. 关闭窗口或按 `Ctrl+C` 退出。
+2. 双击 `启动.bat`。首次启动会在项目目录创建 `.venv`、安装 `requirements.txt` 中缺少的依赖，然后启动本地 Web 服务。
+3. 按 `Ctrl+C` 退出。
 
-需要无头 HTTP 服务时，可运行 `启动.bat server`。Windows 桌面窗口需要 Microsoft WebView2 Runtime。
+`启动.bat server` 仅启动 HTTP 服务，不开控制台之外的界面。
 
 ## 开发
 
 - `src/app.py`：FastHTML 页面、路由和业务入口。
-- `src/main.py`：源代码运行入口，启动本地 uvicorn 服务并打开 pywebview 窗口。
+- `src/main.py`：源代码运行入口，启动本地 uvicorn Web 服务。
 - `src/dev_main.py`：可选的热重载开发服务器，由 `bootstrap_project.ps1 -DevMode` 生成。
 - `launcher.py` + `launcher.json`：一键启动决策层；真实项目使用项目内 `.venv`，依赖不会安装到用户全局 Python。
 - `requirements.txt`：启动器检查并安装的运行时依赖。

@@ -162,11 +162,11 @@ def index():
 
 | 方案 | 风格 | 何时使用 | 位置 |
 | --- | --- | --- | --- |
-| **内联 CSS / `layout.py` 设计系统** | 完全可控，默认路线 | 大多数桌面应用与业务后台 | 本文档与项目 `layout.py` |
+| **内联 CSS / `layout.py` 设计系统** | 完全可控，默认路线 | 大多数业务后台与 Web 应用 | 本文档与项目 `layout.py` |
 | **AnswerUI**（默认之外的优先增强 / 建议方案） | 语义标记 + CSS 变量 + cascade layers；少量原生 JS 行为 | 希望语义 HTML、少 JS、强定制；建议项目采用 FastHTML >=0.15.1 / HTMX 4 | `./answerui/answerui-reference.md`（实时 `doc(answerui.skill)`） |
 | ~~Pico CSS~~ | FastHTML 默认样式层 | **本技能不采用**，以 `pico=False` 关闭 | — |
 
-> **AnswerUI 推荐说明**：AnswerUI 是本技能在默认方案（FastHTML + HTMX + pywebview + Surreal + css-scope-inline + 图标三方案）之外优先推荐的增强方案，语义化与可定制性优秀。若项目已在 FastHTML >=0.15.1 / HTMX 4 上（技能共享 venv 实测 0.15.2，examples 依赖声明 `>=0.12` 不锁版本），建议直接采用；接入前在隔离 venv 确认实际版本并检查源代码运行时的 HTMX 4 与 AnswerUI 静态资源。本技能不处理冻结产物的资源收集。
+> **AnswerUI 推荐说明**：AnswerUI 是本技能在默认方案（FastHTML + HTMX + Surreal + css-scope-inline + 图标三方案）之外优先推荐的增强方案，语义化与可定制性优秀。若项目已在 FastHTML >=0.15.1 / HTMX 4 上（技能共享 venv 实测 0.15.2，examples 依赖声明 `>=0.12` 不锁版本），建议直接采用；接入前在隔离 venv 确认实际版本并检查源代码运行时的 HTMX 4 与 AnswerUI 静态资源。本技能不处理冻结产物的资源收集。
 
 **设计系统统一收敛**：全站视觉一致性不靠逐页写样式，而靠统一的 `layout.py`——把 CSS 变量、`page()` 布局壳、通用组件集中在表示层一个模块（参照 FastERP `web/layout.py`：`LAYOUT_CSS` + `page()` 框架承载全站一致性）。⑤ 编码时所有页面都经 `page()` 壳渲染，⑥ 完善时只需改设计系统一处。
 
@@ -208,7 +208,7 @@ def index():
 | **数据管理型**（仪表盘、CRUD 后台、表单工具、表格密集） | 按骨架直接实现 + `ui_audit.py` 审计即可         | 布局以列表/表单/表格为主，基础排版与自定义设计系统已足够；**不追求像素级打磨**，确认结构后用 ui\_audit 守住反模式门禁即可 |
 | **工具型 / API 查询型**（单页表单 + 结果展示）   | 轻量实现（表单 + 结果区占位）                  | 参考 `examples/01-announcement-downloader`                              |
 
-> 无论哪种分级，**禁止跳过** **`ui_audit.py`** **反模式审计**（纯 headless，零 GUI 依赖）。视觉密集型额外建议结合 pywebview 原生窗口质检做机器视觉复检（见 09-Check&Test&Debug/Test/03-smoke-and-delivery.md 的 pywebview 原生视觉质检 `ui_window_verify.py`）。
+> 无论哪种分级，**禁止跳过** **`ui_audit.py`** **反模式审计**。视觉密集型页面建议做渲染后的 DOM 复查。
 
 > 两级投入并不违背"界面与业务一体"，差别只在**迭代重心**：数据管理型状态机复杂（订单 Confirm→Deliver→Invoice→Pay 每一步 UI 分支不同），先打磨观感会随业务接入而失效，故按骨架实现 + 审计收口；视觉密集型页面形态稳定、业务逻辑薄，视觉优先迭代不会因接业务而重做。两者都**不制作独立纯界面原型文件**、都不脱离真实内容打磨。
 
@@ -236,8 +236,6 @@ app, rt = fast_app(live=True)  # 开发期用 live=True，改代码后浏览器�
 
 ⑤ 跑通功能与界面骨架后，⑥ 逐页打磨观感（布局、视觉层级、间距、对比度、状态反馈），并用机器视觉质检收口：
 
-- `scripts/ui_window_verify.py`（pywebview 原生窗口视觉质检，可选 html2canvas 无头截图）
-- `scripts/ui_automate.py`（UI 交互自动化）
 - `scripts/ui_audit.py`（反模式审计，禁止跳过）
 
 ### 迭代日志
@@ -257,8 +255,8 @@ app, rt = fast_app(live=True)  # 开发期用 live=True，改代码后浏览器�
 
 > **⚠️ 高频真实 bug**：菜单/按钮的图标字段常存成字符串名（如 `"dashboard"`、`"folder"`、`"alert"`），
 > 若直接 `Span(icon_name, cls="nav-icon")` 渲染，浏览器会把图标名当**纯文本**显示，再被 `.nav-icon { width: 20px }` 截断，
-> 与相邻标签重叠成 `dash仪表盘d`、`fold研发项目`。**这在 HTML 层完全合法（无报错、状态 200），需 pywebview 原生视觉质检（渲染后 DOM 检查，见 09-Check&Test&Debug/Test/03-smoke-and-delivery.md 测试项五）才能发现**，
-> 是纯 HTML 无头审计（ui\_audit.py / ui\_headless\_verify.py）的盲区。
+> 与相邻标签重叠成 `dash仪表盘d`、`fold研发项目`。**这在 HTML 层完全合法（无报错、状态 200），需渲染后 DOM 检查才能发现**，
+> 是纯 HTML 结构审计（ui\_audit.py / ui\_headless\_verify.py）的盲区。
 
 图标三种正确做法：
 
@@ -293,7 +291,7 @@ Span(NotStr(ICON_SVGS.get(icon, "")), cls="nav-icon")
 ```
 
 > **验收**：渲染 HTML 里应出现 `<svg`，且**不应出现**任何图标名裸文本（`dashboard`/`folder`/`alert` 等）。
-> 纯 HTML 断言可查这两条，但视觉对齐需经 pywebview 原生视觉质检确认（见 09-Check&Test&Debug/Test/03-smoke-and-delivery.md 测试项五）。
+> 纯 HTML 断言可查这两条，但视觉对齐需经渲染后 DOM 检查确认。
 
 ***
 
@@ -396,4 +394,4 @@ def settings():
 
 * [ ] ⑤ 编码后界面可带真实数据在浏览器中正常运行预览
 
-* [ ] ⑥ 界面完善后通过 `ui_audit` / `ui_window_verify` / `ui_automate` 质检
+* [ ] ⑥ 界面完善后通过 `ui_audit` / `ui_headless_verify` 质检

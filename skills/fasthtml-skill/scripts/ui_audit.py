@@ -1,9 +1,9 @@
 """
-ui_audit.py — 无头 UI 审计工具
+ui_audit.py — UI 审计工具
 
-基于 fasthtml-skill 自定义界面禁令的纯 Python 无头 UI 审计实现。
+基于 fasthtml-skill 自定义界面禁令的纯 Python UI 审计实现。
 无需 Node.js / Playwright 环境，
-直接对运行中的 HTTP 服务页面做纯 requests + bs4 审计（零 GUI 依赖）。
+直接对运行中的 HTTP 服务页面做纯 requests + bs4 审计。
 
 使用方式（支持单个或多个 URL，空格分隔）：
     python scripts/ui_audit.py http://127.0.0.1:5001/
@@ -165,12 +165,12 @@ def audit_page(url: str, html: str | None = None, ignore: set | None = None) -> 
     css_combined = html + "\n" + external_css      # 原大小写：供正则（如 color:）匹配
     css_combined_lower = css_combined.lower()        # 供关键词匹配
 
-    # ── 0c. 图标名当文本渲染（硬伤：视觉重叠 bug，无头审计盲区）──
+    # ── 0c. 图标名当文本渲染（硬伤：视觉重叠 bug，结构审计盲区）──
     # 设计系统里图标容器常带 icon 类（nav-icon / icon / sidebar-icon / menu-icon / btn-icon），
     # 正确实现应内嵌 <svg>/<img>/<use> 或字体图标 class；若容器里只有裸英文字符串（图标名），
     # 说明把图标名当文本渲染了（本项目的真实 bug：Span("dashboard", cls="nav-icon") →
     # 显示成 "dash仪表盘d" 与中文标签重叠）。HTML 合法、HTTP 200，纯文本审计看不到，
-    # 必须靠此规则 + pywebview 原生窗口视觉质检（ui_window_verify.py）兜底。
+    # 必须靠此规则 + HTML 结构审计兜底。
     ICON_CONTAINER_RE = re.compile(
         r"(^|[\s_-])(nav-?icon|icon|menu-?icon|sidebar-?icon|btn-?icon)([\s_-]|$)",
         re.I,
@@ -320,7 +320,7 @@ def audit_accessibility(soup: BeautifulSoup, url: str, result: AuditResult):
     """轻量可访问性审计（来自 playwright accessibility 思路，纯 HTML 解析，不引 axe/Playwright）。
 
     覆盖：img alt、label 关联、input 可访问名、button 可访问名、标题层级跳跃。
-    均为信息级（SEV_UX），不阻断发布；与 ui_window_verify.py 的 WCAG 对比度（UX 级）互补。
+    均为信息级（SEV_UX），不阻断发布；与 HTML 结构审计的 WCAG 对比度（UX 级）互补。
     """
     # 1) 图片缺 alt（装饰图用 alt="" 合法，仅「完全缺少 alt 属性」才告警；aria-hidden/presentation 跳过）
     for img in soup.find_all("img"):

@@ -22,8 +22,8 @@
 3. 新增参考实现放入 `examples/`，并登记到 `examples/README.md`。
 4. 保持三条铁律不被破坏：
    - 写 FastHTML 代码前必读 `references/05-coding/fasthtml-refs/fasthtml-llms-ctx-full.txt`（HARD-GATE）
-   - 质量门禁（路由联动检查 + 引用检查 + 无头 UI 验证）必须通过
-   - 源代码启动器、FastHTML 文档与 pywebview API 参考保持一致
+   - 质量门禁（路由联动检查 + 引用检查 + HTML 结构验证）必须通过
+   - 源代码启动器与 FastHTML 文档保持一致
 5. 提交信息简洁清晰，描述改动意图。
 
 ## 安全
@@ -32,5 +32,5 @@
 
 ## 开发环境
 
-- 技术栈：FastHTML + pywebview + HTMX，源代码模式与一键启动器（详见 `README.md`）
+- 技术栈：FastHTML + HTMX，Web 源码模式与一键启动器（详见 `README.md`）
 - 本地可运行 `scripts/` 下的校验脚本做回归验证。

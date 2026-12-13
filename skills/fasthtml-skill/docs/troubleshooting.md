@@ -1,6 +1,6 @@
-﻿# 排障指南
+# 排障指南
 
-> 聚焦 FastHTML + pywebview 桌面应用常见的组合场景排障，
+> 聚焦 FastHTML Web 应用常见的组合场景排障，
 > 以及本技能特有的源代码启动与运行问题。
 
 ---
@@ -48,12 +48,6 @@ app, rt = fast_app(
 )
 ```
 
-### pywebview 窗口白屏
-
-1. 检查 FastHTML 服务是否在运行：浏览器访问 `http://127.0.0.1:5001`
-2. 如果浏览器能访问但窗口白屏 → 服务启动时序问题，添加 `wait_for_server()`
-3. 如果都访问不了 → 端口被占用，使用 `find_free_port()` 自动探测
-
 ### HTMX 请求返回完整页面而非片段
 
 **原因**：请求缺少 `HX-Request` 头。
@@ -75,13 +69,6 @@ Button("加载", hx_get="/data", hx_target="#result")
 
 真实项目应由 `launcher.json` 设置 `use_venv=true`。启动器会在项目目录创建 `.venv`，逐条检查 `requirements.txt` 并把缺失依赖安装到该环境。检查 `requirements.txt` 是否包含运行依赖，查看 `启动诊断.log` 获取 pip 的错误信息；不要改用用户全局 Python。
 
-### pywebview 窗口白屏
-
-1. 用浏览器打开 `http://127.0.0.1:<PORT>/healthz`，确认源代码服务有响应。
-2. 若服务不可达，查看控制台与 `启动诊断.log` 中的启动错误，并确认端口可用。
-3. 若服务可达但窗口白屏，检查入口是否在创建窗口前等待服务就绪，并使用 `127.0.0.1`。
-4. Windows 桌面窗口还需要 Microsoft WebView2 Runtime；启动器会提示如何安装。
-
 ### HTMX 请求返回完整页面而非片段
 
 **原因**：请求缺少 `HX-Request` 头。
@@ -95,11 +82,11 @@ Button("加载", hx_get="/data", hx_target="#result")
 
 ## 四、组合场景排障（本技能特有）
 
-### 窗口白屏但 HTTP 服务正常
+### 页面空白但 HTTP 服务正常
 
-**根因**：pywebview 加载 URL 时 FastHTML 服务尚未就绪。
+**根因**：FastHTML 服务尚未就绪。
 
-**修复**：在开窗口前等待服务就绪：
+**修复**：在请求页面前等待服务就绪：
 ```python
 import requests
 for _ in range(30):
@@ -110,7 +97,7 @@ for _ in range(30):
         import time; time.sleep(1)
 ```
 
-### 关闭窗口后进程不退出
+### 服务停止后进程不退出
 
 **根因**：uvicorn 线程不是 daemon 线程。
 
@@ -122,7 +109,7 @@ for _ in range(30):
 
 **修复**：使用 `find_free_port()` 自动探测空闲端口。
 
-### 源代码窗口能打开但页面加载失败
+### 服务能打开但页面加载失败
 
 **根因**：使用 `localhost` 而非 `127.0.0.1`，某些环境 localhost 解析被拦截。
 
@@ -136,12 +123,6 @@ for _ in range(30):
 - 代码输出中不要使用 emoji
 - 使用 `[OK]` / `[FAIL]` 替代 ✅ / ❌
 - 必要时在入口设置 `sys.stdout.reconfigure(encoding='utf-8')`
-
-### WebView2 运行时缺失
-
-**根因**：用户电脑未安装 WebView2 Runtime（Windows 10/11 通常已内置）。
-
-**修复**：提示用户下载安装 [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。
 
 ### `run_command` 120s 超时导致项目操作中断
 
@@ -171,7 +152,7 @@ for _ in range(30):
 
 ### UI 视觉质检常见误报与修复
 
-> 以下案例来自 `examples/01-hermes-desktop` 的 `ui_window_verify.py` 实际运行，2026-08-08 / 08-09 验证。
+> 以下案例来自 HTML 结构审计脚本的实际运行（2026-08-08 / 08-09 验证），均为 Web 页面 CSS/DOM 层的判据问题。
 
 **现象**：脚本报告"几何重叠"或"对比度不达标"的缺陷，但人工视觉检查页面显示正常。
 
@@ -183,7 +164,7 @@ for _ in range(30):
 
 **根因 2：浅色主题文字对比度不达标**
 
-在 `examples/01-hermes-desktop` 上，浅色主题的 CSS 变量 `--text-faint`、`--text-dim`、`--accent` 在浅色背景上的对比度比值分别为 2.39、2.97、4.16，均低于 WCAG 2.1 AA 标准要求的 4.5:1。脚本正确检出这些缺陷，但人工视觉检查时因颜色"看起来还行"而容易忽略。
+在浅色主题的界面上，CSS 变量 `--text-faint`、`--text-dim`、`--accent` 在浅色背景上的对比度比值分别为 2.39、2.97、4.16，均低于 WCAG 2.1 AA 标准要求的 4.5:1。脚本正确检出这些缺陷，但人工视觉检查时因颜色"看起来还行"而容易忽略。
 
 **修复**：将 `--text-faint` 从浅灰调深、`--text-dim` 从灰调深、`--accent` 从浅蓝调深，确保所有文字颜色与背景对比度 ≥ 4.5:1。共修复 **6 处**对比度问题。
 
@@ -192,13 +173,6 @@ for _ in range(30):
 侧边栏容器 `overflow:visible`（默认值），内部 `conv-list` 设置了 `min-height` 导致内容超出容器高度，底部按钮被裁切且无法滚动到达。脚本正确检出了横向/纵向溢出。
 
 **修复**：将侧边栏设为 `overflow-y:auto` 并移除 `conv-list` 的 `min-height`。
-
-**验证结果**：修复后 `ui_window_verify.py` 复跑 **0 缺陷通过**。
-
-**经验总结**：
-- `isClipped()` 守卫是重叠检测的必备组件，否则可滚动容器内元素会产生大量假阳性。
-- 浅色主题的文字颜色必须用工具验证对比度，人工视觉不可靠（人眼对低对比度不敏感）。
-- 可滚动容器必须显式设置 `overflow:auto` 或 `overflow-y:auto`，禁止依赖 `visible` 默认值。
 
 ---
 

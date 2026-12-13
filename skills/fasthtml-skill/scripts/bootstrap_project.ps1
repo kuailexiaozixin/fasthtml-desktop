@@ -1,5 +1,5 @@
 ﻿# bootstrap_project.ps1 — 初始化 fasthtml-skill 项目骨架
-# 生成 web-desktop-source 蓝图
+# 生成 web-source 蓝图
 # UTF-8 with BOM + CRLF
 
 param(
@@ -52,7 +52,7 @@ if ($PackageName -and $PackageName -notmatch '^[A-Za-z_][A-Za-z0-9_]*$') {
 
 $scriptDir = Split-Path $MyInvocation.MyCommand.Path -Parent
 if (-not $BlueprintDir) {
-    $BlueprintDir = Join-Path $scriptDir "..\templates\project-blueprints\web-desktop-source"
+    $BlueprintDir = Join-Path $scriptDir "..\templates\project-blueprints\web-source"
 }
 $BlueprintDir = Resolve-Path $BlueprintDir
 

@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 TEMPLATES = ROOT / "templates"
-BLUEPRINT = TEMPLATES / "project-blueprints" / "web-desktop-source"
+BLUEPRINT = TEMPLATES / "project-blueprints" / "web-source"
 BOOTSTRAP = ROOT / "scripts" / "bootstrap_project.ps1"
 
 

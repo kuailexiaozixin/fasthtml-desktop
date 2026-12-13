@@ -54,9 +54,9 @@ uv run myapp
 
 ### 4. UI 反模式检查（设计质量门禁）
 
-> 适用于 FastHTML 桌面应用的所有 UI 页面。
+> 适用于 FastHTML Web 应用的所有 UI 页面。
 >
-> **执行方式**：纯 Python 审计（无需 Node.js）：`python scripts/ui_audit.py http://127.0.0.1:PORT`；有窗口环境时再叠加 pywebview 原生窗口视觉质检（见 `../Test/03-smoke-and-delivery.md` 测试项五）。
+> **执行方式**：纯 Python 审计（无需 Node.js）：`python scripts/ui_audit.py http://127.0.0.1:PORT`。
 
 每次 UI 代码写入后，按顺序执行以下检查。
 
@@ -66,7 +66,7 @@ uv run myapp
 
 可通过 `python scripts/ui_audit.py http://127.0.0.1:PORT` 自动检测（推荐），或逐项核对下方表格。
 
-> **禁止跳过门禁**：`ui_audit.py` 是纯 `requests` + `bs4` 的**无头审计**，不依赖 Node.js / Playwright / 浏览器 GUI（项目 venv 已具备依赖）。**任何环境下都没有"环境不支持"的借口跳过它。** 脚本对纯黑白文字、页面不可达等「禁令」级问题返回**非零退出码**，发布前必须运行且通过（exit 0）。
+> **禁止跳过门禁**：`ui_audit.py` 是纯 `requests` + `bs4` 的 **HTML 审计**，不依赖 Node.js / Playwright（项目 venv 已具备依赖）。**任何环境下都没有"环境不支持"的借口跳过它。** 脚本对纯黑白文字、页面不可达等「禁令」级问题返回**非零退出码**，发布前必须运行且通过（exit 0）。
 >
 > **新增（P0 可访问性审计）**：`ui_audit.py` 现额外做轻量 a11y lint（信息级 SEV_UX，不阻断）：`<img>` 缺 `alt`、`<input>` 缺可访问名（无 `label[for]` / `aria-label` / 包裹 label）、`<label for>` 悬空、`<button>` 缺可访问名、标题层级跳跃（h1→h3）。纯 HTML 解析，不引 axe / Playwright。
 

@@ -1,6 +1,6 @@
 # AnswerUI 参考（优先增强 / 建议方案）
 
-> **状态**：本技能在默认方案（FastHTML + HTMX + pywebview + Surreal + css-scope-inline + 图标三方案）之外**优先推荐的 UI 增强方案**。需要现成的语义化样式层与组件体系时，建议采用 AnswerUI；接入前确认项目使用 `python-fasthtml>=0.15.1` / HTMX 4。
+> **状态**：本技能在默认方案（FastHTML + HTMX + Surreal + css-scope-inline + 图标三方案）之外**优先推荐的 UI 增强方案**。需要现成的语义化样式层与组件体系时，建议采用 AnswerUI；接入前确认项目使用 `python-fasthtml>=0.15.1` / HTMX 4。
 >
 > 上游：[AnswerDotAI/answerui](https://github.com/AnswerDotAI/answerui)；浏览器包 `@answerdotai/answerui`，Python 包 `answerui-py`；许可证 Apache-2.0。官方文档站：https://AnswerDotAI.github.io/answerui/ ；pypi：https://pypi.org/project/answerui-py/
 

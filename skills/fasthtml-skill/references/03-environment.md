@@ -19,24 +19,12 @@ FastHTML 项目在项目目录内使用 `.venv`。脚手架生成的 `launcher.j
 requires-python = ">=3.11"
 dependencies = [
     "python-fasthtml",
-    "pywebview",
-    "pythonnet",  # Windows pywebview WinForms/WebView2 运行时依赖
     "uvicorn",
     "requests",
 ]
 ```
 
 按业务需要再添加 `pandas`、`openpyxl`、`pydantic` 等依赖。需要锁定项目环境时提交 `uv.lock`。
-
-## pywebview 运行环境
-
-开发环境中可用以下命令查看已安装版本：
-
-```bash
-python -c "import webview; print(f'pywebview {webview.__version__}')"
-```
-
-Windows 桌面窗口需要 Microsoft Edge WebView2 Runtime。源代码启动器会检查常见安装位置并提示用户安装；不要让启动器在用户不知情时静默安装运行时。官方安装说明：<https://developer.microsoft.com/en-us/microsoft-edge/webview2/>。
 
 ## 中国网络环境
 
@@ -51,7 +39,7 @@ uv config set index-url https://mirrors.aliyun.com/pypi/simple/
 | PowerShell 脚本 | Git Bash 包装脚本 | 用途 |
 |---|---|---|
 | `ensure_uv_env.ps1` | `ensure_uv_env.sh` | 安装 uv、配置镜像并准备 Python |
-| `bootstrap_project.ps1` | `bootstrap_project.sh` | 生成 `web-desktop-source` 项目骨架 |
+| `bootstrap_project.ps1` | `bootstrap_project.sh` | 生成 `web-source` 项目骨架 |
 
 Git Bash 下优先使用 `.sh` 包装。包装脚本通过 PowerShell 调用对应的 `.ps1`。
 

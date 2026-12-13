@@ -1,6 +1,6 @@
-"""无头 UI 验证脚本 — 通过 HTTP + HTML 解析验证 UI 完整性
+"""UI 验证脚本 — 通过 HTTP + HTML 解析验证 UI 完整性
 
-无头 UI 验证（HTML 结构验证），适用于无 GUI 环境的 UI 完整性检查。
+HTML 结构验证，用于检查 UI 完整性。
 与 ui_audit.py（设计质量审计）互补——此脚本关注功能结构，ui_audit.py 关注设计质量。
 
 用法：
@@ -147,7 +147,7 @@ def verify_links(soup: BeautifulSoup, expected_prefixes: list[str] | None = None
 # ── 主入口 ═══════════════════════════════════════════
 
 def main():
-    parser = argparse.ArgumentParser(description="无头 UI 验证脚本")
+    parser = argparse.ArgumentParser(description="UI 结构验证脚本")
     parser.add_argument("url", help="目标 URL（如 http://127.0.0.1:5001）")
     parser.add_argument("--app-type", default="generic", choices=["generic", "search", "table", "form", "download"],
                         help="应用类型，决定验证项模板")
@@ -155,7 +155,7 @@ def main():
                         help="额外执行链接引用完整性检查")
     args = parser.parse_args()
 
-    print(f"=== 无头 UI 验证 === 目标: {args.url}")
+    print(f"=== UI 结构验证 === 目标: {args.url}")
     print(f"应用类型: {args.app_type}")
     print()
 

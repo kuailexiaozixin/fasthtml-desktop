@@ -7,14 +7,14 @@
 ### 分层骨架
 
 ```text
-my-desktop-app/
+my-web-app/
 ├── pyproject.toml            ← 项目配置与依赖声明
 ├── .venv/                    ← 虚拟环境（不提交）
 ├── .env.example              ← 环境变量模板
 ├── .gitignore                ← 忽略规则
 ├── src/
 │   ├── __init__.py
-│   ├── main.py               ← ★ 应用入口（pywebview + uvicorn，基本不动）
+│   ├── main.py               ← ★ 应用入口（uvicorn Web 服务，基本不动）
 │   ├── app.py                ← ★ 组装入口：fast_app + 模块注册 + 路由转发（不写业务）
 │   ├── web/                  ← 表示层：视图与路由（按页面/功能域拆模块）
 │   │   ├── __init__.py
@@ -62,7 +62,6 @@ my-desktop-app/
 ```mermaid
 flowchart LR
     main_py[main.py<br/>入口层] -->|启动 uvicorn| app_py[app.py<br/>组装入口]
-    main_py -->|打开窗口| pywebview[pywebview 桌面壳]
     app_py -->|注册路由| web[web/<br/>表示层]
     web -->|调用| svc[services/<br/>业务层]
     svc -->|调用| db_py[db.py<br/>数据层]
@@ -73,7 +72,6 @@ flowchart LR
 负责：
 - 源代码模式下确定 `src/` 资源目录与项目根目录
 - 启动 uvicorn（`reload=False`）
-- 延迟 1.5 秒打开 pywebview 窗口
 - 提供优雅退出逻辑
 
 **此文件生成后基本不需要修改。**
@@ -126,7 +124,6 @@ from pathlib import Path
 
 # 2. 第三方库
 from fasthtml.common import *
-import webview
 import uvicorn
 
 # 3. 本地模块
@@ -219,10 +216,10 @@ def process_file(filepath: Path, output_dir: Path) -> dict[str, int]:
 | 约束 | 原因 |
 |---|---|
 | 静态资源路径来自项目 `src/` | 源代码启动器直接运行项目文件 |
-| `src/main.py` 使用 `uvicorn.run(..., reload=False)` | 桌面入口保持单一服务实例 |
-| 热重载只放在 `src/dev_main.py` | 浏览器开发入口与桌面入口职责清晰 |
+| `src/main.py` 使用 `uvicorn.run(..., reload=False)` | 入口保持单一服务实例 |
+| 热重载只放在 `src/dev_main.py` | 开发入口与运行入口职责清晰 |
 | `启动.bat` 调用 `launcher.py`，配置 `use_venv=true` | 依赖进入项目 `.venv`，不污染全局环境 |
 | 数据、日志写入项目数据目录 | 与源码及静态资源分开，便于定位和备份 |
-| 使用 `127.0.0.1` 并处理端口占用 | 本地窗口访问地址与服务绑定保持一致 |
+| 使用 `127.0.0.1` 并处理端口占用 | 浏览器访问地址与服务绑定保持一致 |
 
 验证时检查 `launcher.json`、`requirements.txt`、`src/main.py` 与 `src/dev_main.py`；不要在 FastHTML 源代码模板中加入冻结路径判断或构建钩子。

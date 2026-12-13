@@ -30,7 +30,7 @@ find "$SRC_DIR" -name "*.py" -not -path "*/__pycache__/*" | while read -r pyfile
   # 转换为模块路径
   modname=$(echo "$relpath" | sed 's|/|.|g' | sed 's|\.py$||' | sed 's|\.__init__$||')
   
-  # 跳过 main.py（需要 GUI 环境）
+  # 跳过 main.py（服务入口会启动 uvicorn，导入即阻塞，不属于纯模块导入检查）
   echo "$modname" | grep -q "\.main$" && continue
   
   # 尝试导入

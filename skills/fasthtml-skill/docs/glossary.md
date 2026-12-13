@@ -10,12 +10,9 @@ Application 的缩写，即"应用程序"。
 ## C
 
 ### CLI
-Command-Line Interface，命令行界面。需要用户在终端（黑窗口）中输入命令来操作。
+Command-Line Interface，命令行界面。需要用户在终端中输入命令来操作。
 
 ## D
-
-### 桌面应用
-在电脑桌面上以窗口形式运行的程序，有菜单、按钮、输入框等界面元素。
 
 ## E
 
@@ -52,10 +49,7 @@ Windows 可执行文件。本技能默认交付源代码项目，不生成 EXE�
 本技能使用 `启动.bat` 调用 `launcher.py`，按项目配置创建或复用 `.venv`、安装已声明的运行依赖并启动源代码应用。
 
 ### 冒烟检查（Smoke Check）
-源代码启动后的基础检查：确认本地 HTTP 服务、关键业务健康端点和 pywebview 窗口可用。
-
-### pywebview
-Python 库。把 Web 页面包装成原生桌面窗口（类似浏览器但没有地址栏）。
+源代码启动后的基础检查：确认本地 HTTP 服务、关键业务健康端点和页面可访问。
 
 ### pip
 Python 的包安装工具，用于安装第三方库。
@@ -86,5 +80,3 @@ Virtual Environment，虚拟环境。隔离项目依赖，避免不同项目依�
 
 ## W
 
-### WebView2
-微软 Edge 浏览器的渲染引擎，pywebview 用它来显示 Web 页面。Windows 10/11 系统自带。

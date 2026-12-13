@@ -60,11 +60,11 @@ _REMAP = [
 
 # 各示例配置（与旧 sync_launchers.py 的 CONFIGS 同义，键名沿用 run.py 配置区命名）。
 CONFIGS: dict[str, dict] = {
-    # 01/02：predictivelabsai 系列「完整克隆 + 仅加桌面壳」引入（Bricksmith / TrafficData）。
+    # 01/02：predictivelabsai 系列「完整克隆 + 仅加 Web 入口壳」引入（Bricksmith / TrafficData）。
     # 01 为 RAG 知识库（SQLite + sqlite-vec，无外部数据库服务）；02 为纯合成数据只读看板（无 DB 无登录）。
     "01-Bricksmith": dict(
         APP_NAME="Bricksmith",
-        STARTUP_NOTE="提示：聊天/RAG 问答需要配置大模型 API Key —— 在 .env 中填入 XAI_API_KEY 或 OPENAI_API_KEY（任选其一，OPENAI_BASE_URL 可指向兼容网关）。\n    未配置 Key 时桌面窗口与所有落地页仍可正常打开，仅对话接口会报错。\n    数据库为本地 SQLite（data/bricksmith.db），由应用首次启动时自动建表，无需外部服务。",
+        STARTUP_NOTE="提示：聊天/RAG 问答需要配置大模型 API Key —— 在 .env 中填入 XAI_API_KEY 或 OPENAI_API_KEY（任选其一，OPENAI_BASE_URL 可指向兼容网关）。\n    未配置 Key 时页面与所有落地页仍可正常打开，仅对话接口会报错。\n    数据库为本地 SQLite（data/bricksmith.db），由应用首次启动时自动建表，无需外部服务。",
     ),
     "02-TrafficData": dict(
         APP_NAME="Devon Traffic Insights",
@@ -72,11 +72,11 @@ CONFIGS: dict[str, dict] = {
     ),
     "03-FastCRM": dict(APP_NAME="FastCRM"),
     # 04/05：predictivelabsai 上游「完整版」克隆（保留 migrations/fasterp/ATS 等全部模块），
-    # 本地已做 SQLite 化/注册登录离线修复，加桌面壳（main.py 包装 web_app.app + 建库播种）。
+    # 本地已做 SQLite 化/注册登录离线修复，加 Web 入口壳（main.py 包装 web_app.app + 建库播种）。
     "04-FastERP": dict(APP_NAME="FastERP"),
     "05-FastHRM": dict(APP_NAME="FastHRM"),
     "06-FastInsights": dict(APP_NAME="FastInsights"),
-    # 07：genUI Weather（kafkasl/genUI 完整克隆 + 仅加桌面壳）。上游 serve() 默认端口 5001，
+    # 07：genUI Weather（kafkasl/genUI 完整克隆 + 仅加 Web 入口壳）。上游 serve() 默认端口 5001，
     # 调用 LLM 生成 UI，需 LLM API Key；推荐用户级环境变量（setx ANTHROPIC_BASE_URL=…/anthropic
     # + setx ANTHROPIC_AUTH_TOKEN=<Key>，Key 不进文件、目录外发不泄露）；壳 main.py 也支持同目录
     # .env（已 gitignore，环境变量优先）。DeepSeek 端点会把 claude-haiku/sonnet 模型名自动映射到
@@ -86,7 +86,7 @@ CONFIGS: dict[str, dict] = {
         BAT_NAME="启动-weather.bat",
         STARTUP_NOTE="[提示] 本示例调用 LLM 生成 UI：推荐用用户级环境变量（setx ANTHROPIC_BASE_URL=https://api.deepseek.com/anthropic + setx ANTHROPIC_AUTH_TOKEN=<DeepSeek Key>），\n    也可在示例目录 .env 配置（环境变量优先于 .env）。未配置时页面可打开，发起对话会报错（上游行为，非缺陷）。",
     ),
-    # 08：code-assistant（phact/code-assistant 完整克隆 + 仅加桌面壳）。上游锁定 python-fasthtml==0.5.1，
+    # 08：code-assistant（phact/code-assistant 完整克隆 + 仅加 Web 入口壳）。上游锁定 python-fasthtml==0.5.1，
     # 与 03-06 的 >=0.12.0 互斥，故走外置隔离环境（isolated_venv），全局环境不被降级。
     "08-code-assistant": dict(
         APP_NAME="Code Assistant",
@@ -99,7 +99,7 @@ CONFIGS: dict[str, dict] = {
     "10-FastSlides": dict(APP_NAME="FastSlides"),
     "11-FastDrive": dict(APP_NAME="FastDrive"),
     # 12-15：上游入口在 `if __name__ == "__main__"` 里才起服务（且 import 即建库），
-    # 因此外挂独立桌面壳 `desktop.py`。launcher 的 resolve_entry() 只认 src/main.py|main.py，
+    # 因此外挂独立 Web 入口壳（历史文件名 `desktop.py`，现 examples 无此文件，清单未对接时以此仅作记录）。launcher 的 resolve_entry() 只认 src/main.py|main.py，
     # 必须在此显式声明 entry，否则会误拉起上游 main.py 而绕过壳的库路径重定向。
     "12-FastLegal": dict(
         APP_NAME="FastLegal",
@@ -111,9 +111,9 @@ CONFIGS: dict[str, dict] = {
     "13-FastLMS": dict(APP_NAME="FastLMS", ENTRY="desktop.py"),
     "14-FastMeet": dict(APP_NAME="FastMeet", ENTRY="desktop.py"),
     "15-FastMail": dict(APP_NAME="FastMail", ENTRY="desktop.py"),
-    # 16-20：predictivelabsai 系列「完整克隆 + 仅加桌面壳」，同 12-15 同构，外挂 desktop.py。
+    # 16-20：predictivelabsai 系列「完整克隆 + 仅加 Web 入口壳」，同 12-15 同构，外挂 Web 入口壳（历史文件名 desktop.py）。
     # 上游入口只在 __main__ 起服务 / import 即建库，launcher 入口探测只认 src/main.py|main.py，
-    # 必须显式 entry="desktop.py" 指过去（否则会误拉上游 main.py 绕过壳的库路径重定向）。
+    # 必须显式 entry 指过去（否则会误拉上游 main.py 绕过壳的库路径重定向）。
     # 全部用 SQLite 离线运行（PostgreSQL 已替换为 SQLite），account_auth 登录/注册离线修复。
     "16-FastDocs": dict(APP_NAME="FastDocs", ENTRY="desktop.py"),
     "17-FastESM": dict(APP_NAME="FastESM", ENTRY="desktop.py"),
