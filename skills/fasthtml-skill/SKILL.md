@@ -4,8 +4,8 @@ description: >
   FastHTML Web 应用开发技能。覆盖需求澄清、架构设计、FastHTML Web 开发、
   HTMX 界面、本地 HTTP 服务、源代码运行与一键启动器。
   当用户提到"fasthtml""HTMX 界面""本地 HTTP 服务""Web 应用"
-  或"源码一键启动"时使用本技能。本技能不构建 EXE 或冻结产物。
-version: "1.17.22"
+  或"源码一键启动"时使用本技能。默认交付源代码项目；用户明确要 EXE 安装包时走第四种交付形态。
+version: "1.17.25"
 author: agent
 agent_created: true
 platform: multi
@@ -131,7 +131,7 @@ metadata:
 * **执行**：先跑 `scripts/ensure_uv_env.sh`（或 `.ps1`），任何新建项目第一步，禁止跳过。
 * **铁律**：
   * **环境先行**：任何新建项目前，**必须率先运行** `./scripts/ensure_uv_env.sh`（优先）或 `./scripts/ensure_uv_env.ps1`，**禁止跳过**。> `.sh` 版本只是调用同目录 `.ps1` 的薄包装（自动查找 `powershell.exe`/`pwsh` 并转发参数），AI 默认执行 `.sh` 版本；找不到 PowerShell 时直接在 PowerShell 中运行 `.ps1`，不要在本机另找 `dash`/`tclsh` 绕行。
-  * **项目运行必须使用 venv**：`启动.bat` 调用 `launcher.py`，按 `launcher.json` 的 `use_venv=true` 在项目内创建并使用 `.venv`，依赖安装到该环境，不污染用户全局 Python。
+  * **项目运行必须使用 venv**：`启动.bat` 调用 `launcher.py` 在项目内建 `.venv`，不污染全局 Python（启动器完整规则见 `references/08-delivery.md` §第一形态）。
   * **依赖管理**：运行时依赖用 `uv add <包名>` 写入 `pyproject.toml`。应用构建工具不属于本技能的运行时依赖，也不进入项目运行时清单。
   * **中国网络环境**：涉及 uv、Python 与包安装时，默认先设置镜像（`uv config set index-url https://mirrors.aliyun.com/pypi/simple/`）再执行。
 * **命令代执行规则**：`uv init`、`uv add`、`uv sync`、`uv run`、`ruff`、`mypy`、`pytest` 默认由 AI 发起；运行命令需要系统授权、联网安装或写文件时 AI 负责发起；除非用户明确要求学习命令行，否则不要把"请你在终端执行以下命令"当成默认答案。本技能不处理冻结产物构建。
@@ -142,19 +142,12 @@ metadata:
 ### ④ 项目初始化
 
 * **任务**：生成 web-source 骨架 → `uv add` 补业务依赖 → `uv sync`。
-* **必读**：`references/04-project-init.md`（一键启动器完整规则 + 项目初始化流程）。
+* **必读**：`references/04-project-init.md`（骨架落地流程）；一键启动器完整规则见 `references/08-delivery.md` §第一形态。
 * **执行**：跑 `scripts/bootstrap_project.sh`（或 `.ps1`）生成骨架，禁止从零手写 pyproject.toml。
 * **铁律**：
   * **必须跑 bootstrap 脚本**：新建项目必须运行 `./scripts/bootstrap_project.sh`（优先）或 `./scripts/bootstrap_project.ps1` 生成骨架。**禁止从零手写 pyproject.toml 或逐级 mkdir**；**必须先有骨架再写代码**——骨架落地前，禁止开始写任何 .py 业务代码。
-  * **标准交付物（每个 Web 项目必备）**：骨架 + `.gitignore` + `.env.example` + **`启动.bat`（一键双击启动器）** + **`launcher.py`（一键启动决策层，双击后端的唯一逻辑源）+ `launcher.json`（启动配置）** + **双用途 `README.md`（用户说明书 + LLM 克隆说明书）** + `requirements.txt`（启动.bat 装依赖用）。
-  * **启动器铁律（场景分叉）**：开发工作流（真实项目）与 examples（演示语料）的环境/依赖策略**全部相反**，禁止互相套用启动器。要点：
-    * **bat 只派发，Python 做决策**：`启动.bat`（≤8 行，GBK+CRLF）只交权给 `launcher.py`，严禁在 batch 里写决策逻辑。
-    * **逐条解析 `requirements.txt` 预检**，禁止写死模块名子集。
-    * **禁止降级用户已装包**；**禁止 `os.execv`**（Windows 路径含空格必炸，用 `subprocess.call` + `sys.exit`）。
-    * **`启动.bat` 必须 GBK/ANSI + CRLF**。
-    * README 双用途：用户说明书 + LLM 克隆说明书。
-    * 启动器通过 `launcher.json` 的 `use_venv=true` 在**项目目录内建最小 `.venv`** 并 re-exec 进去（隔离优先、不污染用户全局环境）→ 首次运行预检依赖，缺失则 `pip install` 到该 venv → 启动 main.py 提供本地 HTTP 服务；普通用户双击即用，无需终端。**`.py` 双击默认用编辑器打开不会运行**，故用户入口统一是 `启动.bat`，`start.py` 仅作开发者 CLI。
-    * `templates/shared/launcher.py` 是配置驱动的参考引擎（`launcher.json` 管差异，`gen_launchers.py` 统一分发），也可按铁律自行编写。examples 策略见 `examples/README.md` §启动器策略。
+  * **标准交付物（每个 Web 项目必备）**：骨架 + `.gitignore` + `.env.example` + `启动.bat` + `launcher.py` + `launcher.json` + 双用途 `README.md` + `requirements.txt`。逐项规则见 `references/08-delivery.md` §第一形态。
+  * **启动器铁律（场景分叉）**：开发工作流与 examples 的环境/依赖策略全部相反，禁止互相套用。**全部细则（bat 只派发、逐条预检、禁止降级/`os.execv`、GBK+CRLF、双用途 README、`use_venv` 链路、共享引擎）见 `references/08-delivery.md` §第一形态**；examples 专属策略见 `examples/README.md` §启动器策略。
 * **警告**：骨架用 bootstrap 脚本，逐文件 Write，禁单条巨命令。
 * **产出物**：可双击 `启动.bat` 的完整骨架。
 * **验收标准**：双击 `启动.bat` 自动建项目 venv 并装依赖启动（依赖装进项目内 venv，`use_venv=true`，不污染全局 Python）；`uv sync` 成功。
@@ -236,7 +229,7 @@ metadata:
 ### ⑧ 源代码启动
 
 * **任务**：用项目内的一键启动器运行并检查源代码应用；此步骤不生成冻结产物。
-* **必读**：`references/04-project-init.md`（`启动.bat` + `launcher.py` + `launcher.json` 规则）；`references/05-coding/integration-patterns.md`（源代码运行时序）；`references/07-quality-gate/Test/03-smoke-and-delivery.md`（源代码冒烟检查）。
+* **必读**：`references/08-delivery.md` §第一形态（`启动.bat` + `launcher.py` + `launcher.json` 规则）；`references/05-coding/integration-patterns.md`（源代码运行时序）；`references/07-quality-gate/Test/03-smoke-and-delivery.md`（源代码冒烟检查）。
 * **执行**：优先从项目目录双击 `启动.bat`。启动器使用 Python 3.11+，按 `launcher.json` 的 `use_venv=true` 创建或复用项目 `.venv`，并按 `requirements.txt` 检查和安装运行时依赖。需要单独运行 HTTP 服务时使用 `启动.bat server`；需要热重载时使用 `src/dev_main.py`。
 * **铁律（源代码运行）**：
   * 保留控制台输出与启动诊断日志，避免把依赖安装或服务输出完全重定向。
@@ -245,15 +238,15 @@ metadata:
   * 有后台业务服务时，启动检查需确认其健康端点可达，不能只确认首页返回 200。
 * **产出物**：可用的源代码项目、启动器及源代码运行检查记录。
 * **验收标准**：双击 `启动.bat` 能创建或复用项目 venv、安装缺少的依赖、启动本地 HTTP 服务；按 Ctrl+C 或服务停止后进程退出。
-* 本技能的交付边界是源代码项目与一键启动脚本；需要冻结产物时，明确告知用户这不在本技能范围内，不要在本技能内代行构建。
+* 本技能的默认交付是源代码项目与一键启动脚本；用户明确要 EXE 时按 `references/08-delivery.md` 第四形态执行，不默认构建冻结产物。
 
 ### ⑨ 交付
 
 * **任务**：填写交付清单 → 说明产物位置、用法、退出方式 → 交付确认。
-* **必读**：`references/08-delivery.md`（交付形态选型 / 交付清单要点 / 双用途 README / 验收 / 两种备选形态）；`docs/delivery-checklist.md`（交付清单）；`docs/glossary.md`（术语）。
+* **必读**：`references/08-delivery.md`（四种交付形态 / 一键启动器全部规则 / 交付清单 / 双用途 README / 验收）；`docs/delivery-checklist.md`（交付清单）；`docs/glossary.md`（术语）。
 * **要点**：交付清单须含源代码运行证据（pytest 全绿 + `启动.bat` 启动结果 + HTML 结构审计通过 `ui_audit.py`），供用户验收参考；README 必须同时服务用户（说明书）与 LLM（克隆说明书）两类读者。
 * **产出物**：已填写的源代码项目交付清单 + 双用途 README（用户说明书 + LLM 克隆说明书）。
 * **验收标准**：用户双击 `启动.bat` 即可创建项目 venv 并启动源代码应用；README 可对照克隆出同等应用。
-* **备选交付形态**：本技能默认交付源代码 Web 项目与一键启动器。另有两种备选形态，已并入 `references/08-delivery.md`，按用户需求选择；它们不使用源代码启动器的质量门禁：
+* **备选交付形态**：本技能默认交付第一形态。另有三种备选形态，已并入 `references/08-delivery.md`，按用户需求选择；它们不使用源代码启动器的质量门禁：
   * 用户要"一个离线 `.html`、可转发"（纯展示/内容固定、无需 Python 后端）→ 见 `references/08-delivery.md` §单文件 HTML 导出（选型判据 + 实测有效的导出配方 + 离线四铁律）。
   * 用户要"部署到公网、零配置、免运维"（多人访问、无本地持久盘前提）→ 见 `references/08-delivery.md` §Vercel 云部署（工作流 + 会话密钥/外部存储/CDN 脚本等约束 + 官方资源）。

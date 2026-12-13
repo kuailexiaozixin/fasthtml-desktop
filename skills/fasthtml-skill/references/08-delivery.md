@@ -1,55 +1,67 @@
 # 项目交付
 
-> 对应工作流 ⑨ 交付。FastHTML 技能交付可运行的源代码项目、一键启动器和使用说明；按用户需求另有两种备选形态：离线单文件 HTML 与 Vercel 云部署。本文件把三种交付形态收拢到一处，取代原先拆分的两份备选形态专题文档。
+> 对应工作流 ⑨ 交付。本技能默认交付「源代码项目 + 一键启动脚本」；按用户需求另有三种备选形态：离线单文件 HTML、Vercel 云部署、Windows EXE 安装包。本文件把四种交付形态及其全部细节收拢到一处；技能内各处只做导航引用，不在此文件外重复阐述。
 
 ## 交付形态选型
 
-| 维度 | 源代码 Web 项目（默认） | 单文件 HTML（备选） | Vercel 云部署（备选） |
-| --- | --- | --- | --- |
-| 交付物 | FastHTML 项目与一键启动器 | 一个 `.html` | 一个线上 URL |
-| 运行位置 | 用户本机 HTTP 服务 | 用户本机浏览器 | Vercel Serverless Function |
-| 服务器 | 项目 venv 中的 uvicorn | 无（预渲染） | Vercel 托管运行时（远程） |
-| 持久存储 | 本地 SQLite/文件 | 无 | 无本地持久盘，需外部数据库/Redis |
-| 会话 | 本地 cookie + `.sesskey` 文件 | 无 | 环境变量注入的稳定密钥 |
-| 长连接 | 本地 WS 常驻 | 无 | WS 受函数时长限制 |
-| 适合 | 内部业务系统、本地 Web 应用 | 展示型、离线转发 | 公网服务、多人访问、免运维 |
+| 维度 | 源代码 + 一键启动（默认，第一形态） | 单文件 HTML（备选） | Vercel 云部署（备选） | EXE 安装包（备选） |
+| --- | --- | --- | --- | --- |
+| 交付物 | FastHTML 项目 + `启动.bat` 启动器 | 一个 `.html` | 一个线上 URL | 一个 Windows 安装包（.exe） |
+| 运行位置 | 用户本机 HTTP 服务 | 用户本机浏览器 | Vercel Serverless Function | 目标机（无需 Python） |
+| 服务器 | 项目 venv 中的 uvicorn | 无（预渲染） | Vercel 托管运行时（远程） | 内嵌 uvicorn + Python |
+| 持久存储 | 本地 SQLite/文件 | 无 | 无本地持久盘，需外部 DB/Redis | `%APPDATA%/YourApp` |
+| 会话 | 本地 cookie + `.sesskey` 文件 | 无 | 环境变量注入的稳定密钥 | 本地 cookie + 稳定密钥 |
+| 长连接 | 本地 WS 常驻 | 无 | WS 受函数时长限制 | 本地 WS 常驻 |
+| 适合 | 内部业务系统、本地 Web 应用 | 展示型、离线转发 | 公网服务、多人访问、免运维 | 要给不懂 Python 的用户双击安装 |
+| 启动器/安装器 | 一键 `启动.bat` | 无 | 无 | Inno Setup 安装包 |
 
-**判据**：业务确实需要 Python 后端 → 默认源代码 Web 项目；纯点击驱动、要离线单文件转发、内容固定 → 单文件 HTML；需要公网可达、多人并发、免运维 → Vercel 云部署。云部署不适合依赖本地 SQLite 文件、长驻 WebSocket 或写项目目录的应用，除非改造为外部存储。
+**判据**：业务需要 Python 后端、用户在有 Python 的机器上跑 → 第一形态；纯展示、要离线单文件转发 → 单文件 HTML；要公网可达、多人并发、免运维 → Vercel；要脱离 Python 环境、给普通用户双击安装 → EXE 安装包。云部署不适合依赖本地 SQLite、长驻 WebSocket 或写项目目录的应用。
 
 ---
 
-## 源代码项目交付（默认）
-## 交付清单要点
+## 第一形态：源代码 + 一键启动脚本（默认）
 
-填写 `docs/delivery-checklist.md`，至少记录：
+> 这是本技能的默认交付形态。交付物是一份可由用户双击启动的 FastHTML 源代码项目。**关于一键启动脚本的全部规则集中在本节**——技能内其他文件（SKILL.md、`04-project-init.md`、`docs/` 各文件、README.md）只做导航引用，不再重复阐述。
 
-- 项目名称、版本、交付日期与支持的平台。
-- 源代码目录、`启动.bat`、`launcher.py`、`launcher.json` 与依赖清单的位置。
-- Python 3.11+ 要求，以及首次启动的联网依赖安装行为。
-- 项目数据、日志和配置目录。
-- 源代码运行的检查证据：依赖预检、HTTP 健康端点、主要业务流程与 HTML 结构检查结果。
-- 已知限制和后续维护方式。
+### 交付物构成
 
-## 双用途 README
+每个 Web 项目必备：`启动.bat`（一键双击启动器）+ `launcher.py`（一键启动决策层，双击后端的唯一逻辑源）+ `launcher.json`（启动配置）+ `requirements.txt`（装依赖用）+ 双用途 `README.md` + `.gitignore` + `.env.example`。骨架由 `scripts/bootstrap_project.sh`（或 `.ps1`）生成，禁止从零手写 `pyproject.toml`。
 
-README 同时服务两类读者：
+### 一键启动器铁律（场景分叉，最高优先级）
 
-- **用户说明**：如何准备 Python、双击 `启动.bat`、使用应用和退出。
-- **维护说明**：项目目录结构、入口与依赖约定、如何同步环境和运行质量检查。
+**开发工作流（真实项目）** 与 **examples（演示语料）** 是两个目的相反的场景——环境策略、依赖策略、可接受副作用全部相反，只在「用户双击 `启动.bat` 就能跑」上相同。**禁止把两个场景的启动器互相套用**（尤其禁止把开发工作流的重型可写启动器搬进 examples）。
 
-不要在没有实际验证时声称应用或测试已经通过。
+**通用规则（两个场景都遵守）**：
 
-## 一键启动器交付
+1. **`启动.bat` 是唯一标准用户入口**：用户双击即可启动，无需终端、无需手动装环境。`.py` 双击默认用编辑器打开、不会运行，故用户入口统一是 `启动.bat`；`start.py` / `dev_main.py` 仅作开发者 CLI。每个 Web 项目都必须随附 `启动.bat`，缺失即补全。
+2. **GBK/ANSI 编码 + CRLF 行尾，严禁 UTF-8/LF**：`cmd.exe` 按系统 ANSI 编码（中文 Windows 即 CP936）读取 `.bat`，且只认 `
+\n` 行尾。写成 UTF-8（尤其无 BOM）或 LF 会导致「双击闪退/满屏乱码」且不生成 `启动诊断.log`。模板与 bootstrap 生成时均显式按 GBK 读写并规范化为 CRLF。
+3. **bat 只派发，Python 做决策**：`启动.bat` 只做三件事——`cd` 到目录、确认 PATH 有 `python`、交权给同目录 `launcher.py`（目标 ≤8 行）。严禁在 batch 里写依赖预检/安装、注册表查询、日志取证等决策逻辑（batch 无异常处理、无数据结构、`errorlevel` 在括号块内语义诡异、中文强依赖 GBK）。`launcher.py` 用 `sys.executable` 天然消除解释器二义性。
+4. **启动器统一真源（推荐，非强制）**：`templates/shared/launcher.py` 是无状态参考引擎，项目差异放同目录 `launcher.json`（键：`app_name`/`entry`/`use_venv`/`isolated_venv`/`bundled_venv`/`auto_install`/`side_processes`/`install_note`/`startup_note`）。用 `scripts/gen_launchers.py` 把「引擎副本 + JSON + bat」三件零风险操作分发，避免逐个手改；改逻辑只改共享引擎再跑 gen。**但这是推荐做法**——若某示例需求独特，完全可自写符合铁律的启动器，形态不限。
+5. **切解释器重入禁止 `os.execv`**（Windows 路径含空格必炸）：凡需切解释器重执行自身（`use_venv` 进项目 `.venv`、`isolated_venv` 进外置环境），必须用 `subprocess.call([...]) + sys.exit(rc)`。`execv` 用空格拼 argv 且不加引号，路径含空格（实测 `...\WPS 灵犀\...`）会静默失败；`subprocess` 走 `list2cmdline` 会正确加引号。重入时给子进程传 `FD_REEXEC=1`，让其以追加模式续写同一份 `启动诊断.log`，否则会截断父进程记录。
+6. **依赖预检必须解析 `requirements.txt`，禁止写死子集**：逐条读取并 `importlib.util.find_spec()` 检查，禁止手写模块名常量。写死子集会产生假阳性放行（预检通过→跳过安装→应用在真正缺失的包上崩溃；实测有示例缺 `fastapi`/`requests` 在导入期崩溃）。包名与 import 名不一致需维护映射（`python-fasthtml→fasthtml`、`python-dotenv→dotenv`、`Pillow→PIL`）。无 `requirements.txt` 必须先补齐。
+7. **禁止全量重定向输出**：严禁 `"%PY%" "%ENTRY%" > "%LOG%" 2>&1` 把全部输出吞进文件——pip 安装数分钟界面静默，用户无法判断卡死还是在工作。实时可观测性的诊断价值高于事后取证；需留档用 tee 式双写。
+8. **README 双用途**：既是用户使用说明书（怎么装/启动/退出），又是 LLM 克隆说明书（目录树/入口/依赖/运行维护要点，可对照克隆出一模一样的应用）。缺失即补全。
 
-每个真实项目包含 `启动.bat`、`launcher.py`、`launcher.json` 和 `requirements.txt`。`launcher.json` 使用 `use_venv=true`，让启动器在项目目录创建或复用 `.venv`；依赖安装只影响该项目环境。
+**开发工作流（§A 真实项目）**：环境策略=隔离优先。① `use_venv: true`——`启动.bat` 经 `launcher.py` 在**项目目录内**创建或复用 `.venv`，依赖装进该 venv，不污染用户全局 `site-packages`；② 运行时业务依赖用 `uv add` 写入 `pyproject.toml`，用 `uv.lock` + `uv sync` 复现；③ 可写 `启动诊断.log` 做完整取证，但必须 tee 双写保证控制台实时可见；④ 从 `启动.bat` 反复验证源代码应用，通过后进入交付。
 
-## 验收标准
+**examples（§B 演示语料）**：环境策略=副作用最小优先，对宿主机影响近似只读。其具体策略（复用全局环境、禁止 `.venv`、禁止写死路径、版本互斥、`ISOLATED_VENV`/`BUNDLED_VENV`、禁止降级用户已装包、验证门禁）**不在本文件展开**，见 `examples/README.md` §启动器策略（examples 专属）——与 §A 正好相反，不可混用。
 
-- 双击 `启动.bat` 能在 Python 3.11+ 环境完成首次依赖准备并启动本地 Web 应用。
-- 主要业务路径与健康端点正常，服务停止后进程退出。
-- README、依赖清单与交付记录准确。
+### `use_venv=true` 的启动链路
 
-本技能的交付对象是源代码项目与一键启动脚本，不生成冻结产物。
+启动器在项目目录建最小 `.venv` 并 re-exec 进去 → 首次运行按 `requirements.txt` 逐条预检依赖，缺失则 `pip install` 到该 venv（不污染全局）→ 启动 `src/main.py` 提供本地 HTTP 服务（`uvicorn.run(app, reload=False)`，绑定 `127.0.0.1`；热重载仅由 `src/dev_main.py` 提供）→ Ctrl+C 或服务停止后进程退出。普通用户双击即用，无需终端。
+
+### 极简加启动器的方法论
+
+铁律是硬的，创建过程可以很轻：① 当前 examples 缺脚本时由 `scripts/sync_upstream.py --ensure` 的 `gen_bats()` 补齐简化 `.bat` 并调用共享环境依赖预检，已有脚本保留（`gen_launchers.py` 的 `CONFIGS` 是旧 01–20 清单，禁止用于当前 examples）；② 新建项目跑 `bootstrap_project.ps1` 生成源代码蓝图，脚手架生成的 `launcher.json` 默认用项目内 `.venv`；③ 需求特殊到共享引擎难覆盖时按铁律自写一个 `launcher.py` + 薄 `启动.bat` + `launcher.json`。核心：**铁律是硬的，模板是软的**。
+
+### 交付清单要点
+
+填写 `docs/delivery-checklist.md`，至少记录：项目名称/版本/交付日期/支持平台；源代码目录、`启动.bat`、`launcher.py`、`launcher.json` 与依赖清单位置；Python 3.11+ 要求与首次启动联网装依赖行为；项目数据/日志/配置目录；源代码运行证据（依赖预检、HTTP 健康端点、主要业务流程、HTML 结构检查）；已知限制与维护方式。
+
+### 验收标准
+
+双击 `启动.bat` 能在 Python 3.11+ 环境完成首次依赖准备并启动本地 Web 应用；主要业务路径与健康端点正常，服务停止后进程退出；README、依赖清单与交付记录准确。
 ---
 
 ## 单文件 HTML 导出（备选交付形态）
@@ -233,9 +245,69 @@ def export(app, start, out):
 ### 与技能主线的关系
 
 - 本文是独立的云部署路线，不改变技能默认的源代码 Web 项目工作流；用到时按本文部署步骤操作。
-- 文中多处印证技能已有结论：FT 组件语义、`@rt`/参数绑定/片段返回、`pico=False` 关默认样式、CDN 走 jsDelivr、`surreal` 随默认头注入、版本 pinning——这些在 `05-coding/` 各专题已有，不在此重复。本技能不处理冻结应用构建。
+- 文中多处印证技能已有结论：FT 组件语义、`@rt`/参数绑定/片段返回、`pico=False` 关默认样式、CDN 走 jsDelivr、`surreal` 随默认头注入、版本 pinning——这些在 `05-coding/` 各专题已有，不在此重复。需要冻结产物时用下方第四种交付形态。
 - 文档站 `fastht.ml/docs/llms.txt` 是技能 `fasthtml-llms.txt` 的同一个上游源，保持官方同步即可，不在本地改写。
 
 ### 来源与适用边界
 
 整理自 Vercel 官方文章/模板/changelog、Answer.AI 发布文、`todos-vercel`/`tinyredis`/`fastsql`/`MonsterUI` 仓库 README，均为公开一手资料（深度研究于 2026-12-12）。云端部署形态**未经本机实测**（无 Vercel 账号/部署环境），步骤以官方文档为准；若要在技能中实际采用，需在有 Vercel 环境的机器上按"部署工作流"验证一遍。
+
+
+---
+
+## EXE 安装包交付（备选，第四形态）
+
+> 当用户要"脱离 Python 环境、给不懂 Python 的用户双击安装"FastHTML 应用时走这里。本章把 FastHTML 专属要点收拢到一处；**通用的 PyInstaller 打包原理、模式选择、hook、路径、冒烟测试、Inno Setup 安装包制作，详见 pyinstaller 技能**（本技能只讲 FastHTML 特异部分，不重复通用打包知识）。
+
+### 何时用、何时不用
+
+FastHTML 是**纯 SSR 框架、无静态资源目录**，打包时不需要收集前端 assets（有 `assets/` 才加）。适合：给不懂 Python 的用户交付一个双击安装的 Windows 桌面应用，且应用逻辑确实需要 Python 后端。不适合：纯展示（用第一/单文件形态即可）、需要频繁热更新业务代码（EXE 每次要重打包）、公网多人访问（用 Vercel）。
+
+### 模式选择：onedir 为准
+
+工程上**推荐 `--onedir`**：onefile 每次启动都要把内容解压到临时目录（`_MEIxxxxxx`），启动慢、运行于临时目录难排查；onedir 不解包、启动快、依赖可见易排错。代价是 onedir 产出的是**一整个散文件夹**，不便投放——**正因如此更需要安装器（Inno Setup）把它规规矩矩装进 Program Files**，形成"onedir bundle → 安装包 → 用户"的单一交付路径。
+
+> 杀软误报的正确归因：standard PyInstaller 的 onefile/onedir 误报率并无显著差异；真正诱发误报的是 **UPX 压缩、未签名、默认 bootloader 签名**。故打包加 `--noupx`，分发前用 `signtool` 做代码签名（含时间戳）。不要把"onedir 误报少"当作因果，它的真实优势是启动快与易排错。
+
+### FastHTML 打包命令（onedir）
+
+```bash
+# --onedir --noupx --console；FastHTML 动态 import 重的包整包收集
+pyinstaller --onedir --noupx --console --name MyApp ^
+  --collect-all fasthtml --collect-all uvicorn --collect-all starlette ^
+  --hidden-import <函数内懒加载的模块> ^
+  src/main.py
+```
+
+- **console=True 必须**：FastHTML 应用的 uvicorn 服务需要控制台输出便于诊断；`--windowed` 会让 stdout 为 None、问题难查。
+- **懒加载模块**：写在函数体内的 `from X import Y` 静态分析抓不到，打包"成功"但运行时 `ModuleNotFoundError`；需显式 `--hidden-import`，或写入 `src/pyinstaller_hidden_imports.txt` 由构建脚本自动读取。
+- **pico=False**：FastHTML 应用默认关闭 Pico CSS（`fast_app(..., pico=False)`），打包不引入其网络样式。
+
+### 冻结态数据目录（FastHTML 专属坑）
+
+FastHTML 源代码模式把数据写在项目 `data/`，但**EXE 装进 Program Files 后该目录只读**——冻结态必须改用可写目录：
+
+```python
+import sys
+from pathlib import Path
+if getattr(sys, "frozen", False):
+    DATA_DIR = Path(os.environ["APPDATA"]) / "YourApp"   # 可写
+    RESOURCE_DIR = Path(sys._MEIPASS)                     # 只读资源
+else:
+    DATA_DIR = Path("data")
+    RESOURCE_DIR = Path(".")
+```
+
+SQLite 库、`.sesskey` 会话密钥、日志都放 `DATA_DIR`；不要把数据写到 `sys.executable.parent`（Program Files 只读会崩）。会话密钥仍用 `fast_app(secret_key=...)`，冻结态首次运行生成到 `DATA_DIR` 并持久化，保证重启后会话不失效。日志用 `logging` 落盘到 `DATA_DIR`，不依赖 `print`。
+
+### 制作安装包与验证
+
+用 **Inno Setup** 把 `--onedir` 的 `dist/` 打成安装包：`winget install JRSoftware.InnoSetup.7` 安装；`.iss` 关键段（`AppId` GUID、`DefaultDirName={autopf}\YourApp`、`PrivilegesRequired=lowest`、`[Files] recursesubdirs`、`[Languages] ChineseSimplified`、`[UninstallDelete]` 干净卸载）；GUI `Compile` 或 `iscc.exe` 编译；产物做 MZ 头校验。**完整 `.iss` 模板与步骤见 pyinstaller 技能 `09-installer-innosetup`**。
+
+交付前冒烟：安装→双击启动→首页与业务健康端点 HTTP 200→退出后端口释放→卸载无残留。有后台业务子进程时必须验证其健康端点，否则 HTTP 200 可能是"假绿"（服务在、业务崩）。通用冒烟脚本见 pyinstaller 技能 `08-smoke-test`。
+
+### 边界声明
+
+- 体积：Python 解释器 + 依赖会显著放大 EXE 体积；打包 venv 只装真实运行时依赖，别把 torch/scipy 等无关大包装进去。
+- 交叉编译：不能在一台机器上打出其他 OS 的包，Windows EXE 须在 Windows 构建；macOS（py2app）、Linux（AppImage）另走各自路线，详见 pyinstaller 技能 `10-distribution`。
+- 本形态**不使用源代码启动器的质量门禁**（那套针对 `启动.bat` 启动的源代码应用）；EXE 用上面的安装包冒烟流程验证。

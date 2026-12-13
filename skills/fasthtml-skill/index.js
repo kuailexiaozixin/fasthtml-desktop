@@ -22,7 +22,7 @@ const RESOURCE_BASE = {
 const CANDIDATE = {
   name: "fasthtml-skill",
   description:
-    "FastHTML Web application development skill: need discovery, FastHTML web development, HTMX interfaces, local HTTP service, and one-click source launch with an isolated project venv. Use when the user mentions FastHTML, HTMX interfaces, local HTTP service, or source-based Web startup. This skill does not build frozen executables.",
+    "FastHTML Web application development skill: need discovery, FastHTML web development, HTMX interfaces, local HTTP service, and one-click source launch with an isolated project venv. Use when the user mentions FastHTML, HTMX interfaces, local HTTP service, or source-based Web startup. Default delivery is source-based; an EXE installer is available as an optional delivery form.",
   invocation: { modelInvocable: true, userInvocable: true },
   provider: PROVIDER_NAME,
   source: "bundled",

@@ -3,7 +3,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![skills.sh](https://skills.sh/b/kuailexiaozixin/fasthtml-skill)](https://skills.sh/kuailexiaozixin/fasthtml-skill)
 
-**FastHTML** Web 应用开发 **Agent Skill**——从需求澄清、架构设计、FastHTML Web 开发到源代码一键启动（本地 HTTP 服务）。本技能只维护源代码开发与运行，不构建 EXE 或其他冻结产物。
+**FastHTML** Web 应用开发 **Agent Skill**——从需求澄清、架构设计、FastHTML Web 开发到源代码一键启动（本地 HTTP 服务）。默认交付源代码项目 + 一键启动器；用户明确要脱离 Python 环境分发时，另有 EXE 安装包等备选形态（详见 `references/08-delivery.md`）。
 
 > **Agent Skill 是什么？** Skill 是「指令 + 脚本 + 资源」的文件夹，AI Agent 会动态发现并加载它，以在特定任务上表现得更好。本仓库遵循 [Agent Skills 开放标准](https://agentskills.io)——**一次编写，处处使用**，可被 Claude、灵犀、Codex 等支持该标准的助手直接读取。
 
@@ -17,7 +17,7 @@
 - **权威文档 HARD-GATE**：官方 `references/05-coding/fasthtml/fasthtml-llms.txt` 与 pyskills `doc(fasthtml.skill)` 是优先入口，但索引/指南不是全文，必须按链接抓取正文
 - **23 个参考实现**：`examples/` 为 FastOffice 套件（ERP、财务、HRM、BI、文档、表格、法务、CRM、数据治理等真实业务场景）
 - **完整质量门禁**：路由联动检查、引用检查、HTML 结构验证、release gate
-- **一键源代码启动**：项目内 `.venv`、依赖预检与本地服务启动由 `启动.bat` + `launcher.py` 管理
+- **一键源代码启动**：项目内 `.venv`、依赖预检与本地服务启动由 `启动.bat` + `launcher.py` 管理（完整规则见 `references/08-delivery.md` §第一形态）
 
 适合：需要现代 Web 界面、希望以**本地 Web 应用**交付的业务系统。
 
@@ -159,7 +159,7 @@ fasthtml-skill/
 3. **生成项目**：用 `templates/` 脚手架（`bootstrap_project.sh` / `ensure_uv_env`）初始化。
 4. **开发迭代**：FastHTML 路由 + HTMX 交互，参考 `examples/` 中与业务最接近的项目。
 5. **质量门禁**：路由联动检查 + 引用检查 + HTML 结构验证 + `release_gate.py`。
-6. **源代码启动**：使用项目的 `启动.bat` + `launcher.py`；本技能不构建冻结产物。
+6. **源代码启动**：使用项目的 `启动.bat` + `launcher.py`（规则见 `references/08-delivery.md` §第一形态）；需要 EXE 时走第四种交付形态。
 
 ---
 

@@ -1,72 +1,8 @@
-# 一键启动器：标准交付物与方法论
+# 项目初始化（④ 骨架落地）
 
-> 本文是 `SKILL.md`「标准交付物：一键启动器」的完整展开。`SKILL.md` 只保留方法论要点指针，具体规则与理由在此。
->
-> **定位说明（重要）**：以下条目是**方法论与铁律（原则）**。新项目的 `bootstrap_project.ps1` 会复制 `templates/shared/launcher.py`，并生成项目自己的 `launcher.json` 与 `启动.bat`。`scripts/gen_launchers.py` 的 `CONFIGS` 仍是旧的 01–20 清单，不对应当前 examples，不要将它用于生成或更新当前 examples；examples 缺少启动脚本时由 `scripts/sync_upstream.py --ensure` 的 `gen_bats()` 补齐。
+> 本文只负责「项目骨架如何落地」。**一键启动脚本的全部规则（交付物构成、启动器铁律、场景分叉、`use_venv` 链路、examples 策略指针）已集中到 [`08-delivery.md` §第一形态](08-delivery.md)**，此处不再重复；写启动器、改启动器、排查启动器问题，一律去该文件。
 
----
-
-### 一、场景分叉铁律（最高优先级）
-
-**开发工作流（真实项目）** 与 **examples（演示语料）** 是**两个目的相反的场景**——环境策略、依赖策略、可接受副作用**全部相反**，二者只在「用户双击 `启动.bat` 就能跑」这一件事上相同。**禁止把一个场景的启动器直接搬进另一个场景**（尤其禁止把开发工作流的「重型可写启动器」搬进 examples：演示跑完就走，却会在用户全局环境留永久副作用，且多个示例争抢同一块 `site-packages`）。下方拆为 **通用规则 / §A 开发工作流 / §B examples** 三块，每块只描述本场景规则，互不套用。
-
----
-
-### 二、通用规则（两个场景都必须遵守）
-
-1. **启动.bat 是唯一标准的一键启动器形态**：用户**双击 `启动.bat`** 即可启动应用，无需终端、无需手动装环境。**`.py` 文件双击默认用编辑器打开、不会运行**，故任何 Web 项目的用户入口统一是 `启动.bat`；`start.py` / `dev_main.py` 等仅作开发者 CLI（质量门禁 / 服务调试）。**每个 Web 项目都必须随附 `启动.bat`；缺失即补全**（技能级模板见 `templates/project-blueprints/web-source/启动.bat.tmpl`，`bootstrap_project` 已自动产出）。
-
-2. **`启动.bat` 必须是 GBK/ANSI 编码 + CRLF 行尾，严禁 UTF-8/LF**：`cmd.exe` 默认按系统 ANSI 编码（中文 Windows 即 CP936）读取 `.bat`，且只认 `\r\n` 作为行尾。若保存为 UTF-8（尤其无 BOM）或 LF 行尾，中文/命令会被拆碎执行，表现为「双击闪退/满屏乱码」且不会生成 `启动诊断.log`。模板 `templates/project-blueprints/web-source/启动.bat.tmpl` 与所有 examples 的 `启动.bat` 均已转存为 **GBK + CRLF**；`scripts/bootstrap_project.ps1` 生成时显式按 GBK 读写并强制规范化为 CRLF，确保新项目不会重蹈覆辙。
-
-3. **启动器分层铁律（bat 只派发，Python 做决策）**：`启动.bat` 只做三件事——`cd` 到目录、确认 PATH 中有 `python`、把控制权交给同目录 `launcher.py`（目标 ≤8 行）。**严禁在 batch 中实现依赖预检、依赖安装、注册表查询、日志取证等任何决策逻辑**。理由：batch 无异常处理、无数据结构、`errorlevel` 在括号块内语义诡异、`%VAR%` 解析期展开、中文强依赖 GBK——把决策放进表达能力最弱的语言，等于把最脆弱的环节放在最关键的位置。`launcher.py` 用 `sys.executable` 天然消除解释器二义性。参照同系列桌面技能：其示例 `启动.bat` 仅 6-7 行，全部决策在 `launcher.py`，因而全部可稳定启动。
-
-4. **启动器统一真源（推荐采用配置驱动引擎，但非强制）**：`templates/shared/launcher.py` 是一个**无状态参考引擎**——它本身逐字一致，所有项目差异都放在同目录 `launcher.json`（键：`app_name` / `entry` / `use_venv` / `isolated_venv` / `bundled_venv` / `auto_install` / `side_processes` / `install_note` / `startup_note`）。若采用它，用 `scripts/gen_launchers.py` 把 `launcher.py`（引擎副本）+ `launcher.json` + `启动.bat` 分发到各示例与项目模板，**避免逐个示例手改**（改逻辑只改 `templates/shared/launcher.py` 再跑 gen）。分发方式是「复制引擎 + 写 JSON + 写 bat」三件零风险操作，**不再用正则把配置渲染进代码**，改为「复制引擎 + 写 JSON + 写 bat」三件操作，避免模板僵硬与解析 BUG。**但这是推荐做法，不是硬性禁令**——若某示例有独特需求，完全可以另写符合铁律的启动器，不必强求共享。技能不要求所有启动器形态一致，只要求都遵守本文件的铁律。
-
-5. **切解释器重入禁止 `os.execv`（Windows 路径含空格必炸）**：启动器凡需切换解释器重新执行自身（`USE_VENV=True` 进项目 `.venv`、`ISOLATED_VENV` 进外置隔离环境），**必须用 `subprocess.call([...])` + `sys.exit(rc)`，禁止 `os.execv`**。Windows 的 CRT `execv` 把 argv 用空格拼成命令行且**不加引号**，脚本路径只要含空格（实测 `...\WPS 灵犀\...`）子进程就报 `can't open file 'C:\Users\x\AppData\Roaming\WPS'` 后静默失败；`subprocess` 走 `list2cmdline` 会正确加引号。代价仅是多留一个父进程壳。重入时须给子进程传 `FD_REEXEC=1`，让它以**追加模式**续写同一份 `启动诊断.log`，否则子进程会把父进程刚写的建环境记录截断。
-
-6. **依赖预检铁律（必须解析 requirements.txt，禁止写死子集）**：预检**必须逐条读取 `requirements.txt` 并 `importlib.util.find_spec()` 检查**，禁止使用手写的模块名常量（如 `import fasthtml, uvicorn`）。写死子集会产生**假阳性放行**——预检通过 → 跳过安装 → 应用在真正缺失的包上崩溃（实测：曾有示例预检通过但缺 `fastapi`/`requests`，均在导入期崩溃）。包名与 import 名不一致者需维护映射表（`python-fasthtml→fasthtml`、`python-dotenv→dotenv`、`Pillow→PIL`）。**无 `requirements.txt` 的示例必须先补齐**，不得依赖脚本内的兜底安装列表。
-
-7. **禁止全量重定向输出**：严禁 `"%PY%" "%ENTRY%" > "%LOG%" 2>&1` 这类把全部输出吞进文件的写法——pip 安装数分钟内界面完全静默，用户无法判断是卡死还是在工作，失败后才一次性吐出大段日志。**实时可观测性的诊断价值远高于事后取证**。需要留档时用 `tee` 式双写，不得牺牲控制台实时输出。
-
-9. **README 必须具备双用途**：每个 Web 项目必须有 `README.md`，同时是 (1) **用户使用说明书**（给最终用户：怎么装 / 怎么启动 / 怎么退出）与 (2) **LLM 克隆说明书**（给 LLM：目录树 / 入口约定 / 依赖 / 运行与维护要点，可对照克隆出一模一样的应用）。缺失即补全（技能级模板见 `templates/project-blueprints/web-source/README.md.tmpl`）。
-
----
-
-### 三、启动器 A：开发工作流（真实项目）
-
-> 目的：交付可由用户双击启动的 FastHTML 源代码项目。环境策略=**隔离优先**，项目运行依赖安装在项目目录内的 `.venv`。
-
-1. **使用项目 venv（`use_venv: true`）**：`启动.bat` 通过 `launcher.py` 在**项目目录内**创建或复用 `.venv`，依赖安装进该 venv（**不污染用户全局 `site-packages`**）。这与 examples「复用共享环境」的策略不同，不可混用。
-
-2. **依赖声明与可复现开发环境**：运行时业务依赖用 `uv add <包名>` 写入 `pyproject.toml`（如 FastHTML、业务库），用 `uv.lock` 与 `uv sync` 复现开发环境。构建工具不进入本项目运行时依赖。
-
-3. **允许写日志文件、允许完整取证**：开发工作流是长期演进的产品，启动器**可写 `启动诊断.log` 做完整取证**；但即便写日志也必须用 `tee` 式双写（见通用规则「禁止全量重定向」），保证控制台实时可见。
-
-4. **开发流程门禁（从 `启动.bat` 验证源代码应用）**：在 ⑥ 编码与 ⑦ 运行验证阶段，反复使用 `启动.bat` 完成检查、业务验证与修复。通过后进入 ⑧ 源代码启动确认与 ⑨ 项目交付。本技能不处理冻结产物。
-
----
-
-### 四、启动器 B：examples（演示语料）
-
-> 目的：给 LLM 当参考语料 + 给人快速看效果。环境策略=**副作用最小优先**，对宿主机的影响**应当近似只读**。examples 里的每一行都在「教」未来的模型，硬编码路径 / 包管理器启发式都是会被继承的坏范式。
-
-> **examples 启动器的具体策略不在本文件展开**——复用全局环境、禁止 `.venv`、禁止写死路径、版本互斥处置、外置隔离环境（`ISOLATED_VENV` / `BUNDLED_VENV`）、禁止降级用户已装包、验证门禁等完整细则，统一见 [`examples/README.md` §启动器策略（examples 专属）](../examples/README.md)。该策略与 §A（真实项目建最小 `.venv`）**正好相反**，不可混用启动器。
-
----
-
-### 五、方法论小结：如何「极简」地给一个示例加启动器
-
-铁律很严，但**创建过程可以很轻**——不必每次手写数百行启动器：
-
-1. **当前 examples 启动脚本**：`scripts/sync_upstream.py --ensure` 的 `gen_bats()` 会为缺少启动脚本的示例补齐简化 `.bat`，并调用共享环境的依赖预检；已有启动脚本保留。`scripts/gen_launchers.py` 的 `CONFIGS` 是旧 01–20 清单，不对应当前 examples，禁止用它更新示例。
-2. **新建 FastHTML 项目**：运行 `bootstrap_project.ps1` 生成源代码蓝图。脚手架生成的 `launcher.json` 默认使用项目内 `.venv`；只有项目确有特殊环境或伴随服务需求时才扩展配置。examples 的共享环境与依赖策略见 `examples/README.md`，不要照搬到真实项目。
-3. **若某示例需求特殊到共享引擎也难覆盖**：按本文件铁律**自写**一个 `launcher.py`（或任何名字的 Python 决策层）+ 薄 `启动.bat` + `launcher.json`，只要满足「bat 只派发 / 逐条预检 / 禁止降级 / 禁止全量重定向 / GBK+CRLF / 切解释器用 subprocess」即可，形态不限。
-
-> 核心思想：**铁律是硬的，模板是软的**。把「必须守的边界」和「可以灵活的形态」分开，复杂多样的示例就不会被一个僵硬模板卡死。
-
----
-
-## 项目初始化流程（④ 骨架落地）
+## 骨架落地流程
 
 ```bash
 # 1. 环境就绪（优先 .sh，无 dash 环境再用 .ps1）
@@ -82,3 +18,15 @@ bash ../scripts/bootstrap_project.sh -ProjectDir . -AppName "MyApp"
 # 4. 补充业务依赖
 uv add pandas openpyxl   # 按需
 ```
+
+## 必遵要点
+
+* **必须跑 bootstrap 脚本**：新建项目必须运行 `./scripts/bootstrap_project.sh`（优先）或 `./scripts/bootstrap_project.ps1` 生成骨架。**禁止从零手写 `pyproject.toml` 或逐级 mkdir**；必须先有骨架再写代码——骨架落地前，禁止开始写任何 `.py` 业务代码。
+* **标准交付物**：骨架 + `.gitignore` + `.env.example` + `启动.bat` + `launcher.py` + `launcher.json` + 双用途 `README.md` + `requirements.txt`。这些启动器文件的**完整规则与铁律见 [`08-delivery.md` §第一形态](08-delivery.md)**。
+* **骨架用脚本、逐文件 Write，禁单条巨命令**批量造文件。
+
+## 验收标准
+
+骨架由 bootstrap 生成、`uv sync` 成功；可双击 `启动.bat` 的前提条件齐备（启动器本身规则与验收见 [`08-delivery.md` §第一形态](08-delivery.md)）。
+
+> examples（演示语料）的启动器策略与真实项目正好相反，见 `examples/README.md` §启动器策略（examples 专属）；通用铁律见 [`08-delivery.md` §第一形态](08-delivery.md)。

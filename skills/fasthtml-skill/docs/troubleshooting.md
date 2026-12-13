@@ -61,13 +61,15 @@ Button("加载", hx_get="/data", hx_target="#result")
 
 ## 三、源代码启动与依赖
 
+> 启动器（`启动.bat` / `launcher.py` / `launcher.json`）的完整规则见 `references/08-delivery.md` §第一形态；此处只列高频故障的定位方向。
+
 ### `启动.bat` 找不到 Python 或版本过低
 
 项目模板要求 Python 3.11+。确认 Python 已加入 PATH；启动器会报告当前解释器版本。
 
 ### 启动时缺少依赖
 
-真实项目应由 `launcher.json` 设置 `use_venv=true`。启动器会在项目目录创建 `.venv`，逐条检查 `requirements.txt` 并把缺失依赖安装到该环境。检查 `requirements.txt` 是否包含运行依赖，查看 `启动诊断.log` 获取 pip 的错误信息；不要改用用户全局 Python。
+检查 `requirements.txt` 是否包含运行依赖，查看 `启动诊断.log` 获取 pip 错误信息；真实项目应设 `launcher.json` 的 `use_venv=true`，依赖装进项目 `.venv`，不要改用用户全局 Python。预检逐条解析、包名映射等细则见 `references/08-delivery.md` §第一形态。
 
 ### HTMX 请求返回完整页面而非片段
 
