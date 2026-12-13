@@ -353,6 +353,22 @@ def healthz():
 
 **WebView2 运行时**：Windows 下 pywebview 默认走 Edge WebView2。目标机没有 WebView2 Runtime 时窗口打不开，交付说明要给出微软 Evergreen Runtime 的官方安装方式；不要在用户不知情时静默安装软件，是否随包捆绑、来源与许可写进交付文档，无离线需求时优先引导用户装官方件。
 
+**端口与就绪（自有框架服务形态细节）**：固定端口可能被占用——用环境变量选端口后把同一个值传给 uvicorn 与 `create_window()`；端口探测与绑定之间仍可能竞争，捕获并记录绑定错误。窗口创建前请求 `/healthz` 确认应用层就绪，不要只等固定秒数；健康检查保持轻量，不依赖耗时外部操作。关窗后的退出清理见下条。
+
+**frameless 拖拽区（FastHTML 写法）**：自绘标题栏（`frameless=True`）时，给充当标题栏的元素加类名 `pywebview-drag-region`——FastHTML 侧即 `Div("My App", cls="pywebview-drag-region", style="height:32px;")`，再在 Python 侧 `webview.create_window('App', url, frameless=True, easy_drag=False)`。选择器改名走 `webview.settings['DRAG_REGION_SELECTOR']`（旧模块常量已弃用）；拖拽区与整窗可拖（`easy_drag=True`）二选一，表单类应用推荐拖拽区。
+
+**联调表（FastHTML 形态）**：
+
+| 现象 | 常见原因 | 检查方式 |
+|---|---|---|
+| 窗口白屏，HTTP 不通 | 服务未启动、端口被占用或入口导入失败 | 查看启动器日志并请求 `/healthz` |
+| 浏览器能访问但窗口白屏 | 创建窗口早于服务就绪、WebView2 缺失或 URL 配置错误 | 检查健康等待、`127.0.0.1` 地址与 WebView2 Runtime |
+| 关闭窗口后进程仍在 | 服务或伴随进程未清理 | 检查 daemon 线程与 sidecar 退出清理 |
+| 页面链接返回 404 | `hx_get`/`href`/`action` 与已注册路由不一致 | 路由链路检查：所有目标 URL 必须命中已注册 `@rt` 路由 |
+| 静态资源 404 | 静态目录映射与源项目不一致 | 从 `src/` 检查 `StaticFiles` 挂载路径（冻结态走 `_MEIPASS` 只读区） |
+
+打包命令里 FastHTML 本身用 `--collect-all fasthtml` 整包收集（见下「FastHTML 打包命令」节已含此项）；`MODE = "asgi"` 一行只是 pywebview 通用入口的契约标记，fasthtml 模板的 `src/app.py` 不需要它，套壳入口直接引用同一 `app` 对象即可。
+
 **退出清理**：`webview.start()` 阻塞主线程，uvicorn 在 daemon 线程中，关窗后主进程退出、服务随之结束。若应用另有后台业务子进程（sidecar），在退出路径里终止它，并按本节冒烟验证其健康端点——主 HTTP 200 时 sidecar 可能已死（假绿）。
 
 ### 模式选择：onedir 为准
