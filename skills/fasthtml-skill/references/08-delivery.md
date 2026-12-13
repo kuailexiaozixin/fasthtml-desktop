@@ -1,4 +1,4 @@
-# 项目交付
+﻿# 项目交付
 
 > 对应工作流 ⑨ 交付。本技能默认交付「源代码项目 + 一键启动脚本」；按用户需求另有三种备选形态：离线单文件 HTML、Vercel 云部署、Windows EXE 安装包。本文件把四种交付形态及其全部细节收拢到一处；技能内各处只做导航引用，不在此文件外重复阐述。
 
@@ -292,7 +292,7 @@ def export(app, start, out):
 
 ## EXE 安装包交付（备选，第四形态）
 
-> 当用户要"脱离 Python 环境、给不懂 Python 的用户双击安装"FastHTML 应用时走这里。本章把 FastHTML 专属要点收拢到一处；**通用的 PyInstaller 打包原理、模式选择、hook、路径、冒烟测试、Inno Setup 安装包制作，详见 pyinstaller 技能**（本技能只讲 FastHTML 特异部分，不重复通用打包知识）。
+> 当用户要"脱离 Python 环境、给不懂 Python 的用户双击安装"FastHTML 应用时走这里。本章把 FastHTML 专属要点收拢到一处。本节自含打包要点（模式选择、hook、路径、冒烟、安装包），只讲 FastHTML 特异部分，通用原理按 [PyInstaller 官方文档](https://pyinstaller.org/en/stable/)（模式取舍 [onefile/onedir](https://pyinstaller.org/en/stable/usage.html#onefile-and-onedir)、[spec](https://pyinstaller.org/en/stable/spec-files.html)、[hook](https://pyinstaller.org/en/stable/hooks.html)、[运行时路径](https://pyinstaller.org/en/stable/runtime-information.html)）与 [Inno Setup 官方文档](https://jrsoftware.org/ishelp/) 取舍。
 
 ### 何时用、何时不用
 
@@ -339,12 +339,90 @@ SQLite 库、`.sesskey` 会话密钥、日志都放 `DATA_DIR`（默认 EXE 同�
 
 ### 制作安装包与验证
 
-用 **Inno Setup** 把 `--onedir` 的 `dist/` 打成安装包：`winget install JRSoftware.InnoSetup.7` 安装；`.iss` 关键段（`AppId` GUID、`DefaultDirName={localappdata}\YourApp`（默认用户可写目录、用户在向导可改位置）、`PrivilegesRequired=lowest`、`[Files] recursesubdirs`、`[Languages] ChineseSimplified`、`[UninstallDelete]` 干净卸载）；GUI `Compile` 或 `iscc.exe` 编译；产物做 MZ 头校验。**完整 `.iss` 模板与步骤见 pyinstaller 技能 `09-installer-innosetup`**。
+用 **Inno Setup** 把 `--onedir` 的 `dist/` 打成安装包：`winget install JRSoftware.InnoSetup.7` 安装；`.iss` 关键段（`AppId` GUID、`DefaultDirName={localappdata}\YourApp`（默认用户可写目录、用户在向导可改位置）、`PrivilegesRequired=lowest`、`[Files] recursesubdirs`、`[Languages] ChineseSimplified`、`[UninstallDelete]` 干净卸载）；GUI `Compile` 或 `iscc.exe` 编译；产物做 MZ 头校验。按上面关键段编写完整 `.iss`（精简可运行版，`{#MyAppName}` 等为脚本内常量，`AppId` GUID 每次发布用 Tools > Generate GUID 重新生成）：
 
-交付前冒烟：安装→双击启动→首页与业务健康端点 HTTP 200→退出后端口释放→卸载无残留。有后台业务子进程时必须验证其健康端点，否则 HTTP 200 可能是"假绿"（服务在、业务崩）。通用冒烟脚本见 pyinstaller 技能 `08-smoke-test`。
+```iss
+[#define MyAppName "MyApp"]
+[#define MyAppExeName "MyApp.exe"]
+[#define MyAppVersion "1.0.0"]
+[#define MySourceDir "dist\MyApp"]
+
+[Setup]
+AppId={{GENERATE_RANDOM_GUID}}
+AppName={#MyAppName}
+AppVersion={#MyAppVersion}
+DefaultDirName={localappdata}\{#MyAppName}
+PrivilegesRequired=lowest
+Compression=lzma2/ultra64
+SolidCompression=yes
+OutputDir=Output
+OutputBaseFilename=MyApp-setup
+
+[Languages]
+Name: "chinesesimplified"; MessagesFile: "compiler:Languages\ChineseSimplified.isl"
+
+[Files]
+Source: "{#MySourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+
+[Tasks]
+Name: "desktopicon"; Description: "创建桌面快捷方式"
+
+[Icons]
+Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
+Name: "{group}\卸载 {#MyAppName}"; Filename: "{uninstallexe}"
+
+[Run]
+Filename: "{app}\{#MyAppExeName}"; Flags: nowait postinstall skipifsilent
+
+[UninstallDelete]
+Type: filesandordirs; Name: "{app}\*"
+```
+
+编译：GUI 打开 `.iss` 点 `Compile`，或命令行 `ISCC.exe installer.iss`（参数随 Inno Setup 版本变，输出目录/文件名已写在 `.iss` 内时命令行只留脚本名最稳）。
+
+交付前冒烟：安装→双击启动→首页与业务健康端点 HTTP 200→退出后端口释放→卸载无残留。有后台业务子进程时必须验证其健康端点，否则 HTTP 200 可能是"假绿"（服务在、业务崩）。冒烟脚本按本节步骤自建（安装→双击→健康端点 200→端口释放→卸载无残留）。最小可运行版（存为 `scripts/smoke_test.py`，改 `EXE_PATH`/`CHECK_URL` 后运行；有后台业务子进程时把其健康端点加入 `CHECK_URLS` 一并验）：
+
+```python
+import subprocess, sys, time, urllib.request
+from pathlib import Path
+
+EXE_PATH = Path("dist/MyApp/MyApp.exe")
+CHECK_URLS = ["http://127.0.0.1:8000/"]   # 首页 + 业务健康端点
+WAIT_SECONDS = 15
+
+def ok(url: str) -> bool:
+    try:
+        with urllib.request.urlopen(url, timeout=5) as r:
+            return r.status == 200
+    except Exception:
+        return False
+
+proc = subprocess.Popen([str(EXE_PATH)], stdout=subprocess.PIPE,
+                        stderr=subprocess.STDOUT, text=True)
+try:
+    deadline = time.time() + WAIT_SECONDS
+    passed = False
+    while time.time() < deadline:
+        if proc.poll() is not None:
+            print(proc.stdout.read()[-2000:] if proc.stdout else "", file=sys.stderr)
+            sys.exit("EXE 提前退出")
+        if all(ok(u) for u in CHECK_URLS):
+            passed = True
+            break
+        time.sleep(1)
+    print("[PASS] 健康端点 200" if passed else "[FAIL] 健康端点未就绪")
+    sys.exit(0 if passed else 1)
+finally:
+    if proc.poll() is None:
+        proc.terminate()
+        try: proc.wait(timeout=5)
+        except Exception: proc.kill()
+```
+
+退出后在目标机复核端口释放（`netstat -ano | findstr :8000` 无监听）且卸载后 `{app}` 目录无残留，才算交付冒烟通过。
 
 ### 边界声明
 
 - 体积：Python 解释器 + 依赖会显著放大 EXE 体积；打包 venv 只装真实运行时依赖，别把 torch/scipy 等无关大包装进去。
-- 交叉编译：不能在一台机器上打出其他 OS 的包，Windows EXE 须在 Windows 构建；macOS（py2app）、Linux（AppImage）另走各自路线，详见 pyinstaller 技能 `10-distribution`。
+- 交叉编译：不能在一台机器上打出其他 OS 的包，Windows EXE 须在 Windows 构建；macOS（py2app）、Linux（AppImage）另走各自路线，在对应平台构建。
 - 本形态**不使用源代码启动器的质量门禁**（那套针对 `启动.bat` 启动的源代码应用）；EXE 用上面的安装包冒烟流程验证。

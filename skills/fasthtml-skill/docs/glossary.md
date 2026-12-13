@@ -43,7 +43,7 @@ FastTags 的简称。用 Python 函数生成 HTML 标签的方式，如 `H1("标
 ## P
 
 ### EXE
-Windows 可执行文件。本技能默认交付源代码项目；用户明确要脱离 Python 环境分发时，可走 `references/08-delivery.md` 的第四种交付形态「EXE 安装包」（用 PyInstaller 打包 + Inno Setup 制作安装包）。
+Windows 可执行文件。本技能默认交付源代码项目；用户明确要脱离 Python 环境分发时，可走 `references/08-delivery.md` 的第四种交付形态「EXE 安装包」（PyInstaller 打包 + Inno Setup 制作安装包，要点见该节）。
 
 ### 源代码启动器
 本技能使用 `启动.bat` 调用 `launcher.py`，按项目配置创建或复用 `.venv`、安装已声明的运行依赖并启动源代码应用。完整规则见 `references/08-delivery.md` §第一形态。
