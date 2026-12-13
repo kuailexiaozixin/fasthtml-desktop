@@ -5,7 +5,7 @@ description: >
   HTMX 界面、本地 HTTP 服务、源代码运行与一键启动器。
   当用户提到"fasthtml""HTMX 界面""本地 HTTP 服务""Web 应用"
   或"源码一键启动"时使用本技能。默认交付源代码项目；用户明确要 EXE 安装包时走第四种交付形态。
-version: "1.17.25"
+version: "1.17.26"
 author: agent
 agent_created: true
 platform: multi
