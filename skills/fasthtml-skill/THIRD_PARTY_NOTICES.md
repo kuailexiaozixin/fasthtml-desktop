@@ -15,6 +15,7 @@
 | FastVC | **Apache-2.0** | 项目根 `LICENSE` |
 | FastLegal | **AGPL-3.0** | 项目根 `LICENSE`（GNU Affero GPL v3） |
 | FastWiki | 无 LICENSE 文件 | 官方仓库未附许可证声明，使用前请自行确认上游授权 |
+| AdvancedDiskCleaner | 无 LICENSE 文件 | `Asform-Dev` 组织的 FastHTML+pywebview 桌面对照示例，官方仓库未附许可证声明，仅作参考、勿直接复用代码 |
 
 > 说明：各项目功能/概念多移植自 Frappe 生态（FastERP ← ERPNext、FastSheets ← Frappe Sheets 等，上游为 AGPL/GPL），或为 Predictive Labs 独立开发；**代码版权归 Predictive Labs Ltd**，以各自仓库许可证授权。直接使用 Frappe 上游代码时须遵循其 AGPL/GPL 许可。
 
@@ -33,6 +34,6 @@
 - **MIT 系列**：可自由使用、修改、再分发，需保留版权声明。
 - **Apache-2.0（FastVC）**：使用须遵循 Apache 2.0 条款。
 - **FastLegal（AGPL-3.0，copyleft）**：衍生作品须以 AGPL 发布。
-- **FastWiki（无声明）**：使用前确认上游授权。
+- **FastWiki / AdvancedDiskCleaner（无声明）**：使用前确认上游授权；AdvancedDiskCleaner 另含多处反模式，仅作对照参考。
 
 如有疑问，欢迎在 Issues 中指出，我们会及时修正标注。

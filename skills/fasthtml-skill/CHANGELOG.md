@@ -3,6 +3,7 @@
 ## 未发布 (2026-12-11)
 
 ### 变更
+- **引入 AdvancedDiskCleaner 桌面对照示例并纳入同步**：`manifest.json` 新增第 27 个源 `Asform-Dev/Advanced-Disk-Cleaner`（pin `b228d16`、local_dir `examples/AdvancedDiskCleaner`、license 标 `NO-LICENSE`），经 `sync_upstream.py --force AdvancedDiskCleaner` 真实同步 4 个源文件并逐字校验 blob SHA 与上游一致；`examples/README.md`（定位 / 可借鉴要点 / 总览表）、`SKILL.md`、`README.md`、`THIRD_PARTY_NOTICES.md` 同步登记该示例。它是本例库唯一的 FastHTML+pywebview 桌面形态，无 License、含多处反模式，定位为对照参考、勿直接复用代码。
 - **pywebview 内容迁移至独立技能、定位收敛为 Web 应用**：技能从「FastHTML + pywebview 桌面壳」调整为 FastHTML Web 应用技能（正向表述）。原生窗口相关文档与脚本移交独立技能维护；Web 页面 CSS/DOM 质检判据保留在本技能。本技能侧：质量门禁主线由原生窗口质检改为 headless（ui_audit / ui_headless_verify），release_gate.py 第 4 门改调 ui_headless_verify.py，Web 骨架入口改为 uvicorn Web 服务，模板依赖去掉 pywebview，元数据/术语表/排障/架构图全面 Web 化。历史条目按 append-only 保留。
 - **本地布局与交付范围收敛**：仓库根目录成为唯一源码位置，删除本地 `skills/` 发布副本；本技能只交付 FastHTML 开发与源代码一键启动，不再包含可执行文件构建指引。对齐版本号（`package.json` 2.0.16、技能版本 1.17.22）。
 - **移除 FastFactoring 示例源**：上游仓库 `predictivelabsai/FastFactoring` 返回 HTTP 404（已下线/转私有），从 `manifest.json` 的同步源中彻底移除并删除本地快照；`examples/README.md`、`SKILL.md` 中相关引用与「25 个/25 源」口径同步更正为 24。其余 24 个源与 3 个 web 文档源不变。

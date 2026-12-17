@@ -26,7 +26,7 @@ metadata:
 
 ## 0 使用前置：上游同步 + 共享 venv + 一键启动（首次安装必做）
 
-本技能经 GitHub 仓库分发时，`examples/`（predictivelabsai 组织 26 个 FastHTML 应用快照）可能仅保留占位或被裁剪。
+本技能经 GitHub 仓库分发时，`examples/`（predictivelabsai 组织 26 个 FastOffice 应用快照 + 1 个桌面对照示例 AdvancedDiskCleaner）可能仅保留占位或被裁剪。
 **首次使用本技能前（或任一 example 只剩占位/不完整时），先运行：**
 
     python scripts/sync_upstream.py --ensure

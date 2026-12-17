@@ -502,3 +502,43 @@ finally:
 - 套 pywebview 时额外依赖目标机 WebView2 Runtime（Windows）：Win11 自带，Win10 旧机可能缺失，交付说明须给出微软 Evergreen Runtime 官方安装方式，不要静默安装。
 - 套 pywebview 时 `js_api` 是本地信任面：窗口只应加载本机 `127.0.0.1` 页面，不得把本地能力暴露给远程/不可信导航页面。
 - 本形态**不使用源代码启动器的质量门禁**（那套针对 `启动.bat` 启动的源代码应用）；EXE 用上面的安装包冒烟流程验证。
+
+### 端口冲突回退与"闪退"可观测性（真实事故沉淀）
+
+两个真实交付事故模式，打包时必须在入口侧防住（不改 FastHTML 应用本身）：
+
+**① 默认端口被非本应用占用**：常见软件会常驻 8000/8080 等端口（Docker Desktop、开发服务）。诊断：`netstat -ano | findstr :<port>` 后 `tasklist | findstr <PID>`。预防：冻结入口（双击场景）先探测默认端口，被占则自动改用下一个空闲端口，并把同一端口传给 uvicorn 与（若套壳）`create_window()`——端口探测用 `socket.bind` 试绑即可。
+
+**② "终端一闪而过"**：冻结 EXE 失败即 exit(1)，双击场景下控制台毫秒级关闭，用户只见闪退、无法诊断（实测案例：端口占用错误信息根本没机会被看到）。入口保护壳三件套：
+
+```python
+try:
+    app_main()
+except SystemExit as exc:
+    if exc.code not in (0, None):
+        write_crash_log(f"exit({exc.code})")   # EXE 同级 crash.log + %LOCALAPPDATA%\<App>\ 兜底
+        pause_if_interactive()                  # sys.stdin.isatty() 时 input() 等按键
+    raise
+except BaseException:
+    write_crash_log(traceback.format_exc())
+    traceback.print_exc()
+    pause_if_interactive()
+    raise SystemExit(1)
+```
+
+要点：无参数（双击）路径必须走同一个壳；`pause` 仅在真终端（`isatty()`）执行，避免挂起 CI 管道；日志双写防安装目录只读。
+
+### 用 .spec 文件构建时的收集写法（PyInstaller 6.22.3 实测）
+
+上面的打包命令是 CLI 直调形态。若改用 `.spec` 驱动，收集指令**必须**经 helper 函数显式传参：
+
+```python
+from PyInstaller.utils.hooks import collect_all
+fh, bh, dh, _ = collect_all('fasthtml')     # 返回 (hiddenimports, binaries, datas, deps)
+hu, bu, du, _ = collect_all('uvicorn')
+a = Analysis(['src/main.py'],
+             hiddenimports=fh + hu,
+             datas=dh + du)
+```
+
+**头号陷阱**：`Analysis(collect_submodules=[...], collect_data=[...])` 这种 kwargs 写法在 PyInstaller 6.22.3 会被 `**_kwargs` **静默吞掉**——构建"成功"（exit 0）但零收集，运行时才炸 `ModuleNotFoundError`。写 spec 时禁止这两种 kwargs 形态；CLI 直调不受影响（`--collect-all` 等 flag 仍有效）。

@@ -269,6 +269,15 @@
       "pinned_sha": "c25415444aeca3040ae2c623b11c463588da0864",
       "license": "MIT",
       "snapshot_sha256": "55477866bc8f8992a204c11a24bafcfb14bd084682620ec6744b3841bc3dceb5"
+    },
+    {
+      "id": "AdvancedDiskCleaner",
+      "repo": "Asform-Dev/Advanced-Disk-Cleaner",
+      "ref": "main",
+      "local_dir": "examples/AdvancedDiskCleaner",
+      "pinned_sha": "b228d1625341bfbb218cc1360dafb7c69f4b6551",
+      "license": "NO-LICENSE",
+      "snapshot_sha256": "44d561329973ca8d25bec780700fee006c44277f9d8daf9812c5e281dd563619"
     }
   ],
   "web_files": [

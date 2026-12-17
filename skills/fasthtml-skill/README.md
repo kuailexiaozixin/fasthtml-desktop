@@ -15,7 +15,7 @@
 
 - **服务端渲染界面**：FastHTML + HTMX 构建界面，本地 uvicorn 提供 HTTP 服务
 - **权威文档 HARD-GATE**：官方 `references/05-coding/fasthtml/fasthtml-llms.txt` 与 pyskills `doc(fasthtml.skill)` 是优先入口，但索引/指南不是全文，必须按链接抓取正文
-- **23 个参考实现**：`examples/` 为 FastOffice 套件（ERP、财务、HRM、BI、文档、表格、法务、CRM、数据治理等真实业务场景）
+- **成套参考实现**：`examples/` 为 FastOffice 套件（ERP、财务、HRM、BI、文档、表格、法务、CRM、数据治理等真实业务场景），另含 1 个 FastHTML+pywebview 桌面对照示例
 - **完整质量门禁**：路由联动检查、引用检查、HTML 结构验证、release gate
 - **一键源代码启动**：项目内 `.venv`、依赖预检与本地服务启动由 `启动.bat` + `launcher.py` 管理（完整规则见 `references/08-delivery.md` §第一形态）
 
@@ -177,7 +177,7 @@ fasthtml-skill/
 
 ## 第三方内容与合规
 
-`examples/` 目录下的参考实现为 **FastOffice 套件 23 个项目**，均来自 Predictive Labs（`predictivelabsai` 组织）（FastERP 等 20 个项目 MIT、FastVC Apache-2.0、FastLegal AGPL-3.0、FastWiki 无声明）。完整来源、许可证与使用注意详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+`examples/` 目录下的参考实现为 **FastOffice 套件**（来自 Predictive Labs `predictivelabsai` 组织；FastERP 等 MIT、FastVC Apache-2.0、FastLegal AGPL-3.0、FastWiki 无声明）与 1 个桌面对照示例 **AdvancedDiskCleaner**（`Asform-Dev`，无 License 声明、仅作参考）。完整来源、许可证与使用注意详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
 ---
 
