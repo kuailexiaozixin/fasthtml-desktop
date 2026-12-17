@@ -49,6 +49,16 @@
 
 [FastBot](../FastBot/) 的 human-in-the-loop 交接协议 + [FastShop](../FastShop/) 的 agent 审核/审计：AI 输出不直接生效，关键动作经人工确认并留审计轨迹。**教学要点**：Agent 涉及写操作（发邮件、改数据、下单）时必须有人类确认环节与可追溯日志。
 
+## 机制深潜：LLM 抽象层与 agent 循环的可靠性设计
+
+**为什么必须有 LLM 抽象层**。FastLegal 用 LangChain 适配 OpenAI/Anthropic/Google，FastHRM 的 `web/llm.py` 统一 AI 入口。原因有三：①厂商 API 频繁变化，适配层隔离变更；②不同厂商能力差异（上下文长度/函数调用格式）在一层内抹平；③BYOK 场景下用户密钥管理集中在一层。**判据**：业务模块里搜不到 `openai`/`anthropic` 等厂商名，只看到统一接口调用——本库多数项目成立。**教学要点**：这是依赖倒置原则在 AI 域的直接应用（见[专题九](09-方法论对照.md) SOLID-D）。
+
+**agent 循环为什么是"消息→工具→再推理"**。FastBot 的 `agent.py`：模型输出要调用工具时，不直接执行业务，而是返回工具调用意图 → 框架按 `tools.py` 注册表找到实现 → 执行结果作为新消息喂回模型 → 模型再决定下一步。这个循环是 LLM agent 的最小内核（ReAct 模式）。**可靠性要点**：必须有最大迭代次数上限（防无限循环）、工具白名单（防模型调用危险操作）、结果结构化校验。
+
+**human-in-the-loop 为什么不是可选项**。FastBot 的 `agui.py` + `supervisor_service.py`：agent 涉及写操作（发邮件、改数据）时请求人工接管。**判据**：agent 的"写类工具"是否都经人工确认？FastShop 的 agent 审核/审计也印证这点。LLM 输出有概率性，让它自主执行不可逆操作是重大风险——这是 AI 应用的安全底线。
+
+**RAG 的分块为什么决定质量**。FastWiki 的 `pdf.py` 在入库前解析 PDF 并分块。分块太大→检索命中不精确（一个块里信息太杂）；太小→上下文割裂（答案跨块）。**教学要点**：RAG 效果的上限由检索质量决定，而检索质量由分块策略与 embedding 质量决定，不在 LLM 本身。
+
 ## 与本技能其他部分的衔接
 
 - 本文档集侧重 FastHTML Web 应用的 AI 集成；pywebview 桌面场景的桥接/线程见 pywebview 技能。
