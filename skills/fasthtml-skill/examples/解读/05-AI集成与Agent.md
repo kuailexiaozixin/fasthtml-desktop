@@ -59,6 +59,29 @@
 
 **RAG 的分块为什么决定质量**。FastWiki 的 `pdf.py` 在入库前解析 PDF 并分块。分块太大→检索命中不精确（一个块里信息太杂）；太小→上下文割裂（答案跨块）。**教学要点**：RAG 效果的上限由检索质量决定，而检索质量由分块策略与 embedding 质量决定，不在 LLM 本身。
 
+## 源码级机制链：agent 循环的流式事件
+
+沿 FastBot `fastbot/agent.py` 的真实行号，看 agent"消息→工具→再推理"如何流式化：
+
+1. **图构建**（`agent.py:29-30`）：`graph(prompt, agent, channel_id)` 返回 `create_react_agent(model(), tools=tools_for(agent, channel_id), prompt=prompt, ...)`——用 LangGraph 的 ReAct agent，工具按 agent 配置动态注入。
+
+2. **流式回合**（`agent.py:55-90`）：`async def stream_turn(...)` 是核心——先 yield `RUN_STARTED`/`STATE_SNAPSHOT`/`TEXT_MESSAGE_START` 事件（第 61-63 行），再 `async for item in graph(...).astream_events(...)`（第 78 行）逐个处理`：`
+
+```python
+# agent.py:78-90（结构摘录）
+async for item in graph(prompt, agent, channel_id).astream_events(inputs, config=config, version="v2"):
+    kind = item["event"]
+    if kind == "on_chain_stream":
+        ...  # 文本 delta
+    elif kind == "on_tool_start":
+        name = item.get("name", "tool")   # 工具调用事件
+```
+
+3. **审计安全**（`agent.py:42-50`）：`audit_safe`/`audit_result` 对工具参数/结果脱敏后再记日志——agent 可调用工具，但敏感信息不落审计日志。
+
+**链条结论**：`stream_turn → ReAct graph.astream_events → 事件分类（文本/工具）→ yield 给前端 → audit 脱敏`。这是"agent 最小内核"的真实实现：无框架重复造轮子，用 LangGraph 的 ReAct + 事件流，自己只做编排与审计。
+
+
 ## 与本技能其他部分的衔接
 
 - 本文档集侧重 FastHTML Web 应用的 AI 集成；pywebview 桌面场景的桥接/线程见 pywebview 技能。
