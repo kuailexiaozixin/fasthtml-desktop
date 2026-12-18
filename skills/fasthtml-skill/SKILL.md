@@ -51,6 +51,8 @@ metadata:
 
 相对链接以索引文件头的 `Base URL` 解析；pyskills 的 `doc()` 读取当前安装版本，可能领先或落后本地索引。详细来源与刷新策略见 `references/05-coding/fasthtml/fasthtml-doc-sources.md`。
 
+> **pyskills 前提**：`doc(fasthtml.skill)` 由**支持 pyskills 的内核**提供（`from pyskills import *` 后 `doc()` 才可用）；普通 Python 环境未装 pyskills 时该调用会失败。此时降级为：`import fasthtml.skill as sk; print(sk.__doc__)` 读取同一份 compact guide（其正文即该模块的 docstring），或直接用 `llms.txt` + 按需抓 `.md`。`doc()` 不可用 ≠ 文档失效。
+
 阅读后聚焦本任务相关的关键结论、API 签名/组件、以及与 FastAPI 的语法差异；否则 API 使用错误、组件属性遗漏、路径映射失败。
 
 **必须按工作流制定任务计划，不得跳过任何步骤，不得漏步骤未执行。** 尤其重视 ⑦ 质量门禁的三个阶段（持续验证→全面验证→预发布门禁），每个阶段中的所有检查项均须执行通过，不可省略。
@@ -99,9 +101,8 @@ metadata:
   * 界面设计活动：`references/05-coding/ui-design.md`（信息架构 / 布局决策 / CSS 框架与设计系统选型）
   * **样式铁律：本技能不使用 Pico CSS**。FastHTML `fast_app()` 默认注入 Pico，本技能一律以 `pico=False` 关闭，外观由自研 `layout.py` 设计系统 + 内联 CSS 决定；仅当用户明确要求 Pico 时例外（详见 `references/05-coding/ui-design.md`）。
 * **复用**：先看 `examples/` 同类应用的架构（**分层模块化：`web/` 表示层 + 业务域包 + `db.py` 数据层，参照 `examples/FastERP/`（分层在 `FastERP/FastERP/` 子目录）**；插件化；入口壳（`templates/shared/main.py`）等），直接套用成熟范式，不重新发明。
-* **铁律（架构选型：服务端渲染约束，选型前必读）**：FastHTML 是**服务端渲染**框架——HTML 由 uvicorn 按请求实时生成，**磁盘上无静态 HTML 入口文件**。
-  * **禁用依赖静态 HTML 入口的工具**（注入式质检、`/live` 热重载、SSR 预渲染等）。
-  * **正确路径是「真实渲染引擎」驱动**：用 HTML 结构审计（`scripts/ui_audit.py` / `scripts/ui_headless_verify.py`）对运行中的本地 HTTP 服务做结构与渲染检查。
+* **架构选型：服务端渲染 + 可托管静态产物（选型前必读）**：FastHTML **新建的项目**是服务端渲染——HTML 由 uvicorn 按请求实时生成，磁盘上无静态 HTML 入口文件；因此**自建页面的质检走「真实渲染引擎」**：用 HTML 结构审计（`scripts/ui_audit.py` / `scripts/ui_headless_verify.py`）对运行中的本地 HTTP 服务做结构与渲染检查。
+  * **托管既有静态产物是合法混合形态**：把已编译的第三方 SPA（Vite/CRA 的 `dist/`）原样挂载、或在产物 `#root` 之外注入外壳 DOM，属正常场景——用 `StaticFiles` + 定制 `@rt('/')` + `fasthtml.proxy` 反向代理后端，不属"新建项目无静态入口"的约束范围（配方见 `references/05-coding/fasthtml-fastapi.md` 的"混合前端"节）。
 
 * **铁律（架构分层）**：所有项目强制按**表示层（UI/视图）→ 业务层（逻辑）→ 数据层（存储）** 三层分层，依赖方向**单向自上而下**，禁止跨层调用、禁止反向依赖：
 

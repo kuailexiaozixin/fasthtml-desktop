@@ -426,6 +426,48 @@ Retry-After: 60
 
 ---
 
+## 混合前端：静态 SPA 托管 + 反向代理后端
+
+除"挂 FastAPI 子应用提供 API"外，另一类真实场景是**把已编译的第三方 SPA（Vite/CRA 的 `dist/`）原样托管**，并把它依赖的 HTTP API / WebSocket 代理到后端。FastHTML 继承 Starlette，可直接用 `StaticFiles`/`Route` 挂静态、用 `fasthtml.proxy` 做代理。骨架：
+
+```python
+from fasthtml.common import fast_app
+from fasthtml.proxy import proxy_routes
+from starlette.responses import Response, FileResponse
+from starlette.routing import Mount, Route
+from starlette.staticfiles import StaticFiles
+
+app, rt = fast_app(
+    pico=False, default_hdrs=False,   # 只做外壳，不污染被托管页面
+    routes=[
+        # 根级 PWA 文件逐个精确挂，避免 Mount("/") 抢占代理路由
+        *[Route(f"/{n}", lambda req, n=n: FileResponse(DIST/n), methods=["GET","HEAD"])
+          for n in ("manifest.json","sw.js","favicon.ico") if (DIST/n).is_file()],
+        Mount("/assets", StaticFiles(directory=str(DIST/"assets")), name="assets"),
+    ],
+)
+# 挂代理（前缀语义见下）
+app.router.routes += proxy_routes("/api", f"{BACKEND}/api", ws=False)
+app.router.routes += proxy_routes("/ws", BACKEND, ws=True)
+
+@rt("/")
+def index():
+    raw = (DIST/"index.html").read_text(encoding="utf-8")
+    return Response(raw, media_type="text/html")  # 需要注入外壳 DOM 时在此改 raw
+```
+
+**`proxy_routes` 前缀剥离语义（极易踩坑）**：它把客户端 `{prefix}/{path}` 转发为 `{target}/{path}`——**prefix 被 target 替换，不保留**。要让后端收到原本的完整路径，target 必须**带上该前缀**：
+
+| 客户端路径 | 后端真实路由 | target 写法 | 转发结果 |
+|---|---|---|---|
+| `/api/ping` | `/api/ping` | `BACKEND/api` | `BACKEND/api/ping` ✓ |
+| `/webui/bootstrap` | `/webui/bootstrap` | `BACKEND/webui` | `BACKEND/webui/bootstrap` ✓ |
+| `/ws` | `/ws` | `BACKEND` | `BACKEND/ws` ✓ |
+
+排障：代理返回**后端 404**（非 404 页说明代理已生效）时，先查 target 是否漏写前缀。
+
+**给 SPA 加外壳菜单**：React/Vue 用 `createRoot('#root')` 只接管 `#root`，因此在 `<body>` 内、`#root` **之外**注入 DOM 不会被覆盖；配合 `body{margin-left:...}` 让出空间即可做侧边栏，无需改产物源码、更新覆盖 `dist/` 也不影响外壳。
+
 ## 参考
 
 - [FastAPI 官方文档](https://fastapi.tiangolo.com/)
