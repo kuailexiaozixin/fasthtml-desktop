@@ -1,6 +1,6 @@
 {
   "name": "dsh-fasthtml-desktop",
-  "version": "2.0.16",
+  "version": "2.1.0",
   "description": "FastHTML Web application development, one-click source launcher, and optional EXE installer delivery skill, distributed as a DeepSeek Harness (dsh) Cordis Bundle plugin. Registers the fasthtml-skill Agent Skill (self-contained: SKILL.md plus references/, scripts/, templates/, examples/) as an embedded skill provider on ctx.skills.",
   "type": "module",
   "main": "index.js",

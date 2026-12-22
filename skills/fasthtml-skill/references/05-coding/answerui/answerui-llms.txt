@@ -16,12 +16,12 @@ notation: /why
 piece|what it covers|read more
 -|-|-
 palette & tokens|OKLCH neutral/vivid ladders, `--hue`, light/dark, `ui-tone`, `[ui]` scoping|`00_palette`, `styles.css`
-typography & prose|`--text`/`--space`/`--radius`/`--relief` scales, `[prose]`, `[prose-size]`, base `:focus-visible`|`01_typography`, `styles.css`
-layout & utilities|`Stack`, `Cluster`, `Grid`, `Flow`, `[grow]`, `@layer utilities`, `[responsive-layout]`|`doc(answerui.layout)`, `02_layout`
+typography & prose|`--text`/`--space`/`--radius`/`--relief`, `--safe-*` (RTL-aware), `--viewport-height`, `[prose]`, `[prose-size]`, base `:focus-visible`|`01_typography`, `styles.css`
+layout & utilities|`Stack`, `Cluster`, `Grid`, `Flow`, `[grow]`, `[app-viewport]`, `@layer utilities`, `[responsive-layout]`|`doc(answerui.layout)`, `02_layout`
 controls|`Btn`, `Input`, `Textarea`, `Select` (`chars=`), `Group`, `Affix`, `Toolbar`, `Copy`, `Switch`, `Checkbox`, `Radio`, `Range`, `Field`, `Fieldset`|`doc(answerui.controls)`, `03_controls`
 surfaces & data|`Card`, `Inset`, `Disclosure`, `Accordion`, `Badge`, `Avatar`, `DataTable`, `Table(..., table=True)`, `SummaryList`|`doc(answerui.surfaces, answerui.data)`
 status|`Alert`, `Toaster`, `Toast`, `add_toast`, `setup_toasts`, `Progress`, `Spinner`, `Skeleton`|`doc(answerui.status)`
-overlays & nav|`Popover`, `Dropdown`, `Dialog` (and drawers), `Tooltip`, `NavBar`|`doc(answerui.overlays, answerui.navigation)`, `04_interactions`
+overlays & nav|`Popover`, `Dropdown`, `Dialog` (drawers, bottom sheets, `sheet=True`), `Tooltip`, `NavBar`|`doc(answerui.overlays, answerui.navigation)`, `04_interactions`
 registry, headers, preview|`reg`, `@hypelt`, `reg.serve(app)`/`reg.hdrs()`, delegated JS `on=`, `demo()`, `@example`|`doc(answerui.registry, answerui.hdrs, answerui.behaviors, answerui.demo)`
 
 ### Best practices
@@ -41,20 +41,24 @@ registry, headers, preview|`reg`, `@hypelt`, `reg.serve(app)`/`reg.hdrs()`, dele
   - text & visibility: `.text-center`, `.text-muted`, `.truncate`, `.tabular-nums`, `.ui-visually-hidden`, `.ui-hidden`
   - container-query visibility (no viewport breakpoints): `[responsive-layout]` + `.ui-wide-only` or `.ui-compact-only` (`48rem` threshold)
 - scoped density: overriding `--text`, `--space`, `--radius`, `--relief` on `[ui]` or a scoped region recomputes `--text-*`, `--space-*`, `--radius-*`, bevels, `--raised` on descendants    /proportional compact consoles and toolbars, no per-component overrides
+- mobile & PWA:
+  - safe areas: `--safe-top`, `--safe-bottom`, `--safe-inline-start`, `--safe-inline-end` (swapped under `:dir(rtl)`) and `--viewport-height` (`100dvh`; `100vh` iOS standalone), applied to `[navbar]`, `[dialog]`, `[toaster]`
+  - `[app-viewport]`: full-screen shell pinned to unzoomed `visualViewport` (`--app-height`, `--app-top`, `overscroll-behavior: none`), sets `data-keyboard-open` collapsing `--safe-bottom: 0px`; `browser.js` auto-mounts, Svelte uses `{@attach mountViewport}`
+  - touch & hover: `@media (pointer: coarse)` sets `font-size: max(1rem, 1em)` on `[input]`/`[textarea]`/`[select]` (stops iOS zoom), `--touch-target` on `[btn]` (`2.75rem`, `sm` `2.25rem`, `0px` in `Group(inset=True)`; set `0px` on dense bars or chips), larger `[checkbox]`/`[radio]`/`[switch]`/`[range]`, `touch-action: manipulation`; `:hover` rules guarded by `@media (hover: hover)`
 - sizing & `Group`: `chars=N` on `Input`/`Textarea`/`Select` emits `[chars]` + `--ui-chars: N` (`min(100%, calc((var(--ui-chars) + 1) * 1ch + 2 * var(--space-1) + 2px))`) and `Group` hugs sized controls (`fit-content`, `flex: 0 1 auto`) instead of `100%`; `Affix` (`[affix]`): static prefix/suffix text or icons inside `Group`, borderless in `Group(inset=True)`; `Group(inset=True)`: action buttons inside input well; joined `[toolbar][group]`: `gap: 0`
 - `Inset` (`[inset]`): 4px left rail for conditional fields (`Checkbox(reveals=...)` or Svelte `{#if}`) and callouts, tinted by non-neutral `ui_tone`; `Disclosure` (`details[disclosure]`), `Accordion` (`[accordion]`, shared `name` = exclusive open): styled native disclosures; `SummaryList` (`dl[summary-list]` of `<div><dt>...</dt><dd>...</dd>[<dd>action</dd>]</div>` rows): hairline-divided key-value rows, stack `<28rem` via container query
 - `[grow]`: `grow=True` on a child of `[stack]` or `[cluster]` sets `flex: 1; min-inline-size: 0; min-block-size: 0`    /pushes trailing actions to the far edge or aligns card footers without custom CSS
 - `Btn` links & sizes: `Btn('Sign up', href='/signup', variant='secondary', size='lg')` emits `<a>` without `type`; `size='sm'` and `size='lg'` cover compact and CTA buttons without custom variants
 - third-party mounted inputs: `Div(id='card-element', input=True)` styles Stripe Elements or similar containers as an input well
 - tones, hues & alert links: `ui_tone` (`danger`, `warning`, `success`, `info`, `neutral`) keeps neutral hue on `neutral`, tints components, `[inset]` rail, and standalone `small`/`p` on non-neutral (form-level errors outside `Field`); `[alert] a:not([btn])`: `--v2` contrast + semibold underline (`#field-id` error summaries); `Div(..., ui=True, ui_theme='dark', style='--hue: 300')` scopes subtree; state CSS overriding `--hue` dynamically needs `ui=True` to recompute lightness ladder
-- declarative browser behaviors (mounted across htmx swaps via `browser.js`): `Btn(..., disabled=True, enable='changed valid')` (form dirty/validity gating), `Checkbox(..., reveals='id')` (show/hide), `Copy(copy=...)` / `Copy(copyfor=...)` (clipboard + feedback), `[btn]` auto-spinner on `aria-busy='true'` or `.htmx-request` (delayed by `--busy-delay`), `Dialog(..., side='start' or 'end')` (slide-over drawers via native `command='show-modal'`/`commandfor`), `Tooltip` (CSS anchor positioning, no JS), `setup_toasts(app)` + `add_toast(sess, ...)` (`Toast(..., partial=True)` or queued `<hx-partial>` toasts on htmx fragments)
+- declarative browser behaviors (mounted across htmx swaps via `browser.js`): `Btn(..., disabled=True, enable='changed valid')` (form dirty/validity gating), `Checkbox(..., reveals='id')` (show/hide), `Copy(copy=...)` / `Copy(copyfor=...)` (clipboard + feedback), `[btn]` auto-spinner on `aria-busy='true'` or `.htmx-request` (delayed by `--busy-delay`), `Dialog(..., side='start'|'end'|'bottom', sheet=True, closedby='any')` (drawers cap at `calc(100vw - 3rem)`; `--dialog-size`, `--drawer-size`; `mountDialog` polyfills `closedby` in `browser.js` and `Dialog.svelte`; `command='show-modal'`/`commandfor`), `Tooltip` (CSS anchor positioning, no JS), `setup_toasts(app)` + `add_toast(sess, ...)` (`Toast(..., partial=True)` or queued `<hx-partial>` toasts on htmx fragments)
 - app event handlers: `reg.rule(..., on={(sel, ev): js})` installs delegated document listeners surviving htmx swaps (`&` = component selector; `init`/`cleanup` = element lifetime; leading `:` = htmx event; see `doc(answerui.behaviors)`)
 - escape hatches & prose sizing: `[unstyle]` stops `@scope` inheritance for third-party embeds; `[prose-size]` (`sm`, `lg`, `xl`, `2xl`) scales prose; `@layer base` provides `:focus-visible` ring globally
 - inspect & preview: `reg.elements`, `Btn.rules`, `Btn.variants`, `Btn.example()`, `demo(markup, width='24rem')` (isolated iframe with current assets/app rules; `ship-clean` strips iframe bloat); `reg` describes registrations, not computed layout — browser check only when layout or rendering is genuinely uncertain, not routine edits
 
 ## Browser foundation
 
-- [Palette](browser_foundation/palette.md): Generate gamut-checked OKLCH `light-dark()` neutral and vivid colour ladders, semantic tokens, and `nbs/palette.css` from `--hue` and `--neutral-hue`.
+- [Palette](browser_foundation/palette.md): Generate gamut-checked OKLCH `light-dark()` neutral and vivid colour ladders, semantic tokens, and `ship/palette.css` from `--hue` and `--neutral-hue`.
 - [Typography and density](browser_foundation/typography.md): Independent text, spacing, and radius scales, base element styles, surface relief tokens, prose typography, and optional IBM Plex fonts.
 - [Layout](browser_foundation/layout.md): Parent-controlled layout attributes (`[stack]`, `[cluster]`, `[grid]`, `[toolbar]`, `[flow]`, `[grow]`), spacing and flex utilities, and `[responsive-layout]` container queries.
 - [Controls and feedback](browser_foundation/controls.md): Attribute-based CSS skins for buttons, form inputs, field groups, cards, badges, avatars, status indicators, and data tables.

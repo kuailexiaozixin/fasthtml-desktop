@@ -9,8 +9,7 @@ Sometimes when building FastHTML apps we run into performance bottlenecks. Figur
 ```python
 from starlette.testclient import TestClient
 from fastcore.all import *
-from functools import partialmethod
-from anyio import from_thread
+from tempfile import TemporaryDirectory
 ```
 
 [source](https://github.com/answerdotai/fh-pyinstrument/blob/main/fh_pyinstrument/core.py#L28)
@@ -33,7 +32,7 @@ def ProfileMiddleware(
 
 *Add the power of pyinstrument to potentially every request.*
 
-[source](https://github.com/answerdotai/fh-pyinstrument/blob/main/fh_pyinstrument/core.py#L60)
+[source](https://github.com/answerdotai/fh-pyinstrument/blob/main/fh_pyinstrument/core.py#L52)
 
 ### profiling
 
@@ -41,7 +40,7 @@ def ProfileMiddleware(
 def profiling():
 ```
 
-[source](https://github.com/answerdotai/fh-pyinstrument/blob/main/fh_pyinstrument/core.py#L67)
+[source](https://github.com/answerdotai/fh-pyinstrument/blob/main/fh_pyinstrument/core.py#L56)
 
 ### instrument
 
@@ -68,7 +67,7 @@ res[:50]
 '<!DOCTYPE html>\n            <html>\n            <he'
 ```
 
-[source](https://github.com/answerdotai/fh-pyinstrument/blob/main/fh_pyinstrument/core.py#L76)
+[source](https://github.com/answerdotai/fh-pyinstrument/blob/main/fh_pyinstrument/core.py#L65)
 
 ### load\_session
 
@@ -78,15 +77,18 @@ def load_session(
 ):
 ```
 
-*Load a saved pyinstrument session and return a renderer-ready object.*
+*Load a Pyinstrument session from a `.pyisession` JSON file.*
 
 ```python
 app, rt = fast_app()
-app.add_middleware(ProfileMiddleware, save_dir='/tmp/profiles')
+profiles = TemporaryDirectory()
+app.add_middleware(ProfileMiddleware, save_dir=profiles.name)
 client = TestClient(app)
 
 @rt
-def index(): return Titled('Hello, profiler')
+def index():
+    slow()
+    return Titled('Hello, profiler')
 ```
 
 ```python
@@ -97,7 +99,7 @@ def index(): return Titled('Hello, profiler')
 True
 ```
 
-[source](https://github.com/answerdotai/fh-pyinstrument/blob/main/fh_pyinstrument/core.py#L92)
+[source](https://github.com/answerdotai/fh-pyinstrument/blob/main/fh_pyinstrument/core.py#L95)
 
 ### Session.flat
 
@@ -109,14 +111,22 @@ def flat(
 
 *Aggregate self-time by function, optionally filtered by file path substrings.*
 
-`flat` walks the frame tree and sums `total_self_time` per unique (function, file, line) tuple. Filter with `paths` to focus on specific codebases. Returns a sorted list of `ProfileEntry` named tuples.
+`flat` sums `total_self_time` for each (function, file, line) and returns a list of `ProfileEntry` named tuples, slowest first. It skips synthetic children such as `[self]` and `[await]` because the parent’s self-time already includes them. Pass `paths` to focus on specific codebases or `n=None` to see every entry.
 
 ```python
-sess = load_session(sorted(Path('/tmp/profiles').glob('*.pkl'))[-1])
+sess = load_session(next(Path(profiles.name).glob('*.pyisession')))
+test_close(sum(e.time for e in sess.flat(n=None)), sess.root_frame().time)
 for e in sess.flat(n=5): print(f'{e.time*1000:7.1f}ms  {e.func}  {e.file}:{e.line}')
 ```
 
-[source](https://github.com/answerdotai/fh-pyinstrument/blob/main/fh_pyinstrument/core.py#L106)
+```output
+   10.6ms  run_sync_in_worker_thread  
+/Users/jhoward/aai-ws/.venv/lib/python3.13/site-packages/anyio/_backends/_asynci
+o.py:2722
+    1.0ms  lock.acquire  <built-in>:0
+```
+
+[source](https://github.com/answerdotai/fh-pyinstrument/blob/main/fh_pyinstrument/core.py#L101)
 
 ### Session.callers
 
@@ -134,7 +144,7 @@ def callers(
 for e in sess.callers('getattr', n=5): print(f'{e.time*1000:7.1f}ms  {e.func}  {e.file}:{e.line}')
 ```
 
-[source](https://github.com/answerdotai/fh-pyinstrument/blob/main/fh_pyinstrument/core.py#L123)
+[source](https://github.com/answerdotai/fh-pyinstrument/blob/main/fh_pyinstrument/core.py#L108)
 
 ### Session.callees
 
@@ -152,7 +162,7 @@ def callees(
 for e in sess.callees('getattr', n=5): print(f'{e.time*1000:7.1f}ms  {e.func}  {e.file}:{e.line}')
 ```
 
-[source](https://github.com/answerdotai/fh-pyinstrument/blob/main/fh_pyinstrument/core.py#L139)
+[source](https://github.com/answerdotai/fh-pyinstrument/blob/main/fh_pyinstrument/core.py#L116)
 
 ### Session.hot\_paths
 
@@ -171,7 +181,11 @@ ps = ['solveit/', 'fasthtml/', 'fastcore/']
 for t,s in sess.hot_paths(paths=ps, n=5): print(f'{t*1000:7.1f}ms  {s}')
 ```
 
-[source](https://github.com/answerdotai/fh-pyinstrument/blob/main/fh_pyinstrument/core.py#L153)
+```output
+   11.6ms  _f core.py:813 → _wrap_call core.py:558 → _handle core.py:349
+```
+
+[source](https://github.com/answerdotai/fh-pyinstrument/blob/main/fh_pyinstrument/core.py#L125)
 
 ### render\_session
 
@@ -194,20 +208,40 @@ assert 'Hello, profiler' in client.get('/').text
 Now lets profile it! Or rather, check that it works.
 
 ```python
-'pyinstrumentHTMLRenderer' in client.get('/?profile=1').text
-```
-
-```output
-True
+assert 'pyinstrumentHTMLRenderer' in client.get('/?profile=1').text
+test_eq(len(list(Path(profiles.name).glob('*.pyisession'))), 2)
 ```
 
 Let's print to the terminal
 
 ```python
-client.get('/?profile=1&term=1')
+response = client.get('/?profile=1&term=1')
+profiles.cleanup()
+response
 ```
 
 ```output
+
+  _     ._   __/__   _ _  _  _ _/_   Recorded: 13:28:25  Samples:  1
+ /_//_/// /_\ / //_// / //_'/ //     Duration: 0.014     CPU time: 0.001
+/   _/                      v5.1.4
+
+Profile at <ipython-input-5-024ff3712c0d>:14
+
+0.013 TaskHandle._run_coro  anyio/_core/_tasks.py:322
+`- 0.013 coro  starlette/middleware/base.py:144
+      [8 frames hidden]  starlette
+         0.013 app  starlette/routing.py:61
+         `- 0.013 _f  fasthtml/core.py:813
+            `- 0.013 _wrap_call  fasthtml/core.py:558
+               `- 0.013 _handle  fasthtml/core.py:349
+                  `- 0.013 run_in_threadpool  starlette/concurrency.py:32
+                     `- 0.013 run_sync  anyio/to_thread.py:27
+                        `- 0.013 AsyncIOBackend.run_sync_in_worker_thread  
+anyio/_backends/_asyncio.py:2722
+                           `- 0.013   anyio/_backends/_asyncio.py
+
+
 <Response [200 OK]>
 ```
 
