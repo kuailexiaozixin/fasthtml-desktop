@@ -9,9 +9,10 @@
   1. pytest                逻辑门禁（单元/集成全绿）
   2. check_routes         服务端路由显式化（APIRouter 默认路由陷阱）
   3. check_routes_linkage  前端→后端链路校验（404 死链契约断裂）
-  4. ui_headless_verify    HTML 结构质检（DOM 断言；需运行服务，--url 提供；否则跳过）
-  5. verify_imports       导入完整性（.sh，缺失则仅告警）
-  6. check_refs           文件引用完整性（.sh，缺失则仅告警）
+  4. check_encoding_lineendings  交付物编码/行尾契约（bat=GBK+CRLF / ps1=BOM+CRLF / py 等无 BOM）
+  5. ui_headless_verify    HTML 结构质检（DOM 断言；需运行服务，--url 提供；否则跳过）
+  6. verify_imports       导入完整性（.sh，缺失则仅告警）
+  7. check_refs           文件引用完整性（.sh，缺失则仅告警）
 
 路径语义（关键，避免 cwd 依赖导致的误判）：
   --root  : 项目根目录（所有相对路径的基准；默认=当前工作目录）
@@ -144,7 +145,17 @@ def main() -> int:
     else:
         print("[WARN] 未找到 check_routes_linkage.py，跳过", file=sys.stderr)
 
-    # 4. HTML 结构质检（可选，仅当提供 --url）
+    # 4. 交付物编码/行尾契约（required，纯静态、零依赖；bat/ps1/py 编码行尾铁律落地）
+    cel = resolve("check_encoding_lineendings.py")
+    if cel:
+        gates.append(Gate("check_encoding_lineendings 编码/行尾契约",
+                          [py, cel, "--root", root], required=True,
+                          hint=".bat=GBK+CRLF / .ps1=BOM+CRLF / .py 等=UTF-8 无 BOM；违反即阻断"))
+    else:
+        print("[WARN] 未找到 check_encoding_lineendings.py，跳过编码/行尾契约",
+              file=sys.stderr)
+
+    # 5. HTML 结构质检（可选，仅当提供 --url）
     #    HTTP + HTML 解析，零额外运行时依赖。
     if not args.skip_ui and args.url:
         uv = resolve("ui_headless_verify.py")

@@ -1,4 +1,4 @@
-# ensure_uv_env.ps1 — 检查/安装 uv、配置镜像、安装 Python
+﻿# ensure_uv_env.ps1 — 检查/安装 uv、配置镜像、安装 Python
 # 任何新项目的第一步：检查/安装 uv、配置镜像、安装 Python
 # UTF-8 with BOM + CRLF
 

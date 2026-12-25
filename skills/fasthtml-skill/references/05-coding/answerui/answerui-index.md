@@ -29,7 +29,7 @@ import {mountPopover} from '@answerdotai/answerui/floating.js';
 
 For server-rendered or static HTML (with HTMX 4 for swap-driven behaviors such as dialog auto-open), `import '@answerdotai/answerui/browser.js'` mounts those behaviors automatically on marked elements and observes later DOM insertions. In Svelte or another component framework, import the individual modules inside your component lifecycle instead of loading `@answerdotai/answerui/browser.js`.
 
-For FastHTML (requires `python-fasthtml>=0.15` / HTMX 4):
+For FastHTML (HTMX 4):
 
 ```sh
 pip install answerui-py

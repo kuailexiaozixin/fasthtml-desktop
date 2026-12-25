@@ -118,6 +118,6 @@ Order of preference:
 
 ## 与本技能其他部分的衔接
 
-- 本文档集侧重 FastHTML Web 应用的 AI 集成；pywebview 桌面场景的桥接/线程见 pywebview 技能。
+- 本文档集侧重 FastHTML Web 应用的 AI 集成；嵌入式桌面壳的桥接/线程不在本库范围。
 - UI 流式呈现（SSE）：见 [专题四](04-前端交互与UI.md)。
 - 总索引：[../README.md](../README.md)。

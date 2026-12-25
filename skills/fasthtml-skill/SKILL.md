@@ -179,7 +179,7 @@ metadata:
 * **铁律（TDD，测试驱动开发）**：先写测试，再写代码；测试不是「事后验证」，而是「事前设计」。
   * **红-绿-重构循环**：🔴 写一个失败的测试 → 🟢 写最少量的代码让测试通过 → 🔵 优化结构（测试全绿前提下重构）→ 重复循环。
   * **核心原则**：测试先行 / 小步快跑 / 测试即文档 / 回归保障。
-  * **落地**：新业务模块必须 test-first（Red-Green-Refactor），**禁止「先实现后补测」**；修 bug 走 **Prove-It**（先写复现测试 → 实现修复 → 测试通过 → 跑全量防回归）；pytest 管「逻辑对不对」，绝不写脆弱的 DOM/渲染单测（那是 HTML 结构审计的职责）；每次改动后跑全量 `uv run pytest` + HTML 审计，**非零即阻断**。详见 `references/07-quality-gate/Test/01-test-driven-development.md` 与 `references/07-quality-gate/Debug/01-debug-discipline.md`。
+  * **落地**：新业务模块必须 test-first（Red-Green-Refactor），**禁止「先实现后补测」**；修 bug 走 **Prove-It**（先写复现测试 → 实现修复 → 测试通过 → 跑全量防回归）；pytest 管「逻辑对不对」：禁止写脆弱的 DOM 结构/样式断言（那是 HTML 结构审计的职责），但**应写用户可见业务契约测试**（从真实渲染 HTML 断言标签计数与可见条目数一致、无关噪声不出现、关键交互元素存在，并配变异自检证明能抓到回归）；每次改动后跑全量 `uv run pytest` + HTML 审计，**非零即阻断**。详见 `references/07-quality-gate/Test/01-test-driven-development.md` 与 `references/07-quality-gate/Debug/01-debug-discipline.md`。
 * **复用**：写业务代码前先查 `examples/`（认证 `web/account_auth.py`、HTMX 局部刷新、FastAPI 挂载等），能 copy-adapt 就不重写。
 * **Web 安全（带登录/公网时必读）**：应用涉及登录、多用户或公网部署时，先读 `references/05-coding/security.md` 并按其工作流落实——OAuth `state` 防 CSRF / session 签名语义（签名不加密）/ `Beforeware` 鉴权 + `xtra()` 行级隔离防越权 / FT 自动转义与 `NotStr` 慎用 / 密钥环境变量外置；本地单用户工具至少遵守其 §6 输入转义与 §7 密钥管理。
 * **产出物**：`src/app.py`（组装入口：fast_app + 模块注册 + 路由转发）+ `web/` 视图模块 + 业务域包 + `db.py` 数据层 + `tests/` 对应测试。
@@ -219,9 +219,9 @@ metadata:
     * 测试夹具 schema 对齐：新增测试须用 `scripts/fixture_schema_helper.py` 校验 insert 键全部存在于真实 db 列（见 `docs/troubleshooting.md` 第五章）
 * **阶段三（源码交付门禁，开发完成后执行一次）**：
   * 前端→后端路由链路校验（`scripts/check_routes_linkage.py`：捕获前端引用但后端未注册的路由，防运行时 404。exit 1 = 阻断发布；规则详见 Check/03）
-  * 统一发布门禁（`scripts/release_gate.py`：串联 pytest → check_routes → check_routes_linkage → UI 视觉质检 → verify_imports → check_refs，全绿才放行）
+  * 统一发布门禁（`scripts/release_gate.py`：串联 pytest → check_routes → check_routes_linkage → 编码/行尾契约 check_encoding_lineendings → UI 视觉质检 → verify_imports → check_refs，全绿才放行）
   * 源代码冒烟检查（从 `启动.bat` 启动，确认 HTTP 200、后台业务健康端点可达；详见 `references/07-quality-gate/Test/03-smoke-and-delivery.md`）
-* **铁律（测试驱动门禁，逻辑层，必须）**：新业务模块必须 test-first（Red-Green-Refactor），**禁止「先实现后补测」**；bug 修复必须 Prove-It（先写复现测试）；**每次改动后跑全量 `uv run pytest` + HTML 审计，非零即阻断**。pytest 管「逻辑对不对」，绝不写脆弱的 DOM/渲染单测（那是 HTML 结构审计的职责）。
+* **铁律（测试驱动门禁，pytest 层，必须）**：新业务模块必须 test-first（Red-Green-Refactor），**禁止「先实现后补测」**；bug 修复必须 Prove-It（先写复现测试）；**每次改动后跑全量 `uv run pytest` + HTML 审计，非零即阻断**。pytest 管「逻辑对不对」，禁止脆弱 DOM/渲染结构单测，用户可见业务契约测试须在 pytest 内以变异自检守护（见 ⑤ 编码）。
 * **警告（核心节流点）**：所有质量检查都针对从 `启动.bat` 启动的源代码应用；不得把可构建冻结产物当作验证结果。
 * **放行判据**：pytest 全绿 + 机器视觉质检通过 + 路由链路校验通过 + 主流程走通 + 源代码启动无报错。
 * **产出物**：pytest 报告 + 审计报告 + 质检报告 + 路由链路报告。
