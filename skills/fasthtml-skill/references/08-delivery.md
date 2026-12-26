@@ -48,6 +48,20 @@
 
 **examples（§B 演示语料）**：环境策略=副作用最小优先，对宿主机影响近似只读。其具体策略（复用全局环境、禁止 `.venv`、禁止写死路径、版本互斥、`ISOLATED_VENV`/`BUNDLED_VENV`、禁止降级用户已装包、验证门禁）**不在本文件展开**，见 `examples/README.md` §启动器策略（examples 专属）——与 §A 正好相反，不可混用。
 
+### 共享 venv vs 项目 venv 判定表
+
+`sync_upstream.py --ensure` 维护的 `examples/.venv`（共享 venv）与开发工作流 `launcher.json` 的 `use_venv=true`（项目 `.venv`）是两套并存环境，按用途选择，禁止混用：
+
+| 判定维度 | 共享 venv（`examples/.venv`） | 项目 venv（`<项目>/.venv`） |
+| --- | --- | --- |
+| 适用场景 | `.venv` 演示语料、跑上游示例、只读验证 | §A 真实开发项目、交付给用户的源代码应用 |
+| 谁创建/维护 | `scripts/sync_upstream.py --ensure` 建共享 venv 并做依赖预检 | `启动.bat` → `launcher.py` 按 `launcher.json` 建/复用 |
+| 依赖来源 | 示例集合的公共依赖（`manifest.json` 管理文件集） | 项目自己的 `requirements.txt` / `pyproject.toml` + `uv.lock` |
+| 副作用边界 | 近似只读，尽量不污染宿主机 | 项目目录内可写，不污染全局 `site-packages` |
+| 是否可套用对方启动器 | 禁止把开发工作流重型可写启动器搬进 examples | 禁止把 examples 的轻薄启动器搬进真实项目 |
+
+幂等复核口径：`sync_upstream.py --ensure` 按 `manifest.json` 校验文件集与 blob SHA，重复执行不改写已存在的用户脚本；环境是否变化以依赖锁文件/哈希为准，不写死依赖版本号计数。
+
 ### `use_venv=true` 的启动链路
 
 启动器在项目目录建最小 `.venv` 并 re-exec 进去 → 首次运行按 `requirements.txt` 逐条预检依赖，缺失则 `pip install` 到该 venv（不污染全局）→ 启动 `src/main.py` 提供本地 HTTP 服务（`uvicorn.run(app, reload=False)`，绑定 `127.0.0.1`；热重载仅由 `src/dev_main.py` 提供）→ Ctrl+C 或服务停止后进程退出。普通用户双击即用，无需终端。

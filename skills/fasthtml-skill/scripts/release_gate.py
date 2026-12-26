@@ -7,6 +7,7 @@
 
 门禁顺序即契约（来自 09-Check&Test&Debug/Test/03-smoke-and-delivery.md 发布前自检）：
   1. pytest                逻辑门禁（单元/集成全绿）
+  1b. check_layer_contract 三层分层铁律（AST 静态，禁止跨层调用）
   2. check_routes         服务端路由显式化（APIRouter 默认路由陷阱）
   3. check_routes_linkage  前端→后端链路校验（404 死链契约断裂）
   4. check_encoding_lineendings  交付物编码/行尾契约（bat=GBK+CRLF / ps1=BOM+CRLF / py 等无 BOM）
@@ -126,6 +127,15 @@ def main() -> int:
                       [py, "-m", "pytest", "-q", test_dir],
                       required=True,
                       hint="新业务模块必须 test-first；bug 修复必须 Prove-It"))
+
+    # 1b. 三层分层铁律静态契约（required，AST 纯静态，把 SKILL ②/⑤ 纪律变成可执行红线）
+    lc = resolve("check_layer_contract.py")
+    if lc:
+        gates.append(Gate("check_layer_contract 三层分层契约",
+                          [py, lc, "--root", root, "--src", args.src], required=True,
+                          hint="视图层禁止直连 db/sqlite3 与 SQL 字面；业务/数据层禁止反向 import web"))
+    else:
+        print("[WARN] 未找到 check_layer_contract.py，跳过分层契约", file=sys.stderr)
 
     # 2. 服务端路由显式化（required）
     cr = resolve("check_routes.py")
