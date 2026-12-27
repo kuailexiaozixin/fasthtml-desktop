@@ -28,6 +28,9 @@ manifest.json.lock
 # 上游目录事务恢复文件
 examples/*/.sync-*
 
+# AdvancedDiskCleaner：上游快照目录（NO-LICENSE，仅作对照参考，不入仓库；由 sync_upstream.py --ensure 自动拉取）
+examples/AdvancedDiskCleaner/
+
 # 运行时数据库
 *.sqlite
 *.sqlite3

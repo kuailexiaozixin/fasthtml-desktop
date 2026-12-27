@@ -62,3 +62,6 @@ examples/FastWiki/
 # 共享 venv（被 .gitignore 的 .venv/ 规则已覆盖，显式再写一次）
 examples/.venv/
 .backup_*/
+
+# AdvancedDiskCleaner：上游快照目录（NO-LICENSE，仅作对照参考，不入仓库；由 sync_upstream.py --ensure 自动拉取）
+examples/AdvancedDiskCleaner/
