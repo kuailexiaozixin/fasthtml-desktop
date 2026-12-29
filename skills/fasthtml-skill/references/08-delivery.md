@@ -328,7 +328,7 @@ import time
 import uvicorn
 import webview
 
-from src.main import app  # 与无窗口形态共用同一个 FastHTML app 对象
+from src.main import app  # 与无窗口形态共用同一个 FastHTML app 对象；注意按目标 fasthtml 版本解包 fast_app() 返回值（本机实测返回 (app, hw) 二元组，src/main.py 里须 app, hw = fast_app(...) 解包后导出 app，否则此处 import 到的 app 是 tuple、@app.get 会报 'tuple' object has no attribute 'get'）
 
 PORT = 5001  # 与下方打包命令无关；端口被占时改走环境变量并同步改开窗 URL
 
@@ -395,17 +395,17 @@ def healthz():
 ### FastHTML 打包命令（onedir）
 
 ```bash
-# --onedir --noupx --console；FastHTML 动态 import 重的包整包收集
+REM --onedir --noupx --console；默认裸构建不整包 collect-all（需时按下方"三层证据法"逐库追加 --collect-all <lib> 行）
 pyinstaller --onedir --noupx --console --name MyApp ^
-  --collect-all fasthtml --collect-all uvicorn --collect-all starlette ^
   --hidden-import <函数内懒加载的模块> ^
   src/main.py
 ```
 
 - **console=True 必须**：FastHTML 应用的 uvicorn 服务需要控制台输出便于诊断；`--windowed` 会让 stdout 为 None、问题难查。
+- **三层证据法（决定 collect-all / hidden-import 的精确纪律，替代"无脑 collect-all 三个包"）**：打包前先按序查证目标库（uvicorn / starlette / fasthtml 等）的收集需求——① 查 `pyinstaller-hooks-contrib` 的 `stdhooks/hook-<lib>.py` 是否已覆盖（本机实测 uvicorn/anyio/pydantic/jinja2/websockets 有 hook、**starlette 与 fasthtml 没有**）；② 查目标库 site-packages 下是否自带 `__pyinstaller/` 目录（有则经 `pyinstaller40` entry-point 自动发现其 hook）；③ **先裸构建**，再读产物旁的 `warn-<name>.txt`，把缺失的懒加载子模块与数据文件逐个补 `--hidden-import` / `--collect-data`。`--collect-all fasthtml` 仅在应用启用 KaTeX（`fasthtml/katex.js` 需随包——裸构建实测不会收这个数据文件）或 warn 显示 fasthtml 子模块缺失时才加，不要默认三行 collect-all 整包。
 - **懒加载模块**：写在函数体内的 `from X import Y` 静态分析抓不到，打包"成功"但运行时 `ModuleNotFoundError`；需显式 `--hidden-import`，或写入 `src/pyinstaller_hidden_imports.txt` 由构建脚本自动读取。
 - **pico=False**：FastHTML 应用默认关闭 Pico CSS（`fast_app(..., pico=False)`），打包不引入其网络样式。
-- **套 pywebview 时额外加三行 hidden-import**：`--hidden-import clr --hidden-import webview.platforms.winforms --hidden-import webview.platforms.edgechromium`。pywebview 自带 PyInstaller hook 只收集 `webview/lib`、`webview/js` 等运行时文件，**不负责平台后端 hidden-import**，仍需按目标平台显式声明（Windows 为 winforms/edgechromium/clr）。
+- **套 pywebview 时额外加三行 hidden-import**：`--hidden-import clr --hidden-import webview.platforms.winforms --hidden-import webview.platforms.edgechromium`。pywebview 包内 `webview/__pyinstaller/` 自带的 PyInstaller hook（经 `pyproject.toml` 的 `pyinstaller40` entry-point 让 PyInstaller 自动发现；判据是目标 pywebview 版本是否实际含该目录——实测 5.3.1 起含、5.3 无，以 `pip show pywebview` 或上游 tag 核对，勿写死版本号）只收集 `webview/lib`、`webview/js` 等运行时文件，**不负责平台后端 hidden-import**，仍需按目标平台显式声明（Windows 为 winforms/edgechromium/clr）；contrib 的 `hook-clr.py`/`hook-clr_loader.py` 另收 .NET 互操作链的 `Python.Runtime.dll`/`ClrLoader.dll`，不在包内 hook 覆盖范围。
 
 ### 冻结态数据目录（FastHTML 专属坑）
 
@@ -512,7 +512,7 @@ finally:
 
 ### 边界声明
 
-- 体积：Python 解释器 + 依赖会显著放大 EXE 体积；打包 venv 只装真实运行时依赖，别把 torch/scipy 等无关大包装进去。
+- 体积：**第一道闸（最省）是打包用的 `.venv` 只装 app 真实运行时依赖**（别把 torch/scipy 等全局堆积的无关大库带进环境）——产物体积≈这个最小闭包；**第二道闸（事后补救）**才用 `--exclude-module` 逐一排除无关大库、以「排除前后冒烟仍绿」为判据。能走第一道闸就不靠第二道闸，详见上方「三层证据法」与 `pyinstaller` 技能第 6 阶段④。
 - 交叉编译：不能在一台机器上打出其他 OS 的包，Windows EXE 须在 Windows 构建；macOS（py2app）、Linux（AppImage）另走各自路线，在对应平台构建。
 - 套 pywebview 时额外依赖目标机 WebView2 Runtime（Windows）：Win11 自带，Win10 旧机可能缺失，交付说明须给出微软 Evergreen Runtime 官方安装方式，不要静默安装。
 - 套 pywebview 时 `js_api` 是本地信任面：窗口只应加载本机 `127.0.0.1` 页面，不得把本地能力暴露给远程/不可信导航页面。

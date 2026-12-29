@@ -320,3 +320,8 @@ fasthtml-desktop 技能初始版本。整合 FastHTML + pywebview + PyInstaller 
 - 3 个自动化脚本（环境准备、项目初始化、打包）
 - 4 个业务示例模板
 - 项目蓝图骨架
+
+## 2.1.1 (2026-12-29)
+
+### 变更
+- **08-delivery PyInstaller 体积纪律对齐**：默认裸构建不再整包 --collect-all fasthtml/uvicorn/starlette，改按「三层证据法」逐库查证（contrib 现成 hook → 包内 __pyinstaller/ 自动发现 → 裸构建读 warn-*.txt 补漏）后按需追加；EXE 套壳 pywebview 段补 fast_app() 返回值随目标版本解包判据；体积控制立「两道闸」（最小 venv 只装真实运行时依赖为第一道闸、--exclude-module 为事后第二道闸）。
